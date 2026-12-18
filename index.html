@@ -505,6 +505,9 @@ body{font-size:15px}
   .tvfail strong{font-size:14px}
   .tvfail p{margin:0;font-size:12.5px;line-height:1.7;color:var(--muted);max-width:34em}
   .tvfail a{font-size:13px;font-weight:700;color:#7fe3f0;text-decoration:none}
+  .symlinks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+  .symlinks a{font-size:12px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:rgba(255,255,255,.03)}
+  .symlinks a:hover{border-color:var(--brand);color:#7fe3f0}
   .dirtoggle{display:block;width:100%;margin:14px 0 4px;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:center}
   .dirtoggle:hover{border-color:var(--brand)}
   .dirtoggle::after{content:"⌄";display:inline-block;margin-inline-start:8px;color:var(--muted);transition:transform .2s}
@@ -672,7 +675,7 @@ body{font-size:15px}
   <div class="sec-head">
     <div>
       <h1>أسهم</h1>
-      <p class="sub">أبرز أسهم 12 سوقًا من ويدجت TradingView الرسمي: السعر والتغيّر لكل سهم، ولكل سوق صفحة فيها أسهمه ولينك بورصته الرسمي.</p>
+      <p class="sub">أسعار أسهم 6 أسواق من ويدجت TradingView الرسمي: السعر والتغيّر لكل سهم. الأسواق اللي الويدجت المجاني مش بيغطيها ليها صفحة بلينكاتها الرسمية، ودليل الـ52 سوقًا تحت.</p>
     </div>
     <div class="live ok" id="liveChip">ويدجت TradingView</div>
   </div>
@@ -1215,19 +1218,19 @@ window.MK = [
  i:[["EGX:EGX30","EGX 30"]],
  s:[["EGX:COMI","البنك التجاري الدولي"],["EGX:ETEL","المصرية للاتصالات"],["EGX:HRHO","إي إف جي القابضة"],["EGX:SWDY","السويدي إليكتريك"],["EGX:TMGH","طلعت مصطفى"],["EGX:ABUK","أبو قير للأسمدة"],["EGX:EAST","الشرقية إيسترن كومباني"],["EGX:ORAS","أوراسكوم للإنشاء"],["EGX:SKPC","سيدي كرير للبتروكيماويات"],["EGX:MFPC","موبكو للأسمدة"]]},
 
-{c:"SA",n:"السعودية",r:"me",ex:"السوق المالية السعودية (تداول)",cur:"SAR",wb:"SAU",o:"https://www.saudiexchange.sa",d:["https://www.saudiexchange.sa/wps/portal/tadawul/market-prices/equities"],dn:["أسعار الأسهم — السوق الرسمي"],b:1,
+{c:"SA",qw:0,n:"السعودية",r:"me",ex:"السوق المالية السعودية (تداول)",cur:"SAR",wb:"SAU",o:"https://www.saudiexchange.sa",d:["https://www.saudiexchange.sa/wps/portal/tadawul/market-prices/equities"],dn:["أسعار الأسهم — السوق الرسمي"],b:1,
  i:[["TADAWUL:TASI","تاسي"]],
  s:[["TADAWUL:2222","أرامكو السعودية"],["TADAWUL:1120","مصرف الراجحي"],["TADAWUL:2010","سابك"],["TADAWUL:7010","الاتصالات السعودية"],["TADAWUL:1180","البنك الأهلي السعودي"],["TADAWUL:2280","المراعي"],["TADAWUL:1211","معادن"],["TADAWUL:2082","ACWA Power"],["TADAWUL:1010","Riyad Bank"]]},
 
-{c:"US",n:"الولايات المتحدة",r:"am",ex:"ناسداك ونيويورك",cur:"USD",wb:"USA",o:"https://www.nyse.com",d:["https://www.nasdaq.com/market-activity/stocks/aapl","https://www.sec.gov/edgar/search/"],dn:["صفحة سعر السهم على ناسداك","بحث الإفصاحات الرسمية SEC EDGAR"],
+{c:"US",wIdx:0,n:"الولايات المتحدة",r:"am",ex:"ناسداك ونيويورك",cur:"USD",wb:"USA",o:"https://www.nyse.com",d:["https://www.nasdaq.com/market-activity/stocks/aapl","https://www.sec.gov/edgar/search/"],dn:["صفحة سعر السهم على ناسداك","بحث الإفصاحات الرسمية SEC EDGAR"],
  i:[["SP:SPX","S&P 500"],["DJ:DJI","داو جونز"],["NASDAQ:NDX","ناسداك 100"]],
  s:[["NASDAQ:AAPL","أبل"],["NASDAQ:MSFT","مايكروسوفت"],["NASDAQ:NVDA","إنفيديا"],["NASDAQ:AMZN","أمازون"],["NASDAQ:GOOGL","ألفابت"],["NASDAQ:META","ميتا"],["NASDAQ:TSLA","تسلا"],["NASDAQ:AVGO","برودكوم"],["NYSE:JPM","جيه بي مورجان"],["NYSE:V","فيزا"]]},
 
-{c:"AE",n:"الإمارات",r:"me",ex:"سوق دبي وسوق أبوظبي",cur:"AED",wb:"ARE",o:"https://www.dfm.ae",b:1,
+{c:"AE",qw:0,n:"الإمارات",r:"me",ex:"سوق دبي وسوق أبوظبي",cur:"AED",wb:"ARE",o:"https://www.dfm.ae",b:1,
  i:[["DFM:DFMGI","مؤشر سوق دبي"],["ADX:FADGI","مؤشر سوق أبوظبي"]],
  s:[["DFM:EMAAR","إعمار العقارية"],["DFM:EMIRATESNBD","بنك الإمارات دبي الوطني"],["DFM:DIB","بنك دبي الإسلامي"],["ADX:FAB","بنك أبوظبي الأول"],["ADX:EAND","إي آند"],["ADX:ADCB","بنك أبوظبي التجاري"],["ADX:IHC","القابضة الدولية"],["DFM:DEWA","Dubai Electricity & Water Authority PJSC"],["DFM:DU","Emirates Integrated Telecommunications Company PJSC"],["DFM:MASQ","Mashreqbank PSC"]]},
 
-{c:"QA",n:"قطر",r:"me",ex:"بورصة قطر",cur:"QAR",wb:"QAT",o:"https://www.qe.com.qa",
+{c:"QA",qw:0,n:"قطر",r:"me",ex:"بورصة قطر",cur:"QAR",wb:"QAT",o:"https://www.qe.com.qa",
  i:[["QSE:GNRI","مؤشر بورصة قطر"]],
  s:[["QSE:QNBK","بنك قطر الوطني"],["QSE:IQCD","صناعات قطر"],["QSE:QEWS","الكهرباء والماء القطرية"],["QSE:CBQK","البنك التجاري القطري"],["QSE:QIBK","Qatar Islamic Bank"],["QSE:ORDS","Ooredoo Q.P.S.C"],["QSE:ERES","Ezdan Holding Group"],["QSE:QGTS","Qatar Gas Transport Co."],["QSE:MARK","AlRayan Bank"]]},
 
@@ -1247,11 +1250,11 @@ window.MK = [
  i:[],
  s:[["NSEKE:SCOM","سافاري كوم"],["NSEKE:KCB","بنك كينيا التجاري"],["NSEKE:EQTY","Equity Group Holdings Limited"],["NSEKE:EABL","East African Breweries Plc"],["NSEKE:COOP","Co-operative Bank of Kenya Ltd."],["NSEKE:KPC","Kenya Pipeline Company PLC"],["NSEKE:ABSA","Absa Bank Kenya Plc"],["NSEKE:NCBA","NCBA Group PLC"]]},
 
-{c:"TR",n:"تركيا",r:"me",ex:"بورصة إسطنبول",cur:"TRY",wb:"TUR",o:"https://www.borsaistanbul.com",
+{c:"TR",qw:0,n:"تركيا",r:"me",ex:"بورصة إسطنبول",cur:"TRY",wb:"TUR",o:"https://www.borsaistanbul.com",
  i:[["BIST:XU100","بيست 100"]],
  s:[["BIST:THYAO","الخطوط التركية"],["BIST:ASELS","أسلسان"],["BIST:GARAN","بنك غارانتي"],["BIST:BIMAS","بي إم"],["BIST:KCHOL","كوتش القابضة"],["BIST:EREGL","إردمير"],["BIST:SISE","شيشه جام"],["BIST:QNBTR","QNB Bank AS"],["BIST:TUPRS","Tupras Turkiye Petrol Rafinerileri A.S."],["BIST:ENKAI","Enka Insaat ve Sanayi A.S."]]},
 
-{c:"GB",n:"بريطانيا",r:"eu",ex:"بورصة لندن",cur:"GBP",wb:"GBR",o:"https://www.londonstockexchange.com",
+{c:"GB",qw:0,n:"بريطانيا",r:"eu",ex:"بورصة لندن",cur:"GBP",wb:"GBR",o:"https://www.londonstockexchange.com",
  i:[["FTSE:UKX","فوتسي 100"]],
  s:[["LSE:SHEL","شل"],["LSE:AZN","أسترازينيكا"],["LSE:HSBA","إتش إس بي سي"],["LSE:ULVR","يونيليفر"],["LSE:RIO","ريو تينتو"],["LSE:GSK","جي إس كي"],["LSE:0HD6","Alphabet Inc. Class C"],["LSE:0RIH","Alphabet Inc. Class A"],["LSE:0QYP","Microsoft Corporation"],["LSE:0R1O","Amazon.com, Inc."]]},
 
@@ -1319,7 +1322,7 @@ window.MK = [
  i:[["MOEX:IMOEX","مؤشر موسكو"]],
  s:[["MOEX:SBER","سبيربنك"],["MOEX:GAZP","جازبروم"],["MOEX:LKOH","لوك أويل"],["MOEX:ROSN","روسنفت"]]},
 
-{c:"JP",n:"اليابان",r:"as",ex:"بورصة طوكيو",cur:"JPY",wb:"JPN",o:"https://www.jpx.co.jp",
+{c:"JP",qw:0,n:"اليابان",r:"as",ex:"بورصة طوكيو",cur:"JPY",wb:"JPN",o:"https://www.jpx.co.jp",
  i:[["TVC:NI225","نيكاي 225"]],
  s:[["TSE:7203","تويوتا"],["TSE:6758","سوني"],["TSE:9984","سوفت بانك"],["TSE:6861","كينس"],["TSE:8306","ميتسوبيشي يو إف جي"],["TSE:9432","إن تي تي"],["TVC:SILVER","Silver"],["TVC:STI","STRAITS TIMES INDEX"],["TVC:AXY","Australian Dollar Currency Index"],["TVC:DEU40","GERMAN STOCK INDEX (DAX)"]]},
 
@@ -1486,6 +1489,7 @@ window.MK = [
   function buildTape() {
     var syms = [];
     PRI_MK.forEach(function (c) {
+      var mm = mkByCode(c); if (!mm || mm.qw === 0) return;
       symsOf(c, 2).forEach(function (x) { if (syms.length < 20) syms.push({ proName: x.s, title: x.d }); });
     });
     tvWidget($("tapeWrap"), "ticker-tape", {
@@ -1503,7 +1507,10 @@ window.MK = [
     }).join("");
     Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) {
       b.addEventListener("click", function () {
-        boardState.mkt = b.getAttribute("data-mkt");
+        var code = b.getAttribute("data-mkt");
+        var mm = code !== "all" ? mkByCode(code) : null;
+        if (mm && mm.qw === 0) { detail(code); return; }
+        boardState.mkt = code;
         buildBoard();
       });
     });
@@ -1513,7 +1520,7 @@ window.MK = [
     var tabs;
     if (boardState.mkt === "all") {
       tabs = PRI_MK.map(function (c) {
-        var m = mkByCode(c); if (!m) return null;
+        var m = mkByCode(c); if (!m || m.qw === 0) return null;
         return { title: m.n, originalTitle: m.n, symbols: symsOf(c, 6) };
       }).filter(function (t) { return t && t.symbols.length; });
     } else {
@@ -1619,22 +1626,36 @@ window.MK = [
       (idxList.length ? " • المؤشر: " + esc(idxList.map(function (x) { return x[1]; }).join(" / ")) : "") + "</div></div>" +
       '<div><button class="back" id="backBtn" type="button">رجوع للأسواق</button></div>';
 
-    $("quoteBox").innerHTML = '<div class="tvwrap" id="mktWidget"></div>';
-    var wtab = [{ title: m.n, originalTitle: m.n, symbols: (function () {
-      var arr = [];
-      (m.i || []).forEach(function (x) { arr.push({ s: x[0], d: x[1] }); });
-      (m.s || []).slice(0, 10).forEach(function (x) { arr.push({ s: x[0], d: x[1] }); });
-      return arr;
-    })() }];
-    tvWidget($("mktWidget"), "market-overview", {
-      colorTheme: "dark", dateRange: "1D", showChart: false, locale: "ar_AE",
-      width: "100%", height: "100%", isTransparent: true, showSymbolLogo: true,
-      showFloatingTooltip: true, tabs: wtab
-    }, 460, { title: "أسعار السوق مش ظاهرة", body: "الجدول ده ويدجت من TradingView. لو شبكتك منعته، افتح البورصة الرسمية أو TradingView مباشرة.", href: m.o || "https://www.tradingview.com/markets/", label: m.o ? "الموقع الرسمي للبورصة" : "TradingView" });
-    $("qSrc").textContent = "ويدجت TradingView";
-    $("qNote").innerHTML = "الأرقام جوه ويدجت TradingView الرسمي، وهي طريقة العرض المسموح بها. " +
-      ((m.s || []).length ? (m.s.length + " سهم مسجّل لهذا السوق في الويدجت") : "مفيش أسهم مسجّلة لهذا السوق") +
-      ". السعر الرسمي والتنفيذ من البورصة عن طريق اللينك اللي جانبها.";
+    if (m.qw === 0) {
+      var stkLinks = (m.s || []).map(function (x) {
+        return '<a href="https://www.tradingview.com/symbols/' + esc(x[0].replace(":", "-")) + '/" target="_blank" rel="noopener">' + esc(x[1]) + "</a>";
+      }).join("");
+      $("quoteBox").innerHTML = '<div class="tvfail" style="height:auto;min-height:0">' +
+        "<strong>أسعار السوق ده مش متاحة في ويدجت TradingView</strong>" +
+        "<p>ويدجت TradingView المجاني مش بيرجّع أسعار " + esc(m.ex) + ". بدل ما نعرض جدول فاضي، اللينك الرسمي للبورصة تحت، وأسماء أهم الأسهم بتفتح صفحتها على TradingView.</p>" +
+        (m.o ? '<a href="' + esc(m.o) + '" target="_blank" rel="noopener">الموقع الرسمي للبورصة ↗</a>' : "") +
+        (stkLinks ? '<div class="symlinks">' + stkLinks + "</div>" : "") +
+        "</div>";
+      $("qSrc").textContent = "لينكات مباشرة";
+      $("qNote").innerHTML = "مفيش أرقام من عندنا لهذا السوق: الأسعار بتتأكد من البورصة الرسمية أو من صفحة السهم على TradingView.";
+    } else {
+      $("quoteBox").innerHTML = '<div class="tvwrap" id="mktWidget"></div>';
+      var wtab = [{ title: m.n, originalTitle: m.n, symbols: (function () {
+        var arr = [];
+        if (m.wIdx !== 0) (m.i || []).forEach(function (x) { arr.push({ s: x[0], d: x[1] }); });
+        (m.s || []).slice(0, 10).forEach(function (x) { arr.push({ s: x[0], d: x[1] }); });
+        return arr;
+      })() }];
+      tvWidget($("mktWidget"), "market-overview", {
+        colorTheme: "dark", dateRange: "1D", showChart: false, locale: "ar_AE",
+        width: "100%", height: "100%", isTransparent: true, showSymbolLogo: true,
+        showFloatingTooltip: true, tabs: wtab
+      }, 460, { title: "أسعار السوق مش ظاهرة", body: "الجدول ده ويدجت من TradingView. لو شبكتك منعته، افتح البورصة الرسمية أو TradingView مباشرة.", href: m.o || "https://www.tradingview.com/markets/", label: m.o ? "الموقع الرسمي للبورصة" : "TradingView" });
+      $("qSrc").textContent = "ويدجت TradingView";
+      $("qNote").innerHTML = "الأرقام جوه ويدجت TradingView الرسمي، وهي طريقة العرض المسموح بها. " +
+        ((m.s || []).length ? (m.s.length + " سهم مسجّل لهذا السوق في الويدجت") : "مفيش أسهم مسجّلة لهذا السوق") +
+        ". السعر الرسمي والتنفيذ من البورصة عن طريق اللينك اللي جانبها.";
+    }
 
     $("officialBox").innerHTML = m.o
       ? '<p class="read" style="margin:0 0 10px">السعر الرسمي والتنفيذ من البورصة. اللينك الرسمي تحت' + (m.d && m.d.length ? "، وفيه صفحات مباشرة للأسعار والإفصاحات:" : ":") + "</p>" +
