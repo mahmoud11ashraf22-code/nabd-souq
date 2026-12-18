@@ -349,6 +349,8 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
 .mcard .exlink{display:inline-block;margin-top:6px;text-decoration:none}
 .mcard .exlink:hover{text-decoration:underline}
 
+.qtab td:nth-child(3),.qtab td:nth-child(4),.qtab th:nth-child(3),.qtab th:nth-child(4){direction:ltr;text-align:right}
+
 </style>
 </head>
 <body>
@@ -1213,7 +1215,8 @@ window.MK = [
     var m = /delayed_streaming_(\d+)/.exec(mode);
     if (m) {
       var mins = Math.round(parseInt(m[1], 10) / 60);
-      if (mins < 60) return "متأخر " + mins + (mins === 1 ? " دقيقة" : " دقيقة");
+      var word = mins === 1 ? "دقيقة" : (mins === 2 ? "دقيقتين" : (mins <= 10 ? "دقائق" : "دقيقة"));
+      if (mins < 60) return "متأخر " + mins + " " + word;
       return "متأخر " + Math.round(mins / 60) + " ساعة";
     }
     return "تأخير غير معلن";
