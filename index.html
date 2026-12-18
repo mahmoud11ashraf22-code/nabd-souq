@@ -1350,7 +1350,7 @@ window.MK = [
       '<div class="sub">' + esc(m.ex) + " • العملة: " + esc(m.cur) + " (" + esc(curName(m.cur)) + ") • " + (hasIdx ? "المؤشر: " + esc(idx[1]) : "لا يتوفر مؤشر مباشر لهذا السوق في المصدر") + "</div></div>" +
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="back" id="backBtn" type="button">رجوع للأسواق</button></div>';
 
-    $("chartSrc").textContent = hasIdx ? "TradingView • " + idx[0] : "TradingView";
+    $("chartSrc").textContent = chartSym ? "TradingView • " + chartSym : "TradingView";
     $("fbChart").innerHTML = hasIdx
       ? 'تعذّر تحميل الرسم من TradingView. <a href="https://www.tradingview.com/symbols/' + idx[0].replace(":", "-") + '/" target="_blank" rel="noopener">افتح ' + esc(idx[1]) + " على TradingView</a>"
       : "لا يتوفر مؤشر مباشر لهذا السوق. الرسم المعروض لأول سهم في القائمة.";
