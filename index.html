@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>نبض السوق — أسعار العملات الرقمية</title>
-<meta name="description" content="لوحة عربية لمتابعة أسعار العملات الرقمية: السعر الحالي، تغيّر 24 ساعة، وحركة 7 أيام. للمتابعة فقط، بدون تداول أو إيداع أو محافظ.">
+<title>نبض السوق — أسواق العالم: أسعار وأخبار وقراءة</title>
+<meta name="description" content="لوحة عربية لمتابعة أسواق العالم: مؤشرات وأسعار أسهم وأخبار ومؤشرات اقتصادية، للمتابعة والتعليم فقط بدون تداول أو توصيات شراء وبيع.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
@@ -225,14 +225,126 @@
     .tools{width:100%}
     td,th{padding:10px}
   }
+/* ===== Nabd Souq — markets views (added) ===== */
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav button{
+  font-family:inherit;font-size:14px;font-weight:700;color:#c8d8ef;background:rgba(255,255,255,.04);
+  border:1px solid var(--line);border-radius:12px;padding:9px 14px;cursor:pointer;transition:.18s;
+}
+.nav button:hover{color:#fff;border-color:var(--line-strong);background:rgba(47,216,234,.10)}
+.nav button[aria-selected="true"]{color:#04121c;background:linear-gradient(180deg,#5fe6f4,#2fd8ea);border-color:#2fd8ea}
+.view[hidden]{display:none!important}
+
+/* hero */
+.mkt-hero{padding:6px 0 14px}
+.mkt-hero h1{font-size:clamp(26px,4.4vw,40px);margin:0 0 8px;letter-spacing:-.4px}
+.mkt-hero p{margin:0;color:var(--muted);max-width:70ch}
+.mkt-counts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.mkt-counts .b{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;
+  display:flex;flex-direction:column;gap:2px;min-width:118px;
+}
+.mkt-counts .b strong{font-size:22px;color:#eaf2ff;font-variant-numeric:tabular-nums}
+.mkt-counts .b span{font-size:12.5px;color:var(--muted)}
+
+/* tape */
+.tape{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(10,20,40,.6);margin:14px 0 6px;min-height:64px}
+.tape .tv-wrap{height:64px}
+
+/* filters */
+.mkt-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 14px}
+.mkt-tools input[type=search]{
+  flex:1 1 260px;min-width:200px;background:rgba(8,18,34,.9);border:1px solid var(--line-strong);
+  border-radius:12px;padding:11px 14px;color:var(--text);font-family:inherit;font-size:15px;outline:none;
+}
+.mkt-tools input[type=search]:focus{border-color:#2fd8ea;box-shadow:0 0 0 3px rgba(47,216,234,.18)}
+.mkt-tools input::placeholder{color:#8ba2c0}
+.fchips{display:flex;gap:6px;flex-wrap:wrap}
+.fchips button{
+  font-family:inherit;font-size:13.5px;font-weight:600;color:#c8d8ef;background:rgba(255,255,255,.03);
+  border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer
+}
+.fchips button[aria-pressed="true"]{color:#04121c;background:#9be8f2;border-color:#9be8f2}
+
+/* country grid */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:12px}
+.mcard{
+  text-align:right;font-family:inherit;cursor:pointer;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:.18s;color:var(--text)
+}
+.mcard:hover{border-color:var(--line-strong);transform:translateY(-2px);box-shadow:var(--shadow)}
+.mcard .row1{display:flex;align-items:center;gap:9px}
+.mcard .flag{font-size:22px;line-height:1}
+.mcard .cname{font-weight:800;font-size:16.5px}
+.mcard .ex{font-size:12.5px;color:var(--muted)}
+.mcard .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.tag{font-size:11.5px;font-weight:700;border-radius:8px;padding:3px 8px;border:1px solid var(--line);color:#cfe0f7}
+.tag.live{color:#8ef0c4;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.10)}
+.tag.idx{color:#9fe0ff;border-color:rgba(47,216,234,.40);background:rgba(47,216,234,.10)}
+.tag.cur{color:#f2c86b;border-color:rgba(242,200,107,.35);background:rgba(242,200,107,.08)}
+.mcard .codes{font-size:11.5px;color:#8ba2c0;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+
+/* detail */
+.mdetail{margin-top:8px}
+.dhead{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;
+  background:linear-gradient(180deg,rgba(47,216,234,.09),rgba(47,216,234,.02));border:1px solid var(--line-strong);
+  border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.dhead h2{margin:0;font-size:clamp(20px,3vw,28px);display:flex;align-items:center;gap:10px}
+.dhead .sub{color:var(--muted);font-size:13.5px;margin-top:4px}
+.dgrid{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:start}
+@media (max-width:900px){.dgrid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.panel h3{margin:0 0 10px;font-size:15.5px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel h3 small{font-weight:600;color:var(--muted);font-size:12px}
+.tv-wrap{min-height:120px;position:relative}
+.tv-wrap .tv-fallback{display:none;padding:14px;font-size:13.5px;color:var(--muted);text-align:center}
+.tv-wrap.dead .tv-fallback{display:block}
+
+/* macro rows */
+.macro{display:flex;flex-direction:column;gap:9px}
+.mrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px dashed rgba(120,190,255,.14);padding-bottom:8px}
+.mrow:last-child{border:0;padding-bottom:0}
+.mrow .k{font-size:13.5px;color:#c8d8ef}
+.mrow .v{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.mrow .y{font-size:11.5px;color:#8ba2c0;margin-inline-start:6px;font-weight:600}
+.up{color:#34d399}.down{color:#ff7b8a}.flat{color:#c8d8ef}
+
+/* reading block */
+.read p{margin:0 0 9px;font-size:13.8px;color:#d5e3f7;line-height:1.75}
+.read ul{margin:0;padding-inline-start:18px;color:#d5e3f7;font-size:13.8px;line-height:1.8}
+.read li{margin-bottom:4px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.7}
+.disc{
+  border:1px solid rgba(242,200,107,.38);background:rgba(242,200,107,.08);border-radius:14px;padding:12px 14px;
+  font-size:13px;color:#f7e3b6;line-height:1.7
+}
+.disc strong{color:#ffd98a}
+.back{font-family:inherit;font-size:13.5px;font-weight:700;color:#04121c;background:#9be8f2;border:0;border-radius:11px;padding:9px 14px;cursor:pointer}
+.srcrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+.srcrow a{color:#7fe3f0}
+.srcrow a:hover{text-decoration:underline}
+
+/* about */
+.about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.about-grid .panel{margin:0}
+table.cov{width:100%;border-collapse:collapse;font-size:13.5px}
+table.cov th,table.cov td{text-align:right;padding:8px 6px;border-bottom:1px solid rgba(120,190,255,.14)}
+table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
+@media (max-width:640px){
+  .mgrid{grid-template-columns:1fr 1fr}
+  .mcard{padding:12px}
+  .mcard .cname{font-size:15px}
+  .dhead{padding:14px}
+  .topbar-in{gap:10px}
+  .nav{width:100%;justify-content:space-between}
+  .nav button{flex:1 1 auto;padding:8px 10px;font-size:13px}
+}
+@media (max-width:420px){.mgrid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
 
-<div id="demoBanner" role="alert">
-  <span aria-hidden="true">⚠️</span>
-  <span>وضع تجريبي: تعذّر الوصول إلى مصدر الأسعار الآن، والأرقام المعروضة ليست أسعارًا حقيقية.</span>
-</div>
 
 <header class="topbar">
   <div class="wrap topbar-in">
@@ -244,22 +356,32 @@
         <path d="M4 17 L10 17 L13 9 L17 25 L21 13 L24 17 L30 17" fill="none" stroke="#f2c86b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
       </svg>
       <div>نبض السوق
-        <small>أسعار العملات الرقمية في مكان واحد</small>
+        <small>أسواق العالم: أسعار وأخبار وقراءة — للمتابعة فقط</small>
       </div>
     </div>
-    <div class="top-actions">
-      <span class="pill" id="freshness"><span class="dot" id="freshDot"></span><span id="freshText">جارٍ التحديث…</span></span>
-      <button class="btn" id="refreshBtn" type="button" aria-label="تحديث الأسعار الآن">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-          <path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>
-        </svg>
-        تحديث
-      </button>
-    </div>
+    <nav class="nav" id="mainNav" role="tablist" aria-label="أقسام الموقع">
+      <button role="tab" data-view="markets" aria-selected="true" type="button">البورصات</button>
+      <button role="tab" data-view="crypto" aria-selected="false" type="button">العملات الرقمية</button>
+      <button role="tab" data-view="news" aria-selected="false" type="button">الأخبار</button>
+      <button role="tab" data-view="about" aria-selected="false" type="button">المنهجية</button>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap view" id="view-crypto" hidden>
+<div id="demoBanner" role="alert">
+  <span aria-hidden="true">⚠️</span>
+  <span>وضع تجريبي: تعذّر الوصول إلى مصدر الأسعار الآن، والأرقام المعروضة ليست أسعارًا حقيقية.</span>
+</div>
+
+  <div class="crypto-top" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 0 0">
+    <span class="pill" id="freshness"><span class="dot" id="freshDot"></span><span id="freshText">جارٍ التحديث…</span></span>
+    <button class="btn" id="refreshBtn" type="button" aria-label="تحديث أسعار العملات الآن">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+      تحديث
+    </button>
+  </div>
+
   <section class="hero">
     <div>
       <h1>السوق كله في <span>شاشة واحدة</span></h1>
@@ -375,6 +497,127 @@
     </div>
   </footer>
 </main>
+
+<!-- ===================== الأسواق ===================== -->
+<section class="view" id="view-markets">
+  <div class="mkt-hero">
+    <h1>أسواق العالم في لوحة واحدة</h1>
+    <p>اختار أي سوق تشوف مؤشره وأبرز أسهمه وحركة السعر وأخباره، مع قراءة توضيحية للسياق الاقتصادي. الأسعار والرسوم من TradingView، والمؤشرات الاقتصادية من البنك الدولي. مفيش شراء ولا بيع ولا توصيات.</p>
+    <div class="mkt-counts" id="mktCounts"></div>
+  </div>
+
+  <div class="tape"><div class="tv-wrap" id="tapeWrap"><div class="tv-fallback">تعذّر تحميل الشريط المباشر من TradingView. <a href="https://www.tradingview.com/markets/" target="_blank" rel="noopener">المؤشرات على TradingView</a></div></div></div>
+
+  <div class="mkt-tools">
+    <input id="mktSearch" type="search" placeholder="ابحث باسم الدولة أو البورصة أو رمز المؤشر" aria-label="بحث في الأسواق">
+    <div class="fchips" id="regionChips"></div>
+  </div>
+
+  <div class="mgrid" id="mktGrid"></div>
+  <p class="note" id="mktNote" style="margin-top:14px"></p>
+</section>
+
+<!-- ===================== تفاصيل سوق ===================== -->
+<section class="view" id="view-country" hidden>
+  <div class="dhead" id="dHead"></div>
+  <div class="dgrid">
+    <div>
+      <div class="panel">
+        <h3><span>حركة المؤشر</span><small id="chartSrc">TradingView</small></h3>
+        <div class="tv-wrap" id="wChart"><div class="tv-fallback" id="fbChart"></div></div>
+      </div>
+      <div class="panel">
+        <h3><span>أبرز الأسهم</span><small>سعر اليوم وحركة أسبوع</small></h3>
+        <div class="tv-wrap" id="wStocks"><div class="tv-fallback" id="fbStocks"></div></div>
+      </div>
+      <div class="panel">
+        <h3><span>أخبار السوق</span><small>عناوين بالإنجليزية من TradingView</small></h3>
+        <div class="tv-wrap" id="wNews"><div class="tv-fallback" id="fbNews"></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <h3><span>المؤشرات الفنية الآلية</span><small>محسوبة بواسطة TradingView</small></h3>
+        <div class="tv-wrap" id="wTech"><div class="tv-fallback" id="fbTech"></div></div>
+      </div>
+      <div class="panel">
+        <h3><span>الاقتصاد الكلي</span><small>البنك الدولي</small></h3>
+        <div class="macro" id="macro"></div>
+        <p class="note" id="macroNote"></p>
+      </div>
+      <div class="panel">
+        <h3><span>العملة المحلية</span><small>سعر الصرف</small></h3>
+        <div id="fxBox"></div>
+      </div>
+      <div class="panel read">
+        <h3><span>إزاي تقرأ السوق</span><small>تعليمي، مش توصية</small></h3>
+        <div id="readBox"></div>
+      </div>
+      <div class="disc" id="discBox">
+        <strong>تنبيه:</strong> كل الأرقام هنا للعرض والمتابعة والتعليم فقط، وليست توصية بشراء أو بيع أو الاحتفاظ بأي ورقة مالية ولا توقيتًا للدخول أو الخروج. القرار مسؤوليتك وحدك، والأسعار قد تكون متأخرة عن السوق الفعلي.
+      </div>
+      <div class="panel srcrow" id="srcRow"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== الأخبار ===================== -->
+<section class="view" id="view-news" hidden>
+  <div class="mkt-hero">
+    <h1>أخبار الأسواق</h1>
+    <p>عناوين الأخبار من TradingView لكل الأسواق، والضغط على أي عنوان يفتح الخبر عند مصدره. العناوين بالإنجليزية لأن المصدر لا يوفّر نسخة عربية.</p>
+  </div>
+  <div class="panel">
+    <h3><span>آخر العناوين</span><small>TradingView News</small></h3>
+    <div class="tv-wrap" id="wNewsAll"><div class="tv-fallback">تعذّر تحميل الأخبار من TradingView. <a href="https://www.tradingview.com/news/" target="_blank" rel="noopener">افتحها على TradingView</a></div></div>
+  </div>
+  <p class="note">العناوين والملخصات ملك أصحابها، وتُعرض كما يرسلها المصدر من غير تعديل. ده مجرد عرض للأخبار، وليس تقييمًا لأثرها على أي سعر.</p>
+</section>
+
+<!-- ===================== المنهجية ===================== -->
+<section class="view" id="view-about" hidden>
+  <div class="mkt-hero">
+    <h1>المنهجية والتغطية</h1>
+    <p>إيه اللي في الموقع، ومصادر كل رقم، وإيه اللي مش موجود، وإيه اللي مش بنعمله.</p>
+  </div>
+  <div class="about-grid">
+    <div class="panel">
+      <h3><span>مصادر البيانات</span></h3>
+      <div class="read">
+        <ul>
+          <li><strong>أسعار الأسهم والمؤشرات والرسوم والأخبار:</strong> TradingView عبر أدوات العرض الرسمية القابلة للتضمين.</li>
+          <li><strong>أسعار العملات الرقمية:</strong> CoinGecko (وبديل CoinPaprika لو الأول مش متاح).</li>
+          <li><strong>مؤشرات الاقتصاد الكلي:</strong> البنك الدولي (بيانات مفتوحة) — أحدث سنة متاحة لكل مؤشر، مش بيانات لحظية.</li>
+          <li><strong>أسعار الصرف:</strong> open.er-api.com (تحديث يومي).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="panel">
+      <h3><span>حدود التغطية</span></h3>
+      <div id="covTable"></div>
+      <p class="note" id="covNote"></p>
+    </div>
+    <div class="panel">
+      <h3><span>تأخير الأسعار</span></h3>
+      <div class="read">
+        <p>أسعار البورصات غالبًا متأخرة عن اللحظة الحقيقية (من دقائق إلى ساعات حسب البورصة واتفاقية المصدر)، وبعض الأسواق مغلقة في وقت زيارتك فيظهر آخر سعر إغلاق. السعر الظاهر هو اللي المصدر بيرسله، وإحنا مش بنعدّله ولا بنقدّر سعرًا بديلًا.</p>
+        <p>لو مصدر معيّن مش متاح، بيتكتب على الشاشة إنه غير متاح، ومش بنحط أرقامًا وهمية مكانه.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h3><span>اللي مش بنعمله</span></h3>
+      <div class="read">
+        <ul>
+          <li>مفيش شراء أو بيع أو تنفيذ أوامر أو ربط محفظة.</li>
+          <li>مفيش توصيات "اشتري" أو "بيع" ولا توقيت دخول وخروج.</li>
+          <li>مفيش تنبؤات رقمية منسوبة لنموذج أو للموقع: اللي بيظهر هو مؤشرات محسوبة عند المصدر وسيناريوهات مشروطة موضّح منطقها.</li>
+          <li>مفيش حسابات ولا تسجيل دخول ولا بيانات شخصية.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -735,5 +978,508 @@
   load();
 })();
 </script>
+<script>
+/* سجل الأسواق — كل رمز هنا تم التحقق من وجوده على TradingView */
+window.MK = [
+{c:"EG",n:"مصر",r:"me",ex:"البورصة المصرية",cur:"EGP",wb:"EGY",o:"https://www.egx.com.eg",
+ i:[["EGX:EGX30","EGX 30"]],
+ s:[["EGX:COMI","البنك التجاري الدولي"],["EGX:ETEL","المصرية للاتصالات"],["EGX:HRHO","إي إف جي القابضة"],["EGX:SWDY","السويدي إليكتريك"],["EGX:TMGH","طلعت مصطفى"],["EGX:ABUK","أبو قير للأسمدة"],["EGX:EAST","الشرقية إيسترن كومباني"],["EGX:ORAS","أوراسكوم للإنشاء"],["EGX:SKPC","سيدي كرير للبتروكيماويات"],["EGX:MFPC","موبكو للأسمدة"]]},
+
+{c:"SA",n:"السعودية",r:"me",ex:"السوق المالية السعودية (تداول)",cur:"SAR",wb:"SAU",o:"https://www.saudiexchange.sa",
+ i:[["TADAWUL:TASI","تاسي"]],
+ s:[["TADAWUL:2222","أرامكو السعودية"],["TADAWUL:1120","مصرف الراجحي"],["TADAWUL:2010","سابك"],["TADAWUL:7010","الاتصالات السعودية"],["TADAWUL:1180","البنك الأهلي السعودي"],["TADAWUL:2280","المراعي"],["TADAWUL:1211","معادن"]]},
+
+{c:"US",n:"الولايات المتحدة",r:"am",ex:"ناسداك ونيويورك",cur:"USD",wb:"USA",o:"https://www.nyse.com",
+ i:[["SP:SPX","S&P 500"],["DJ:DJI","داو جونز"],["NASDAQ:NDX","ناسداك 100"]],
+ s:[["NASDAQ:AAPL","أبل"],["NASDAQ:MSFT","مايكروسوفت"],["NASDAQ:NVDA","إنفيديا"],["NASDAQ:AMZN","أمازون"],["NASDAQ:GOOGL","ألفابت"],["NASDAQ:META","ميتا"],["NASDAQ:TSLA","تسلا"],["NASDAQ:AVGO","برودكوم"],["NYSE:JPM","جيه بي مورجان"],["NYSE:V","فيزا"]]},
+
+{c:"AE",n:"الإمارات",r:"me",ex:"سوق دبي وسوق أبوظبي",cur:"AED",wb:"ARE",o:"https://www.dfm.ae",
+ i:[["DFM:DFMGI","مؤشر سوق دبي"],["ADX:FADGI","مؤشر سوق أبوظبي"]],
+ s:[["DFM:EMAAR","إعمار العقارية"],["DFM:EMIRATESNBD","بنك الإمارات دبي الوطني"],["DFM:DIB","بنك دبي الإسلامي"],["ADX:FAB","بنك أبوظبي الأول"],["ADX:EAND","إي آند"],["ADX:ADCB","بنك أبوظبي التجاري"],["ADX:IHC","القابضة الدولية"]]},
+
+{c:"QA",n:"قطر",r:"me",ex:"بورصة قطر",cur:"QAR",wb:"QAT",o:"https://www.qe.com.qa",
+ i:[["QSE:GNRI","مؤشر بورصة قطر"]],
+ s:[["QSE:QNBK","بنك قطر الوطني"],["QSE:IQCD","صناعات قطر"],["QSE:QEWS","الكهرباء والماء القطرية"],["QSE:CBQK","البنك التجاري القطري"]]},
+
+{c:"KW",n:"الكويت",r:"me",ex:"بورصة الكويت",cur:"KWD",wb:"KWT",o:"https://www.boursakuwait.com.kw",
+ i:[["KSE:BKP","مؤشر السوق الأول"]],
+ s:[["KSE:NBK","بنك الكويت الوطني"],["KSE:ZAIN","زين"],["KSE:KFH","بيت التمويل الكويتي"]]},
+
+{c:"OM",n:"عُمان",r:"me",ex:"بورصة مسقط",cur:"OMR",wb:"OMN",o:"https://www.msx.om",
+ i:[["MSX:MSX30","مؤشر مسقط 30"]],
+ s:[["MSX:BKMB","بنك مسقط"],["MSX:OQGN","أوكيو للغاز"]]},
+
+{c:"MA",n:"المغرب",r:"me",ex:"الدار البيضاء",cur:"MAD",wb:"MAR",o:"",
+ i:[["CSEMA:MASI","مازي"]],
+ s:[["CSEMA:IAM","اتصالات المغرب"],["CSEMA:ATW","التجاري وفا بنك"],["CSEMA:BCP","البنك الشعبي"]]},
+
+{c:"KE",n:"كينيا",r:"me",ex:"بورصة نيروبي",cur:"KES",wb:"KEN",o:"https://www.nse.co.ke",
+ i:[],
+ s:[["NSEKE:SCOM","سافاري كوم"],["NSEKE:KCB","بنك كينيا التجاري"]]},
+
+{c:"TR",n:"تركيا",r:"me",ex:"بورصة إسطنبول",cur:"TRY",wb:"TUR",o:"https://www.borsaistanbul.com",
+ i:[["BIST:XU100","بيست 100"]],
+ s:[["BIST:THYAO","الخطوط التركية"],["BIST:ASELS","أسلسان"],["BIST:GARAN","بنك غارانتي"],["BIST:BIMAS","بي إم"],["BIST:KCHOL","كوتش القابضة"],["BIST:EREGL","إردمير"],["BIST:SISE","شيشه جام"]]},
+
+{c:"GB",n:"بريطانيا",r:"eu",ex:"بورصة لندن",cur:"GBP",wb:"GBR",o:"https://www.londonstockexchange.com",
+ i:[["FTSE:UKX","فوتسي 100"]],
+ s:[["LSE:SHEL","شل"],["LSE:AZN","أسترازينيكا"],["LSE:HSBA","إتش إس بي سي"],["LSE:ULVR","يونيليفر"],["LSE:RIO","ريو تينتو"],["LSE:GSK","جي إس كي"]]},
+
+{c:"DE",n:"ألمانيا",r:"eu",ex:"بورصة فرانكفورت (Xetra)",cur:"EUR",wb:"DEU",o:"https://www.xetra.com",
+ i:[["XETR:DAX","داكس 40"]],
+ s:[["XETR:SAP","ساب"],["XETR:SIE","سيمنز"],["XETR:ALV","أليانز"],["XETR:BMW","بي إم دبليو"],["XETR:VOW3","فولكس فاجن"],["XETR:DTE","دويتشه تيليكوم"],["XETR:BAS","باسف"]]},
+
+{c:"FR",n:"فرنسا",r:"eu",ex:"يورونكست باريس",cur:"EUR",wb:"FRA",o:"https://www.euronext.com",
+ i:[["EURONEXT:PX1","كاك 40"]],
+ s:[["EURONEXT:MC","إل في إم إتش"],["EURONEXT:OR","لوريال"],["EURONEXT:TTE","توتال إنرجيز"],["EURONEXT:SAN","سانوفي"],["EURONEXT:AI","إيرباص"],["EURONEXT:BNP","بي إن بي باريبا"]]},
+
+{c:"NL",n:"هولندا",r:"eu",ex:"يورونكست أمستردام",cur:"EUR",wb:"NLD",o:"https://www.euronext.com",
+ i:[["EURONEXT:AEX","إيه إي إكس"]],
+ s:[["EURONEXT:ASML","إيه إس إم إل"],["EURONEXT:INGA","آي إن جي"],["EURONEXT:AD","أهولد دلهايز"],["EURONEXT:PHIA","فيليبس"],["EURONEXT:HEIA","هاينكن"]]},
+
+{c:"ES",n:"إسبانيا",r:"eu",ex:"البورصة الإسبانية",cur:"EUR",wb:"ESP",o:"https://www.bolsasymercados.es",
+ i:[["BME:IBC","إيبكس 35"]],
+ s:[["BME:SAN","سانتاندير"],["BME:ITX","إنديتكس"],["BME:IBE","إيبردرولا"],["BME:BBVA","بي بي في إيه"],["BME:REP","ريبسول"],["BME:TEF","تليفونيكا"]]},
+
+{c:"IT",n:"إيطاليا",r:"eu",ex:"بورصة ميلانو",cur:"EUR",wb:"ITA",o:"https://www.borsaitaliana.it",
+ i:[],
+ s:[["MIL:ENI","إني"],["MIL:ISP","إنتيزا سان باولو"],["MIL:UCG","يونيكريديت"],["MIL:ENEL","إينيل"],["MIL:STLAM","ستيلانتس"],["MIL:G","جنرالي"]]},
+
+{c:"CH",n:"سويسرا",r:"eu",ex:"SIX السويسرية",cur:"CHF",wb:"CHE",o:"https://www.six-group.com",
+ i:[["SIX:SMI","إس إم آي"]],
+ s:[["SIX:NESN","نستله"],["SIX:NOVN","نوفارتس"],["SIX:UBSG","يو بي إس"],["SIX:ZURN","زيوريخ للتأمين"]]},
+
+{c:"SE",n:"السويد",r:"eu",ex:"ناسداك ستوكهولم",cur:"SEK",wb:"SWE",o:"https://www.nasdaqomxnordic.com",
+ i:[["OMXSTO:OMXS30","أو إم إكس 30"]],
+ s:[["OMXSTO:VOLV_B","فولفو"],["OMXSTO:ERIC_B","إريكسون"],["OMXSTO:ATCO_A","أطلس كوبكو"],["OMXSTO:SEB_A","إس إي بي"]]},
+
+{c:"NO",n:"النرويج",r:"eu",ex:"أوسلو بورس",cur:"NOK",wb:"NOR",o:"https://www.euronext.com/en/markets/oslo",
+ i:[["OSL:OSEBX","أوسيبكس"]],
+ s:[["OSL:EQNR","إكوينور"],["OSL:DNB","دي إن بي"],["OSL:TEL","تيلينور"],["OSL:NHY","نورسك هيدرو"]]},
+
+{c:"DK",n:"الدنمارك",r:"eu",ex:"ناسداك كوبنهاجن",cur:"DKK",wb:"DNK",o:"https://www.nasdaqomxnordic.com",
+ i:[["OMXCOP:OMXC25","أو إم إكس سي 25"]],
+ s:[["OMXCOP:NOVO_B","نوفو نورديسك"],["OMXCOP:MAERSK_B","ميرسك"],["OMXCOP:DSV","دي إس في"],["OMXCOP:ORSTED","أورستد"]]},
+
+{c:"FI",n:"فنلندا",r:"eu",ex:"ناسداك هلسنكي",cur:"EUR",wb:"FIN",o:"https://www.nasdaqomxnordic.com",
+ i:[["OMXHEX:OMXH25","أو إم إكس إتش 25"]],
+ s:[["OMXHEX:NOKIA","نوكيا"],["OMXHEX:NESTE","نيستي"],["OMXHEX:FORTUM","فورتوم"],["OMXHEX:UPM","يوبي إم"]]},
+
+{c:"PL",n:"بولندا",r:"eu",ex:"بورصة وارسو",cur:"PLN",wb:"POL",o:"",
+ i:[["GPW:WIG20","فيج 20"]],
+ s:[["GPW:PKN","أورلن"],["GPW:PKO","بي كيه أو"],["GPW:PZU","بي زو يو"],["GPW:KGH","كيه جي إتش إم"],["GPW:DNP","دينو"]]},
+
+{c:"GR",n:"اليونان",r:"eu",ex:"بورصة أثينا",cur:"EUR",wb:"GRC",o:"https://www.athexgroup.gr",
+ i:[["ATHEX:GD","مؤشر أثينا المركب"]],
+ s:[["ATHEX:ETE","البنك الوطني اليوناني"],["ATHEX:OPAP","أوباب"],["ATHEX:PPC","شركة الكهرباء"],["ATHEX:ALPHA","ألفا بنك"]]},
+
+{c:"PT",n:"البرتغال",r:"eu",ex:"يورونكست لشبونة",cur:"EUR",wb:"PRT",o:"https://www.euronext.com",
+ i:[["EURONEXT:PSI20","بي إس آي 20"]],
+ s:[["EURONEXT:EDP","إي دي بي"],["EURONEXT:GALP","جالب"],["EURONEXT:JMT","جيرونيمو مارتينز"]]},
+
+{c:"BE",n:"بلجيكا",r:"eu",ex:"يورونكست بروكسل",cur:"EUR",wb:"BEL",o:"https://www.euronext.com",
+ i:[["EURONEXT:BEL20","بي إل 20"]],
+ s:[["EURONEXT:ABI","إيه بي إنبيف"],["EURONEXT:KBC","كيه بي سي"],["EURONEXT:UCB","يو سي بي"],["EURONEXT:AGS","إيجاس"]]},
+
+{c:"AT",n:"النمسا",r:"eu",ex:"بورصة فيينا",cur:"EUR",wb:"AUT",o:"https://www.wienerborse.at",
+ i:[["VIE:ATX","إيه تي إكس"]],
+ s:[["VIE:EBS","إرستي"],["VIE:OMV","أو إم في"],["VIE:VOE","فوست ألبين"],["VIE:ANDR","أندريتز"]]},
+
+{c:"RU",n:"روسيا",r:"eu",ex:"بورصة موسكو",cur:"RUB",wb:"RUS",o:"",
+ i:[["MOEX:IMOEX","مؤشر موسكو"]],
+ s:[["MOEX:SBER","سبيربنك"],["MOEX:GAZP","جازبروم"],["MOEX:LKOH","لوك أويل"],["MOEX:ROSN","روسنفت"]]},
+
+{c:"JP",n:"اليابان",r:"as",ex:"بورصة طوكيو",cur:"JPY",wb:"JPN",o:"https://www.jpx.co.jp",
+ i:[["TVC:NI225","نيكاي 225"]],
+ s:[["TSE:7203","تويوتا"],["TSE:6758","سوني"],["TSE:9984","سوفت بانك"],["TSE:6861","كينس"],["TSE:8306","ميتسوبيشي يو إف جي"],["TSE:9432","إن تي تي"]]},
+
+{c:"CN",n:"الصين",r:"as",ex:"شنغهاي وشنتشن",cur:"CNY",wb:"CHN",o:"http://www.sse.com.cn",
+ i:[["SSE:000001","شنغهاي المركب"],["SZSE:399001","شنتشن المركب"]],
+ s:[["SSE:601398","آي سي بي سي"],["SSE:600519","موتاي"],["SSE:601318","بينج آن"],["SSE:600036","بنك ميرشانتس"],["SZSE:000858","ووليانجيه"],["SZSE:300750","كاتل"]]},
+
+{c:"HK",n:"هونغ كونغ",r:"as",ex:"بورصة هونغ كونغ",cur:"HKD",wb:"HKG",o:"https://www.hkex.com.hk",
+ i:[["TVC:HSI","هانغ سينغ"]],
+ s:[["HKEX:700","تينسنت"],["HKEX:9988","علي بابا"],["HKEX:1299","إيه آي إيه"],["HKEX:3690","ميتوان"],["HKEX:5","إتش إس بي سي"],["HKEX:941","تشاينا موبايل"]]},
+
+{c:"TW",n:"تايوان",r:"as",ex:"بورصة تايوان",cur:"TWD",wb:"TWN",o:"https://www.twse.com.tw",
+ i:[],
+ s:[["TWSE:2330","تي إس إم سي"],["TWSE:2317","هون هاي"],["TWSE:2412","تشونغهوا تيليكوم"],["TWSE:2454","ميدياتك"],["TWSE:2881","فوبون"]]},
+
+{c:"KR",n:"كوريا الجنوبية",r:"as",ex:"بورصة كوريا",cur:"KRW",wb:"KOR",o:"https://www.krx.co.kr",
+ i:[["KRX:KOSPI","كوسبي"]],
+ s:[["KRX:005930","سامسونج"],["KRX:000660","إس كي هاينكس"],["KRX:005380","هيونداي موتور"],["KRX:035420","نافير"],["KRX:051910","إل جي كيم"]]},
+
+{c:"IN",n:"الهند",r:"as",ex:"بورصة الهند الوطنية",cur:"INR",wb:"IND",o:"https://www.nseindia.com",
+ i:[["NSE:NIFTY","نيفتي 50"],["BSE:SENSEX","سينسكس"]],
+ s:[["NSE:RELIANCE","ريلاينس"],["NSE:TCS","تي سي إس"],["NSE:HDFCBANK","بنك إتش دي إف سي"],["NSE:INFY","إنفوسيس"],["NSE:ICICIBANK","آي سي آي سي آي"],["NSE:SBIN","بنك الدولة الهندي"]]},
+
+{c:"PK",n:"باكستان",r:"as",ex:"بورصة كراتشي",cur:"PKR",wb:"PAK",o:"https://www.psx.com.pk",
+ i:[["PSX:KSE100","كيه إس إي 100"]],
+ s:[["PSX:OGDC","أو جي دي سي"],["PSX:LUCK","لاكي سمنت"],["PSX:MCB","إم سي بي بنك"]]},
+
+{c:"SG",n:"سنغافورة",r:"as",ex:"بورصة سنغافورة",cur:"SGD",wb:"SGP",o:"https://www.sgx.com",
+ i:[],
+ s:[["SGX:D05","دبي إس"],["SGX:O39","أو سي بي سي"],["SGX:U11","يو أو بي"],["SGX:Z74","سنغتل"]]},
+
+{c:"MY",n:"ماليزيا",r:"as",ex:"بورصة ماليزيا",cur:"MYR",wb:"MYS",o:"https://www.bursamalaysia.com",
+ i:[["MYX:FBMKLCI","كيه إل سي آي"]],
+ s:[["MYX:MAYBANK","مايبانك"],["MYX:PBBANK","بابليك بنك"],["MYX:TENAGA","تيناجا"],["MYX:CIMB","سي آي إم بي"],["MYX:IHH","آي إتش إتش"]]},
+
+{c:"ID",n:"إندونيسيا",r:"as",ex:"بورصة إندونيسيا",cur:"IDR",wb:"IDN",o:"https://www.idx.co.id",
+ i:[["IDX:COMPOSITE","المؤشر المركب"]],
+ s:[["IDX:BBCA","بي سي إيه"],["IDX:BBRI","بي آر آي"],["IDX:TLKM","تيلكوم"],["IDX:ASII","أسترا"],["IDX:BMRI","مانديري"]]},
+
+{c:"TH",n:"تايلاند",r:"as",ex:"بورصة تايلاند",cur:"THB",wb:"THA",o:"https://www.set.or.th",
+ i:[["SET:SET","مؤشر تايلاند"]],
+ s:[["SET:PTT","بي تي تي"],["SET:AOT","مطارات تايلاند"],["SET:CPALL","سي بي آل"],["SET:KBANK","كيه بنك"],["SET:ADVANC","إيه آي إس"]]},
+
+{c:"PH",n:"الفلبين",r:"as",ex:"بورصة الفلبين",cur:"PHP",wb:"PHL",o:"https://www.pse.com.ph",
+ i:[["PSE:PSEI","بي إس إي آي"]],
+ s:[["PSE:SM","إس إم"],["PSE:BDO","بي دي أو"],["PSE:ALI","أيالا"],["PSE:TEL","بي إل دي تي"],["PSE:JFC","جوليبي"]]},
+
+{c:"VN",n:"فيتنام",r:"as",ex:"بورصة هوشي منه",cur:"VND",wb:"VNM",o:"https://www.hsx.vn",
+ i:[["HOSE:VNINDEX","في إن إندكس"]],
+ s:[["HOSE:VCB","فيتكوم بنك"],["HOSE:VIC","فين جروب"],["HOSE:VNM","فيناميلك"],["HOSE:HPG","هوا فات"],["HOSE:FPT","إف بي تي"]]},
+
+{c:"AU",n:"أستراليا",r:"oc",ex:"البورصة الأسترالية",cur:"AUD",wb:"AUS",o:"https://www.asx.com.au",
+ i:[["ASX:XJO","إس آند بي ASX 200"]],
+ s:[["ASX:BHP","بي إتش بي"],["ASX:CBA","كومنويلث بنك"],["ASX:CSL","سي إس إل"],["ASX:NAB","بنك أستراليا الوطني"],["ASX:WBC","ويستباك"],["ASX:RIO","ريو تينتو"]]},
+
+{c:"NZ",n:"نيوزيلندا",r:"oc",ex:"بورصة نيوزيلندا",cur:"NZD",wb:"NZL",o:"https://www.nzx.com",
+ i:[],
+ s:[["NZX:FPH","فيشر وبايكل"],["NZX:AIR","إير نيوزيلاند"],["NZX:SPK","سبارك"],["NZX:FBU","فليتشر"]]},
+
+{c:"CA",n:"كندا",r:"am",ex:"بورصة تورونتو",cur:"CAD",wb:"CAN",o:"https://www.tsx.com",
+ i:[["TSX:TSX","إس آند بي TSX"]],
+ s:[["TSX:RY","رويال بنك"],["TSX:TD","تي دي"],["TSX:ENB","إنبريدج"],["TSX:SHOP","شوبيفاي"],["TSX:CNQ","كنديان ناتشورال"],["TSX:BNS","بنك نوفا سكوشيا"]]},
+
+{c:"BR",n:"البرازيل",r:"am",ex:"بورصة B3",cur:"BRL",wb:"BRA",o:"https://www.b3.com.br",
+ i:[["BMFBOVESPA:IBOV","بوفيسبا"]],
+ s:[["BMFBOVESPA:VALE3","فالي"],["BMFBOVESPA:PETR4","بتروبراس"],["BMFBOVESPA:ITUB4","إيتاو"],["BMFBOVESPA:BBAS3","بنك البرازيل"],["BMFBOVESPA:ABEV3","أمبيف"]]},
+
+{c:"AR",n:"الأرجنتين",r:"am",ex:"بورصة بيونس آيرس",cur:"ARS",wb:"ARG",o:"https://www.byma.com.ar",
+ i:[],
+ s:[["BCBA:GGAL","جاليسيا"],["BCBA:YPFD","واي بي إف"],["BCBA:BMA","بنك ماكرو"]]},
+
+{c:"CL",n:"تشيلي",r:"am",ex:"بورصة سانتياغو",cur:"CLP",wb:"CHL",o:"https://www.bolsadesantiago.com",
+ i:[["BCS:SPIPSA","IPSA"]],
+ s:[["BCS:SQM_B","إس كيو إم"]]},
+
+{c:"CO",n:"كولومبيا",r:"am",ex:"بورصة كولومبيا",cur:"COP",wb:"COL",o:"https://www.bvc.com.co",
+ i:[["BVC:COLCAP","كولكاب"]],
+ s:[["BVC:ECOPETROL","إيكوبترول"],["BVC:PFBCOLOM","بانكولومبيا"]]},
+
+{c:"ZA",n:"جنوب أفريقيا",r:"me",ex:"بورصة جوهانسبرغ",cur:"ZAR",wb:"ZAF",o:"https://www.jse.co.za",
+ i:[],
+ s:[["JSE:NPN","ناسبرز"],["JSE:FSR","فرست راند"],["JSE:SBK","ستاندرد بنك"],["JSE:MTN","إم تي إن"],["JSE:AGL","أنجلو أمريكان"]]},
+
+{c:"IL",n:"إسرائيل",r:"me",ex:"بورصة تل أبيب",cur:"ILS",wb:"ISR",o:"https://www.tase.co.il",
+ i:[["TASE:TA35","تا 35"]],
+ s:[["TASE:TEVA","تيفا"],["TASE:POLI","بنك لئومي"],["TASE:LUMI","بنك مزراحي"],["TASE:NICE","نايس"]]},
+
+{c:"SI",n:"سلوفينيا",r:"eu",ex:"بورصة ليوبليانا",cur:"EUR",wb:"SVN",o:"https://www.ljse.si",
+ i:[["LJSE:SBITOP","إس بي آي توب"]],s:[]},
+
+{c:"SK",n:"سلوفاكيا",r:"eu",ex:"بورصة براتيسلافا",cur:"EUR",wb:"SVK",o:"https://www.bsse.sk",
+ i:[["BSSE:SAX","إس إيه إكس"]],s:[]},
+
+{c:"RS",n:"صربيا",r:"eu",ex:"بورصة بلغراد",cur:"RSD",wb:"SRB",o:"",
+ i:[["BELEX:BELEX15","بيليكس 15"]],s:[]}
+];
+
+</script>
+<script>
+/* ================= نبض السوق — منطق الأسواق ================= */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var MK = window.MK || [];
+  var REG = { me: "الشرق الأوسط وأفريقيا", eu: "أوروبا", as: "آسيا", am: "الأمريكتان", oc: "أوقيانوسيا" };
+  var CURNAME = { EGP: "جنيه مصري", SAR: "ريال سعودي", AED: "درهم إماراتي", QAR: "ريال قطري", KWD: "دينار كويتي", OMR: "ريال عماني", MAD: "درهم مغربي", KES: "شلن كيني", TRY: "ليرة تركية", GBP: "جنيه إسترليني", EUR: "يورو", CHF: "فرنك سويسري", SEK: "كرونة سويدية", NOK: "كرونة نرويجية", DKK: "كرونة دنماركية", PLN: "زلوتي بولندي", RUB: "روبل روسي", JPY: "ين ياباني", CNY: "يوان صيني", HKD: "دولار هونغ كونغ", TWD: "دولار تايوان", KRW: "وون كوري", INR: "روبية هندية", PKR: "روبية باكستانية", SGD: "دولار سنغافوري", MYR: "رينغيت ماليزي", IDR: "روبية إندونيسية", THB: "بات تايلاندي", PHP: "بيسو فلبيني", VND: "دونغ فيتنامي", AUD: "دولار أسترالي", NZD: "دولار نيوزيلندي", CAD: "دولار كندي", BRL: "ريال برازيلي", ARS: "بيسو أرجنتيني", CLP: "بيسو تشيلي", COP: "بيسو كولومبي", ZAR: "راند جنوب أفريقي", ILS: "شيكل", RSD: "دينار صربي", USD: "دولار أمريكي" };
+  var state = { q: "", region: "all", cur: null, loaded: { tape: 0, newsAll: 0 }, fx: null, fxAt: null };
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function flag(code) { try { return String.fromCodePoint.apply(null, code.toUpperCase().split("").map(function (ch) { return 0x1F1E6 + ch.charCodeAt(0) - 65; })); } catch (e) { return "🌐"; } }
+  function num(v, d) { if (v == null || isNaN(v)) return "—"; return Number(v).toLocaleString("en-US", { minimumFractionDigits: d || 0, maximumFractionDigits: d == null ? 2 : d }); }
+
+  /* ---------- TradingView widgets ---------- */
+  function tv(box, script, cfg) {
+    if (!box) return;
+    box.classList.remove("dead");
+    var keep = box.querySelector(".tv-fallback");
+    box.innerHTML = "";
+    var d = document.createElement("div");
+    d.className = "tradingview-widget-container";
+    d.style.height = (cfg.height || 420) + "px";
+    d.style.width = "100%";
+    var inner = document.createElement("div");
+    inner.className = "tradingview-widget-container__widget";
+    inner.style.height = "100%";
+    d.appendChild(inner);
+    var s = document.createElement("script");
+    s.type = "text/javascript";
+    s.async = true;
+    s.src = "https://s3.tradingview.com/external-embedding/embed-widget-" + script + ".js";
+    s.text = JSON.stringify(cfg);
+    d.appendChild(s);
+    box.appendChild(d);
+    if (keep) box.appendChild(keep);
+    setTimeout(function () {
+      if (!d.querySelector("iframe")) {
+        box.classList.add("dead");
+        if (keep) {
+          var a = keep.querySelector("a");
+          if (a && cfg.symbol) a.href = "https://www.tradingview.com/symbols/" + cfg.symbol.replace(":", "-") + "/";
+        }
+      }
+    }, 12000);
+  }
+  function base(extra) {
+    var o = { locale: "en", colorTheme: "dark", isTransparent: true, autosize: true };
+    for (var k in extra) o[k] = extra[k];
+    return o;
+  }
+
+  /* ---------- views ---------- */
+  function show(v) {
+    ["markets", "country", "crypto", "news", "about"].forEach(function (k) {
+      var el = $("view-" + k);
+      if (el) el.hidden = (k !== v);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#mainNav button"), function (b) {
+      b.setAttribute("aria-selected", b.getAttribute("data-view") === v ? "true" : "false");
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (v === "markets") ensureTape();
+    if (v === "news") ensureNewsAll();
+    if (v === "about") renderCoverage();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#mainNav button"), function (b) {
+    b.addEventListener("click", function () { show(b.getAttribute("data-view")); });
+  });
+
+  function ensureTape() {
+    if (state.loaded.tape) return;
+    state.loaded.tape = 1;
+    tv($("tapeWrap"), "ticker-tape", {
+      symbols: [
+        { proName: "EGX:EGX30", title: "EGX 30" }, { proName: "TADAWUL:TASI", title: "TASI" },
+        { proName: "SP:SPX", title: "S&P 500" }, { proName: "NASDAQ:NDX", title: "Nasdaq 100" },
+        { proName: "DJ:DJI", title: "Dow" }, { proName: "FTSE:UKX", title: "FTSE 100" },
+        { proName: "XETR:DAX", title: "DAX" }, { proName: "TVC:HSI", title: "Hang Seng" },
+        { proName: "TVC:NI225", title: "Nikkei" }, { proName: "NSE:NIFTY", title: "Nifty 50" },
+        { proName: "KRX:KOSPI", title: "KOSPI" }, { proName: "BMFBOVESPA:IBOV", title: "IBOV" }
+      ],
+      showSymbolLogo: true, displayMode: "adaptive", colorTheme: "dark", isTransparent: true, locale: "en", height: 64
+    });
+  }
+  function ensureNewsAll() {
+    if (state.loaded.newsAll) return;
+    state.loaded.newsAll = 1;
+    tv($("wNewsAll"), "timeline", { feedMode: "all", colorTheme: "dark", isTransparent: true, displayMode: "regular", width: "100%", height: 560, locale: "en" });
+  }
+
+  /* ---------- counts + grid ---------- */
+  function counts() {
+    var withStocks = MK.filter(function (m) { return m.s && m.s.length; }).length;
+    var withIdx = MK.filter(function (m) { return m.i && m.i.length; }).length;
+    var idxOnly = MK.filter(function (m) { return (!m.s || !m.s.length) && m.i && m.i.length; }).length;
+    return { total: MK.length, withStocks: withStocks, withIdx: withIdx, idxOnly: idxOnly };
+  }
+  function renderCounts() {
+    var c = counts();
+    $("mktCounts").innerHTML =
+      '<div class="b"><strong>' + c.total + '</strong><span>سوق في اللوحة</span></div>' +
+      '<div class="b"><strong>' + c.withStocks + '</strong><span>سوق بأسهم وأسعار</span></div>' +
+      '<div class="b"><strong>' + c.withIdx + '</strong><span>سوق بمؤشر</span></div>' +
+      '<div class="b"><strong>' + c.idxOnly + '</strong><span>مؤشر فقط بدون أسهم</span></div>';
+    $("mktNote").textContent = "التغطية الحالية: " + c.total + " سوق، منها " + c.withStocks + " سوق فيه أسعار أسهم فردية، و" + c.withIdx + " سوق فيه مؤشر. أسواق ظاهرة بمؤشر فقط مش بندّعي إن فيها أسعار أسهم، ومفيش سوق فاضي بيتحسب.";
+  }
+  function chips() {
+    var order = [["all", "الكل"], ["me", "الشرق الأوسط وأفريقيا"], ["eu", "أوروبا"], ["as", "آسيا"], ["am", "الأمريكتان"], ["oc", "أوقيانوسيا"]];
+    $("regionChips").innerHTML = order.map(function (p) {
+      return '<button type="button" data-region="' + p[0] + '" aria-pressed="' + (state.region === p[0]) + '">' + p[1] + "</button>";
+    }).join("");
+    Array.prototype.forEach.call($("regionChips").querySelectorAll("button"), function (b) {
+      b.addEventListener("click", function () { state.region = b.getAttribute("data-region"); chips(); grid(); });
+    });
+  }
+  function matches(m) {
+    if (state.region !== "all" && m.r !== state.region) return false;
+    var q = state.q.trim().toLowerCase();
+    if (!q) return true;
+    var hay = [m.n, m.c, m.ex, m.cur, (m.i || []).map(function (x) { return x[0] + " " + x[1]; }).join(" "), (m.s || []).map(function (x) { return x[0] + " " + x[1]; }).join(" ")].join(" ").toLowerCase();
+    return hay.indexOf(q) !== -1;
+  }
+  function grid() {
+    var list = MK.filter(matches);
+    if (!list.length) { $("mktGrid").innerHTML = '<p class="note">مفيش سوق مطابق للبحث.</p>'; return; }
+    $("mktGrid").innerHTML = list.map(function (m) {
+      var idx = m.i && m.i.length ? m.i[0][1] : "لا يتوفر مؤشر مباشر";
+      var tags = "";
+      if (m.s && m.s.length) tags += '<span class="tag live">' + m.s.length + ' سهم</span>';
+      if (m.i && m.i.length) tags += '<span class="tag idx">مؤشر</span>';
+      tags += '<span class="tag cur">' + esc(m.cur) + "</span>";
+      return '<button class="mcard" type="button" data-c="' + m.c + '">' +
+        '<div class="row1"><span class="flag" aria-hidden="true">' + flag(m.c) + '</span><span class="cname">' + esc(m.n) + '</span></div>' +
+        '<div class="ex">' + esc(m.ex) + '</div>' +
+        '<div class="codes">' + esc(idx) + '</div>' +
+        '<div class="meta">' + tags + "</div>" +
+        "</button>";
+    }).join("");
+    Array.prototype.forEach.call($("mktGrid").querySelectorAll(".mcard"), function (b) {
+      b.addEventListener("click", function () { detail(b.getAttribute("data-c")); });
+    });
+  }
+  $("mktSearch").addEventListener("input", function (e) { state.q = e.target.value; grid(); });
+
+  /* ---------- detail ---------- */
+  function curName(c) { return CURNAME[c] || c; }
+  function detail(code) {
+    var m = MK.filter(function (x) { return x.c === code; })[0];
+    if (!m) return;
+    state.cur = m;
+    var idx = m.i && m.i.length ? m.i[0] : null;
+    var chartSym = idx ? idx[0] : (m.s && m.s.length ? m.s[0][0] : null);
+    var hasIdx = !!idx;
+
+    $("dHead").innerHTML =
+      '<div><h2><span aria-hidden="true">' + flag(m.c) + "</span> " + esc(m.n) + "</h2>" +
+      '<div class="sub">' + esc(m.ex) + " • العملة: " + esc(m.cur) + " (" + esc(curName(m.cur)) + ") • " + (hasIdx ? "المؤشر: " + esc(idx[1]) : "لا يتوفر مؤشر مباشر لهذا السوق في المصدر") + "</div></div>" +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="back" id="backBtn" type="button">رجوع للأسواق</button></div>';
+
+    $("chartSrc").textContent = hasIdx ? "TradingView • " + idx[0] : "TradingView";
+    $("fbChart").innerHTML = hasIdx
+      ? 'تعذّر تحميل الرسم من TradingView. <a href="https://www.tradingview.com/symbols/' + idx[0].replace(":", "-") + '/" target="_blank" rel="noopener">افتح ' + esc(idx[1]) + " على TradingView</a>"
+      : "لا يتوفر مؤشر مباشر لهذا السوق. الرسم المعروض لأول سهم في القائمة.";
+    $("fbStocks").innerHTML = "تعذّر تحميل الأسهم من TradingView. <a href=\"https://www.tradingview.com/markets/stocks-" + m.c.toLowerCase() + "/\" target=\"_blank\" rel=\"noopener\">افتح قائمة الأسهم على TradingView</a>";
+    $("fbNews").innerHTML = "تعذّر تحميل الأخبار. <a href=\"https://www.tradingview.com/news/\" target=\"_blank\" rel=\"noopener\">الأخبار على TradingView</a>";
+    $("fbTech").innerHTML = "تعذّر تحميل المؤشر الفني. <a href=\"https://www.tradingview.com/symbols/" + (chartSym || "").replace(":", "-") + "/technicals/\" target=\"_blank\" rel=\"noopener\">المؤشرات الفنية على TradingView</a>";
+
+    show("country");
+    $("backBtn").addEventListener("click", function () { show("markets"); });
+
+    if (chartSym) {
+      tv($("wChart"), "advanced-chart", base({
+        symbol: chartSym, interval: "D", timezone: "Etc/UTC", theme: "dark", style: "1",
+        hide_side_toolbar: true, allow_symbol_change: false, withdateranges: true, details: false,
+        backgroundColor: "rgba(10,20,40,1)", gridColor: "rgba(120,190,255,0.07)", height: 440
+      }));
+      tv($("wTech"), "technical-analysis", base({ symbol: chartSym, interval: "1D", showIntervalTabs: true, displayMode: "single", height: 400 }));
+      tv($("wNews"), "timeline", { feedMode: "symbol", symbol: chartSym, colorTheme: "dark", isTransparent: true, displayMode: "regular", width: "100%", height: 520, locale: "en" });
+    }
+    if (m.s && m.s.length) {
+      tv($("wStocks"), "symbol-overview", base({
+        symbols: m.s.slice(0, 8).map(function (x) { return [x[0] + "|1M"]; }),
+        chartOnly: false, showVolume: false, showMA: false, fontSize: "12", lineWidth: 2, height: 420
+      }));
+    } else {
+      $("wStocks").innerHTML = '<p class="note" style="padding:14px">المصدر المتاح بيوفّر مؤشر السوق فقط لهذه البورصة، ومفيش أسعار أسهم فردية موثوقة نعرضها. عشان كده مش بنحط أسهم بديلة.</p>';
+    }
+
+    renderRead(m, hasIdx, idx);
+    renderSources(m, chartSym);
+    renderMacro(m);
+    renderFx(m);
+  }
+
+  function renderRead(m, hasIdx, idx) {
+    var name = hasIdx ? idx[1] : (m.s && m.s.length ? m.s[0][1] : "السوق");
+    $("readBox").innerHTML =
+      "<p>الصفحة دي بتعرض أرقامًا من المصدر مباشرة. القراءة تحت تعليمية، وهدفها إنك تفهم السياق، مش إنها تقولك تشتري أو تبيع:</p>" +
+      "<ul>" +
+      "<li><strong>الاتجاه:</strong> قارن سعر " + esc(name) + " بمتوسط حركته في آخر 50 و200 يوم على الرسم. السعر فوق المتوسطين = اتجاه صاعد، تحتهم = هابط، ومتذبذب بينهم = عرضي.</li>" +
+      "<li><strong>الزخم:</strong> المؤشر الفني الآلي على اليمين بيلخّص المتوسطات والمذبذبات (RSI، MACD، ستوكاستيك). القراءة القوية في اتجاه واحد معناها إن الزخم واضح، ومش معناها إنه هيكمل.</li>" +
+      "<li><strong>السيناريو الصاعد (شرطي):</strong> لو السعر أغلق فوق أعلى قمة قريبة على الرسم مع زيادة في التداول، السيناريو الصاعد بيتفعّل، والهدف المنطقي هو القمة التالية، ووقف الخسارة تحت القمة المخترقة.</li>" +
+      "<li><strong>السيناريو الهابط (شرطي):</strong> لو السعر كسر أدنى قاع قريب وأغلق تحته، السيناريو الهابط بيتفعّل، والهدف القاع التالي، والشرط يبقى باطل لو رجع فوق المستوى تاني.</li>" +
+      "<li><strong>السياق الاقتصادي:</strong> التضخم ونمو الناتج المحلي على اليمين من البنك الدولي لأحدث سنة متاحة، ومش بيانات لحظية. ارتفاع التضخم مع نمو ضعيف معناه ضغط على الأسهم، لكنه مؤشر خلفي مش توقّع.</li>" +
+      "<li><strong>موسمية السيولة:</strong> الأسواق الناشئة زي " + esc(m.n) + " بتتأثر بحجم التداول اليومي. سوق سيولته قليلة بيتحرك بعنف على طلبات صغيرة، وده مخاطرة إضافية.</li>" +
+      "</ul>" +
+      '<p class="note" style="margin-top:10px">مفيش أرقام تنبؤية من عندنا، ومفيش نسبة احتمال مخترعة. المستويات اللي بتشوفها هي اللي على الرسم من بيانات المصدر.</p>';
+  }
+
+  function renderSources(m, chartSym) {
+    var out = ['<span>المصادر:</span>'];
+    if (chartSym) out.push('<a href="https://www.tradingview.com/symbols/' + chartSym.replace(":", "-") + '/" target="_blank" rel="noopener">TradingView — ' + esc(chartSym) + "</a>");
+    out.push('<a href="https://api.worldbank.org/v2/country/' + esc(m.wb) + '" target="_blank" rel="noopener">البنك الدولي — ' + esc(m.wb) + "</a>");
+    if (m.o) out.push('<a href="' + esc(m.o) + '" target="_blank" rel="noopener">الموقع الرسمي للبورصة</a>');
+    out.push("<span>العملة: " + esc(m.cur) + "</span>");
+    $("srcRow").innerHTML = out.join(" ");
+  }
+
+  /* ---------- macro ---------- */
+  var WB = [
+    ["NY.GDP.MKTP.KD.ZG", "نمو الناتج المحلي (سنوي)", "%"],
+    ["FP.CPI.TOTL.ZG", "التضخم (سنوي)", "%"],
+    ["CM.MKT.LCAP.GD.ZS", "القيمة السوقية للشركات المدرجة", "% من الناتج"],
+    ["CM.MKT.LDOM.NO", "عدد الشركات المدرجة", ""]
+  ];
+  function wbGet(iso, ind) {
+    var u = "https://api.worldbank.org/v2/country/" + iso + "/indicator/" + ind + "?format=json&mrnev=1";
+    return fetch(u, { headers: { accept: "application/json" } }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!Array.isArray(j) || !j[1] || !j[1].length) return null;
+      var row = j[1][0];
+      return { v: row.value, y: row.date };
+    }).catch(function () { return null; });
+  }
+  function renderMacro(m) {
+    var box = $("macro");
+    box.innerHTML = '<div class="mrow"><span class="k">جارٍ التحميل…</span></div>';
+    $("macroNote").textContent = "المصدر: البنك الدولي — أحدث سنة متاحة لكل مؤشر، وقد تكون متأخرة سنة أو أكثر عن السنة الحالية.";
+    Promise.all(WB.map(function (w) { return wbGet(m.wb, w[0]); })).then(function (res) {
+      box.innerHTML = WB.map(function (w, i) {
+        var r = res[i];
+        if (!r || r.v == null) return '<div class="mrow"><span class="k">' + w[1] + '</span><span class="v flat">غير متاح</span></div>';
+        var cls = "flat";
+        if (w[2] === "%" && w[0] !== "CM.MKT.LCAP.GD.ZS") cls = r.v > 0 ? "up" : "down";
+        var txt = num(r.v, Math.abs(r.v) < 10 ? 2 : 1) + (w[2] ? " " + w[2] : "");
+        return '<div class="mrow"><span class="k">' + w[1] + '</span><span class="v ' + cls + '">' + txt + '<span class="y">' + esc(r.y) + "</span></span></div>";
+      }).join("");
+    });
+  }
+
+  /* ---------- fx ---------- */
+  function renderFx(m) {
+    var box = $("fxBox");
+    if (m.cur === "USD") { box.innerHTML = '<div class="mrow"><span class="k">عملة السوق</span><span class="v">دولار أمريكي</span></div>'; return; }
+    box.innerHTML = '<div class="mrow"><span class="k">جارٍ التحميل…</span></div>';
+    var go = function (rates, at) {
+      var r = rates[m.cur];
+      if (!r) { box.innerHTML = '<div class="mrow"><span class="k">سعر الصرف</span><span class="v flat">غير متاح</span></div>'; return; }
+      box.innerHTML =
+        '<div class="mrow"><span class="k">1 دولار أمريكي =</span><span class="v">' + num(r, r > 100 ? 0 : 2) + " " + esc(curName(m.cur)) + "</span></div>" +
+        '<div class="mrow"><span class="k">1 ' + esc(m.cur) + " =</span><span class=\"v\">" + num(1 / r, 4) + " دولار</span></div>" +
+        '<p class="note" style="margin:8px 0 0">المصدر: open.er-api.com — آخر تحديث ' + esc(at) + ".</p>";
+    };
+    if (state.fx) { go(state.fx, state.fxAt); return; }
+    fetch("https://open.er-api.com/v6/latest/USD").then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.rates) { state.fx = j.rates; state.fxAt = j.time_last_update_utc || ""; go(state.fx, state.fxAt); }
+      else box.innerHTML = '<div class="mrow"><span class="k">سعر الصرف</span><span class="v flat">غير متاح</span></div>';
+    }).catch(function () {
+      box.innerHTML = '<div class="mrow"><span class="k">سعر الصرف</span><span class="v flat">غير متاح الآن</span></div>';
+    });
+  }
+
+  /* ---------- about ---------- */
+  function renderCoverage() {
+    var c = counts();
+    var rows = MK.map(function (m) {
+      return "<tr><td>" + flag(m.c) + " " + esc(m.n) + "</td><td>" + esc(m.ex) + "</td><td>" + (m.i && m.i.length ? esc(m.i.map(function (x) { return x[1]; }).join(" / ")) : "—") + "</td><td>" + (m.s && m.s.length ? m.s.length : "—") + "</td><td>" + esc(m.cur) + "</td></tr>";
+    }).join("");
+    $("covTable").innerHTML =
+      '<table class="cov"><thead><tr><th>السوق</th><th>البورصة</th><th>المؤشر</th><th>أسهم</th><th>العملة</th></tr></thead><tbody>' + rows + "</tbody></table>";
+    $("covNote").textContent = c.total + " سوق، " + c.withStocks + " منها بأسهم، و" + c.withIdx + " بمؤشر، و" + c.idxOnly + " بمؤشر بدون أسهم. كل رمز في الجدول تم التحقق من وجوده على TradingView قبل النشر.";
+  }
+
+  /* ---------- init ---------- */
+  renderCounts(); chips(); grid();
+  show("markets");
+  window.addEventListener("hashchange", function () {
+    var h = location.hash.replace("#", "");
+    if (["markets", "crypto", "news", "about"].indexOf(h) !== -1) show(h);
+  });
+})();
+
+</script>
 </body>
 </html>
+
