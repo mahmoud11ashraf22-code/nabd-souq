@@ -659,7 +659,7 @@ body{font-size:15px}
   <div class="sec-head">
     <div>
       <h1>أسهم</h1>
-      <p class="sub">أبرز أسهم 8 أسواق من ويدجت TradingView الرسمي: السعر والتغيّر لكل سهم، ولكل سوق صفحة فيها أسهمه ولينك بورصته الرسمي.</p>
+      <p class="sub">أبرز أسهم 12 سوقًا من ويدجت TradingView الرسمي: السعر والتغيّر لكل سهم، ولكل سوق صفحة فيها أسهمه ولينك بورصته الرسمي.</p>
     </div>
     <div class="live ok" id="liveChip">ويدجت TradingView</div>
   </div>
@@ -1583,6 +1583,7 @@ window.MK = [
   $("mktSearch").addEventListener("input", function (e) { state.q = e.target.value; grid(); });
 
   /* ---------- detail ---------- */
+  var lastDetail = null;
   function detail(code) {
     var m = MK.filter(function (x) { return x.c === code; })[0];
     if (!m) return;
@@ -1635,7 +1636,9 @@ window.MK = [
       '<span>• الاقتصاد الكلي: البنك الدولي (' + esc(m.wb) + ")</span>";
 
     show("country");
-    $("backBtn").addEventListener("click", function () { show("markets"); });
+    lastDetail = code;
+    if (location.hash !== "#m/" + code) location.hash = "m/" + code;
+    $("backBtn").addEventListener("click", function () { lastDetail = null; show("markets"); if (location.hash) location.hash = "markets"; });
     renderMacro(m);
   }
 
@@ -1905,13 +1908,23 @@ window.MK = [
   });
   (function () {
     var h = location.hash.replace("#", "");
+    if (h.indexOf("m/") === 0) {
+      var c = h.slice(2);
+      if (mkByCode(c)) { detail(c); return; }
+    }
     if (h && h !== "markets" && ["crypto", "fx", "news", "about"].indexOf(h) !== -1) show(h);
   })();
   var fxb = $("fxRefresh");
   if (fxb) fxb.addEventListener("click", function () { fxLoad(true); });
   window.addEventListener("hashchange", function () {
     var h = location.hash.replace("#", "");
-    if (["markets", "crypto", "fx", "news", "about"].indexOf(h) !== -1) show(h);
+    if (h.indexOf("m/") === 0) {
+      var code = h.slice(2);
+      if (code && code !== lastDetail) detail(code);
+      return;
+    }
+    if (!h || h === "markets") { lastDetail = null; show("markets"); return; }
+    if (["crypto", "fx", "news", "about"].indexOf(h) !== -1) { lastDetail = null; show(h); }
   });
 })();
 
