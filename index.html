@@ -361,6 +361,13 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
 .newsgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:760px){.newsgrid{grid-template-columns:1fr}}
 
+/* stocks board + fx */
+.qwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.brow{cursor:pointer}
+.brow:hover{background:rgba(47,216,234,.07)}
+.ltrnum{direction:ltr;unicode-bidi:embed;font-variant-numeric:tabular-nums}
+@media (max-width:560px){ .qwrap table{min-width:470px} }
+
 /* movers */
 .movers{margin-top:14px;display:flex;flex-direction:column;gap:8px}
 .mvrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -394,6 +401,7 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
     </div>
     <nav class="nav" id="mainNav" role="tablist" aria-label="أقسام الموقع">
       <button role="tab" data-view="markets" aria-selected="true" type="button">البورصات</button>
+      <button role="tab" data-view="fx" aria-selected="false" type="button">العملات</button>
       <button role="tab" data-view="crypto" aria-selected="false" type="button">العملات الرقمية</button>
       <button role="tab" data-view="news" aria-selected="false" type="button">الأخبار</button>
       <button role="tab" data-view="about" aria-selected="false" type="button">المنهجية</button>
@@ -535,9 +543,15 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
 <section class="view" id="view-markets">
   <div class="mkt-hero">
     <h1>أسواق العالم — أسعار ظاهرة</h1>
-    <p>كل بطاقة فيها البورصة والعملة والمؤشر وسعره الحالي وتغيّره. الأسعار من TradingView (مصدر مجمِّع)، وكل رقم مكتوب جنبه تأخيره: بعض الأسواق مباشر وبعضها متأخر 10 أو 15 أو 20 دقيقة. لينك البورصة الرسمية موجود على كل صفحة سوق، ومفيش أي توصية شراء أو بيع.</p>
+    <p>كل بطاقة فيها البورصة والعملة والمؤشر وسعره الحالي وتغيّره، ولو المؤشر مش متاح من المصدر بتعرض أكبر سهم في السوق باسمه. الأسعار من TradingView (مصدر مجمِّع)، وكل رقم مكتوب جنبه تأخيره: بعض الأسواق مباشر وبعضها متأخر 10 أو 15 أو 20 دقيقة. لينك البورصة الرسمية موجود على كل صفحة سوق، ومفيش أي توصية شراء أو بيع.</p>
     <div class="mkt-counts" id="mktCounts"></div>
     <div id="movers" class="movers"></div>
+    <div class="panel" id="stockPanel" style="margin-top:16px">
+      <h3><span>أبرز الأسهم</span><small id="stockSrc">TradingView — التأخير مكتوب على كل سهم</small></h3>
+      <div class="fchips" id="stockChips" style="margin-bottom:10px"></div>
+      <div class="qwrap"><div id="stockTable"><p class="note">جارٍ تحميل الأسهم…</p></div></div>
+      <p class="note" id="stockNote" style="margin-top:10px"></p>
+    </div>
   </div>
 
   <div class="mkt-tools">
@@ -583,6 +597,31 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
   </div>
 </section>
 
+<!-- ===================== العملات ===================== -->
+<section class="view" id="view-fx" hidden>
+  <div class="mkt-hero">
+    <h1>أسعار العملات</h1>
+    <p>الجنيه المصري مقابل الدولار واليورو والريال والدرهم وغيرهم، والعملات الرئيسية. الأسعار مرجعية يومية من مصدر مجاني، مش سعر بنك أو صرافة، ومفيش رسوم أو هامش تحويل. كل رقم جنبه مصدره ووقت تحديث المصدر.</p>
+  </div>
+  <div class="panel">
+    <h3><span>أسعار العملات</span><small id="fxStamp">جارٍ التحميل…</small></h3>
+    <div id="fxBox"><p class="note">جارٍ تحميل أسعار العملات…</p></div>
+    <p class="note" id="fxNote"></p>
+    <button class="back" id="fxRefresh" type="button" style="font-size:13px;margin-top:10px">تحديث أسعار العملات</button>
+  </div>
+  <div class="panel">
+    <h3><span>إزاي نقرأ السعر</span><small>تعليمي، مش توصية</small></h3>
+    <div class="read">
+      <ul>
+        <li><strong>معنى الرقم:</strong> كام جنيه مصري لكل وحدة واحدة من العملة الأجنبية، أو كام من العملة التانية لكل دولار في جدول العملات الرئيسية.</li>
+        <li><strong>مش سعر تنفيذ:</strong> البنوك وشركات الصرافة بتضيف هامش ورسوم، فالسعر اللي بتقبضه أو تدفعه مختلف عن السعر المرجعي ده.</li>
+        <li><strong>التحديث:</strong> المصدر بيحدّث مرة في اليوم تقريبًا، والتاريخ مكتوب فوق الجدول. مش سعر لحظي.</li>
+        <li><strong>لو المصدر وقف:</strong> الصفحة بتقول إن الأسعار مش متاحة بدل ما تعرض رقم قديم.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <!-- ===================== الأخبار ===================== -->
 <section class="view" id="view-news" hidden>
   <div class="mkt-hero">
@@ -615,6 +654,7 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
           <li><strong>لينك البورصة:</strong> الموقع الرسمي على صفحة كل سوق، للحصول على السعر الرسمي والتنفيذ.</li>
           <li><strong>الاقتصاد الكلي:</strong> البنك الدولي (بيانات مفتوحة)، أحدث سنة متاحة، سياق مش سعر.</li>
           <li><strong>العملات الرقمية:</strong> CoinGecko في تبويب منفصل.</li>
+          <li><strong>أسعار العملات:</strong> open.er-api.com (أسعار مرجعية يومية)، ولو وقف بنستخدم currency-api على jsDelivr كاحتياطي. مكتوب فوق الجدول أي مصدر اشتغل ووقت تحديثه، والأرقام مرجعية مش أسعار بنك أو صرافة.</li>
         </ul>
       </div>
     </div>
@@ -1191,7 +1231,7 @@ window.MK = [
  s:[["BCBA:GGAL","جاليسيا"],["BCBA:YPFD","واي بي إف"],["BCBA:BMA","بنك ماكرو"],["BCBA:AAPL","Apple Inc. Shs Cert Deposito Arg Repr 0.05 Shs"],["BCBA:AAPLD","Apple Inc. Shs Cert Deposito Arg Repr 0.05 Shs"],["BCBA:AAPLC","Apple Inc. Shs Cert Deposito Arg Repr 0.05 Shs"],["BCBA:AAPL.CI","Apple Inc. Shs Cert Deposito Arg Repr 0.05 Shs"],["BCBA:GOGLC","Alphabet Inc. Shs A Cert Deposito Arg Repr 0.01724138 Shs"],["BCBA:GOOGL","Alphabet Inc. Shs A Cert Deposito Arg Repr 0.01724138 Shs"],["BCBA:GOOGL.CI","Alphabet Inc. Shs A Cert Deposito Arg Repr 0.01724138 Shs"]]},
 
 {c:"CL",n:"تشيلي",r:"am",ex:"بورصة سانتياغو",cur:"CLP",wb:"CHL",o:"https://www.bolsadesantiago.com",
- i:[["BCS:SPIPSA","IPSA"]],
+ i:[["BCS:MXIPSAGC","MSCI IPSA (مع التوزيعات)"]],
  s:[["BCS:SQM_B","إس كيو إم"],["BCS:AAPLCL1","Apple Inc."],["BCS:GOOGL1","Alphabet Inc. Class A"],["BCS:GOOGCL1","Alphabet Inc. Class C"],["BCS:GOOG1","Alphabet Inc. Class C"],["BCS:GOOGLCL1","Alphabet Inc. Class A"],["BCS:GOOGCL","Alphabet Inc. Class C"],["BCS:GOOGLCL","Alphabet Inc. Class A"],["BCS:NVDACL","NVIDIA Corporation"]]},
 
 {c:"CO",n:"كولومبيا",r:"am",ex:"بورصة كولومبيا",cur:"COP",wb:"COL",o:"https://www.bvc.com.co",
@@ -1286,14 +1326,93 @@ window.MK = [
       .catch(function () { QERR = true; QAT = null; });
   }
 
+  /* ---------- stocks board on the front screen ---------- */
+  var PRI_MK = ["EG", "SA", "US", "AE", "QA", "KW", "TR", "GB"];
+  var boardState = { mkt: "all" };
+  function mkByCode(c) { for (var i = 0; i < MK.length; i++) if (MK[i].c === c) return MK[i]; return null; }
+  function priSyms() {
+    var out = [];
+    PRI_MK.forEach(function (c) {
+      var m = mkByCode(c); if (!m) return;
+      (m.s || []).slice(0, 4).forEach(function (s) { out.push(s[0]); });
+    });
+    return out;
+  }
+  function boardFast() {
+    var list = priSyms(); if (!list.length) return Promise.resolve();
+    return fetch("https://scanner.tradingview.com/global/scan", { method: "POST", headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ symbols: { tickers: list }, columns: ["close", "change", "currency", "description", "update_mode"] }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { (j.data || []).forEach(function (row) { var d = row.d || []; Q[row.s] = { p: d[0], c: d[1], cur: d[2], name: d[3], mode: d[4] }; }); })
+      .catch(function () {});
+  }
+  function boardRows() {
+    var out = [];
+    if (boardState.mkt === "all") {
+      PRI_MK.forEach(function (c) {
+        var m = mkByCode(c); if (!m) return;
+        var got = 0;
+        (m.s || []).forEach(function (s) {
+          if (got >= 3) return;
+          var r = q(s[0]); if (!r || r.p == null) return;
+          out.push({ m: m, name: s[1], tick: s[0].split(":")[1], r: r }); got++;
+        });
+      });
+      return out;
+    }
+    var mm = mkByCode(boardState.mkt); if (!mm) return out;
+    (mm.s || []).forEach(function (s) {
+      if (out.length >= 14) return;
+      var r = q(s[0]); if (!r || r.p == null) return;
+      out.push({ m: mm, name: s[1], tick: s[0].split(":")[1], r: r });
+    });
+    return out;
+  }
+  function boardChips() {
+    var box = $("stockChips"); if (!box) return;
+    var opts = [{ k: "all", t: "الكل" }];
+    PRI_MK.forEach(function (c) { var m = mkByCode(c); if (m) opts.push({ k: c, t: flag(c) + " " + m.n }); });
+    box.innerHTML = opts.map(function (o) {
+      return '<button type="button" data-mkt="' + o.k + '" aria-pressed="' + (boardState.mkt === o.k) + '">' + esc(o.t) + "</button>";
+    }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) {
+      b.addEventListener("click", function () { boardState.mkt = b.getAttribute("data-mkt"); renderBoard(); });
+    });
+  }
+  function renderBoard() {
+    var box = $("stockTable"); if (!box) return;
+    boardChips();
+    var rows = boardRows();
+    var priced = 0, total = 0;
+    MK.forEach(function (m) { (m.s || []).forEach(function (s) { total++; if (q(s[0])) priced++; }); });
+    if (!rows.length) {
+      box.innerHTML = '<p class="note">أسعار الأسهم مش واصلة من المصدر دلوقتي. جرّب زرار «تحديث الأسعار» فوق، أو افتح صفحة السوق من الكروت تحت.</p>';
+      $("stockNote").textContent = "";
+      return;
+    }
+    box.innerHTML = '<table class="qtab"><thead><tr><th>السهم</th><th>السوق</th><th>الرمز</th><th>السعر</th><th>التغيّر</th><th>التأخير</th></tr></thead><tbody>' +
+      rows.map(function (x) {
+        return '<tr class="brow" data-c="' + x.m.c + '"><td style="font-weight:700">' + esc(x.name) + "</td><td>" + flag(x.m.c) + " " + esc(x.m.n) +
+          '</td><td class="ltrnum" style="font-size:12px;color:#9db2cf">' + esc(x.tick) +
+          '</td><td class="ltrnum">' + px(x.r.p) + '</td><td class="ltrnum ' + cls(x.r.c) + '">' + pct(x.r.c) +
+          "</td><td>" + esc(delayLabel(x.r.mode)) + "</td></tr>";
+      }).join("") + "</tbody></table>";
+    Array.prototype.forEach.call(box.querySelectorAll(".brow"), function (tr) {
+      tr.addEventListener("click", function () { detail(tr.getAttribute("data-c")); });
+    });
+    $("stockNote").textContent = "بيعرض " + rows.length + " سهم من " + priced + " سهم مسعّر في " + MK.length +
+      " سوق (" + total + " رمز مسجّل). المصدر TradingView مصدر مجمِّع مش البورصة، والتأخير مكتوب على كل سهم. اضغط أي صف تفتح صفحة السوق.";
+  }
+
   function show(v) {
-    ["markets", "country", "crypto", "news", "about"].forEach(function (k) { var el = $("view-" + k); if (el) el.hidden = (k !== v); });
+    ["markets", "country", "crypto", "fx", "news", "about"].forEach(function (k) { var el = $("view-" + k); if (el) el.hidden = (k !== v); });
     Array.prototype.forEach.call(document.querySelectorAll("#mainNav button"), function (b) {
       b.setAttribute("aria-selected", b.getAttribute("data-view") === v ? "true" : "false");
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
     if (v === "about") renderCoverage();
     if (v === "news") renderNews();
+    if (v === "fx") fxLoad();
   }
   Array.prototype.forEach.call(document.querySelectorAll("#mainNav button"), function (b) {
     b.addEventListener("click", function () { show(b.getAttribute("data-view")); });
@@ -1359,12 +1478,16 @@ window.MK = [
     $("mktGrid").innerHTML = list.map(function (m) {
       var idx = (m.i || [])[0] || null;
       var ref = idx ? q(idx[0]) : null;
-      if (!ref) { for (var i = 0; i < (m.s || []).length && !ref; i++) ref = q(m.s[i][0]); }
+      var fb = null;
+      if (!ref) { for (var i = 0; i < (m.s || []).length && !ref; i++) { if (q(m.s[i][0])) { ref = q(m.s[i][0]); fb = m.s[i]; } } }
       var priceHtml;
       if (ref) {
-        priceHtml = '<div class="codes" style="font-size:19px;color:#eaf2ff;font-weight:800;margin-top:2px">' + px(ref.p) +
+        priceHtml = '<div class="codes" style="font-size:19px;color:#eaf2ff;font-weight:800;margin-top:2px">' +
+          (fb ? '<span style="font-size:11.5px;color:#8ba2c0;font-weight:600;display:block;margin-bottom:1px">' + esc(fb[0].split(":")[1]) + " — " + esc(fb[1]) + "</span>" : "") +
+          px(ref.p) +
           ' <span class="' + cls(ref.c) + '" style="font-size:13px;font-weight:700">' + pct(ref.c) + "</span></div>" +
-          '<div class="meta"><span class="tag idx">' + esc(delayLabel(ref.mode)) + "</span><span class=\"tag cur\">" + esc(m.cur) + "</span></div>";
+          '<div class="meta"><span class="tag idx">' + esc(delayLabel(ref.mode)) + "</span><span class=\"tag cur\">" + esc(m.cur) + "</span>" +
+          (fb ? '<span class="tag idx">أكبر سهم</span>' : "") + "</div>";
       } else {
         priceHtml = '<div class="codes" style="color:#9db2cf">' + (idx ? "المؤشر غير متاح من المصدر" : "بدون مؤشر مسجّل") + "</div>" +
           '<div class="meta"><span class="tag idx">' + esc(m.cur) + "</span></div>";
@@ -1581,23 +1704,87 @@ window.MK = [
     $("covNote").textContent = c.total + " سوقًا: " + c.withStock + " فيها أسعار أسهم، " + c.idxOnly + " بمؤشر فقط، " + c.none + " بدون بيانات الآن. المصدر TradingView، والتأخير مكتوب لكل سوق.";
   }
 
+  /* ---------- currencies (reference rates) ---------- */
+  var FX = null, FX_SRC = "", FX_WHEN = "", FX_BUSY = false;
+  var FX_MAIN = [["USD","دولار أمريكي"],["EUR","يورو"],["GBP","جنيه إسترليني"],["SAR","ريال سعودي"],["AED","درهم إماراتي"],["KWD","دينار كويتي"],["QAR","ريال قطري"],["OMR","ريال عماني"],["JOD","دينار أردني"],["TRY","ليرة تركية"],["CNY","يوان صيني"],["JPY","ين ياباني"]];
+  var FX_PAIRS = [["EUR","USD","يورو / دولار"],["GBP","USD","جنيه إسترليني / دولار"],["USD","JPY","دولار / ين"],["USD","CHF","دولار / فرنك سويسري"],["USD","CNY","دولار / يوان"],["USD","TRY","دولار / ليرة"],["USD","SAR","دولار / ريال سعودي"],["USD","AED","دولار / درهم"]];
+  function fxNum(v) {
+    if (v == null || isNaN(v)) return "—";
+    var a = Math.abs(v), d = a >= 100 ? 2 : (a >= 1 ? 4 : 6);
+    return Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function fxRender() {
+    var box = $("fxBox"); if (!box) return;
+    if (!FX || !FX.EGP) { box.innerHTML = '<p class="note">المصدر رجّع بيانات من غير سعر الجنيه المصري، فمفيش جدول معروض.</p>'; return; }
+    var per = function (c) { return FX[c] ? FX.EGP / FX[c] : null; };
+    var cross = function (a, b) { return (FX[a] && FX[b]) ? FX[b] / FX[a] : null; };
+    var t1 = FX_MAIN.map(function (x) {
+      return "<tr><td>" + esc(x[1]) + '</td><td class="ltrnum" style="font-size:12px;color:#9db2cf">' + x[0] +
+        '</td><td class="ltrnum">' + fxNum(per(x[0])) + '</td><td style="font-size:12px;color:#9db2cf">جنيه لكل 1 ' + x[0] + "</td></tr>";
+    }).join("");
+    var t2 = FX_PAIRS.map(function (p) {
+      return "<tr><td>" + esc(p[2]) + '</td><td class="ltrnum">' + fxNum(cross(p[0], p[1])) +
+        '</td><td style="font-size:12px;color:#9db2cf">' + p[1] + " لكل 1 " + p[0] + "</td></tr>";
+    }).join("");
+    box.innerHTML = '<div class="qwrap"><table class="qtab"><thead><tr><th>العملة</th><th>الكود</th><th>جنيه مصري</th><th></th></tr></thead><tbody>' + t1 + "</tbody></table></div>" +
+      '<h4 style="margin:18px 0 6px;font-size:13.5px;color:#9fe0ff">العملات الرئيسية</h4>' +
+      '<div class="qwrap"><table class="qtab"><thead><tr><th>الزوج</th><th>السعر</th><th></th></tr></thead><tbody>' + t2 + "</tbody></table></div>";
+    $("fxStamp").textContent = "المصدر: " + FX_SRC + " • تحديث المصدر: " + FX_WHEN;
+    $("fxNote").textContent = "الجدول مبني على مصدر واحد أساسه الدولار، فالأزواج المتقاطعة زي يورو/دولار محسوبة من نفس الجدول مش من سوق تداول. الدولار = " + fxNum(FX.EGP) + " جنيه حسب هذا المصدر، والرقم مرجعي يومي مش سعر بنك.";
+  }
+  function fxLoad(force) {
+    var box = $("fxBox"); if (!box) return;
+    if (FX && !force) { fxRender(); return; }
+    if (FX_BUSY) return;
+    FX_BUSY = true;
+    box.innerHTML = '<p class="note">جارٍ تحميل أسعار العملات…</p>';
+    $("fxStamp").textContent = "جارٍ التحميل…";
+    fetch("https://open.er-api.com/v6/latest/USD")
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || j.result !== "success" || !j.rates || !j.rates.EGP) throw new Error("bad payload");
+        FX = j.rates; FX_SRC = "open.er-api.com"; FX_WHEN = j.time_last_update_utc || "غير معلن";
+        FX_BUSY = false; fxRender();
+      })
+      .catch(function () {
+        return fetch("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json")
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            var raw = j.usd || {}, up = {};
+            Object.keys(raw).forEach(function (k) { up[k.toUpperCase()] = raw[k]; });
+            if (!up.EGP) throw new Error("no egp");
+            FX = up; FX_SRC = "currency-api (jsDelivr)"; FX_WHEN = j.date || "غير معلن";
+            FX_BUSY = false; fxRender();
+          });
+      })
+      .catch(function () {
+        FX_BUSY = false; FX = null;
+        $("fxStamp").textContent = "غير متاح الآن";
+        $("fxNote").textContent = "";
+        box.innerHTML = '<p class="note">تعذّر تحميل أسعار العملات من المصدر الأساسي والاحتياطي. مش بنعرض رقم قديم مكانه — جرّب زرار التحديث بعد شوية.</p>';
+      });
+  }
+
   var rb = $("refreshQuotes");
   if (rb) rb.addEventListener("click", function () {
     rb.disabled = true; rb.textContent = "جارٍ التحديث…";
-    Q = {}; loadQuotes().then(function () { rb.disabled = false; rb.textContent = "تحديث الأسعار"; renderCounts(); grid(); });
+    Q = {}; loadQuotes().then(function () { rb.disabled = false; rb.textContent = "تحديث الأسعار"; renderCounts(); grid(); renderBoard(); });
   });
   renderCounts(); chips();
-  loadQuotes().then(function () { renderCounts(); renderMovers(); grid(); });
+  boardFast().then(function () { renderBoard(); });
+  loadQuotes().then(function () { renderCounts(); renderMovers(); grid(); renderBoard(); });
   grid(); show("markets");
+  var fxb = $("fxRefresh");
+  if (fxb) fxb.addEventListener("click", function () { fxLoad(true); });
   setInterval(function () {
     if (document.hidden) return;
     Q = {};
     try { sessionStorage.removeItem("nabdQ"); } catch (e) {}
-    loadQuotes().then(function () { renderCounts(); renderMovers(); grid(); });
+    loadQuotes().then(function () { renderCounts(); renderMovers(); grid(); renderBoard(); });
   }, 300000);
   window.addEventListener("hashchange", function () {
     var h = location.hash.replace("#", "");
-    if (["markets", "crypto", "news", "about"].indexOf(h) !== -1) show(h);
+    if (["markets", "crypto", "fx", "news", "about"].indexOf(h) !== -1) show(h);
   });
 })();
 
