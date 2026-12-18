@@ -1756,7 +1756,7 @@ window.MK = [
       }
       NEWS = ok;
       renderNewsList();
-      $("newsStamp").textContent = "آخر تحميل " + new Date().toLocaleTimeString("ar-EG", { hour12: false });
+      $("newsStamp").textContent = "آخر تحميل " + new Date().toLocaleTimeString("en-GB", { hour12: false });
     });
   }
   function renderNews() {
@@ -1783,6 +1783,17 @@ window.MK = [
   }
   /* ---------- currencies (reference rates) ---------- */
   var FX = null, FX_SRC = "", FX_WHEN = "", FX_BUSY = false;
+  var AR_MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  function fxWhenLabel(v){
+    if (!v || v === "غير معلن") return "غير معلن";
+    var only = String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (only) return Number(only[3]) + " " + AR_MONTHS[Number(only[2]) - 1] + " " + only[1];
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return String(v);
+    var p = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d);
+    var get = function (t) { for (var i = 0; i < p.length; i++) if (p[i].type === t) return p[i].value; return ""; };
+    return get("day") + " " + AR_MONTHS[Number(get("month")) - 1] + " " + get("year") + " — " + get("hour") + ":" + get("minute") + " بتوقيت القاهرة";
+  }
   var FX_MAIN = [["USD","دولار أمريكي"],["EUR","يورو"],["GBP","جنيه إسترليني"],["SAR","ريال سعودي"],["AED","درهم إماراتي"],["KWD","دينار كويتي"],["QAR","ريال قطري"],["OMR","ريال عماني"],["JOD","دينار أردني"],["TRY","ليرة تركية"],["CNY","يوان صيني"],["JPY","ين ياباني"]];
   var FX_PAIRS = [["EUR","USD","يورو / دولار"],["GBP","USD","جنيه إسترليني / دولار"],["USD","JPY","دولار / ين"],["USD","CHF","دولار / فرنك سويسري"],["USD","CNY","دولار / يوان"],["USD","TRY","دولار / ليرة"],["USD","SAR","دولار / ريال سعودي"],["USD","AED","دولار / درهم"]];
   function fxNum(v) {
@@ -1805,7 +1816,7 @@ window.MK = [
     box.innerHTML = '<div class="qwrap"><table class="qtab"><thead><tr><th>العملة</th><th>الكود</th><th>جنيه مصري لكل وحدة</th></tr></thead><tbody>' + t1 + "</tbody></table></div>" +
       '<h4 style="margin:18px 0 6px;font-size:13.5px;color:#9fe0ff">العملات الرئيسية</h4>' +
       '<div class="qwrap"><table class="qtab"><thead><tr><th>الزوج</th><th>السعر</th></tr></thead><tbody>' + t2 + "</tbody></table></div>";
-    $("fxStamp").textContent = "المصدر: " + FX_SRC + " • تحديث المصدر: " + FX_WHEN;
+    $("fxStamp").textContent = "المصدر: " + FX_SRC + " • آخر تحديث للسعر عند المصدر: " + fxWhenLabel(FX_WHEN);
     fxSelects(); fxConvert();
     $("fxNote").textContent = "الجدول مبني على مصدر واحد أساسه الدولار، فالأزواج المتقاطعة زي يورو/دولار محسوبة من نفس الجدول مش من سوق تداول. الدولار = " + fxNum(FX.EGP) + " جنيه حسب هذا المصدر، والرقم مرجعي يومي مش سعر بنك.";
   }
