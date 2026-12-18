@@ -537,8 +537,8 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
     </div>
     <div>
       <div class="panel">
-        <h3><span>المؤشرات الفنية الآلية</span><small>محسوبة بواسطة TradingView</small></h3>
-        <div class="tv-wrap" id="wTech"><div class="tv-fallback" id="fbTech"></div></div>
+        <h3><span>حركة تاريخية أطول</span><small>سعر تاريخي فقط، بدون أي إشارة شراء أو بيع</small></h3>
+        <div class="tv-wrap" id="wHist"><div class="tv-fallback" id="fbHist"></div></div>
       </div>
       <div class="panel">
         <h3><span>الاقتصاد الكلي</span><small>البنك الدولي</small></h3>
@@ -1288,11 +1288,11 @@ window.MK = [
   function renderCounts() {
     var c = counts();
     $("mktCounts").innerHTML =
-      '<div class="b"><strong>' + c.total + '</strong><span>سوق في اللوحة</span></div>' +
+      '<div class="b"><strong>' + c.total + '</strong><span>سوق (دولة أو منطقة)</span></div>' +
       '<div class="b"><strong>' + c.withStocks + '</strong><span>سوق بأسهم وأسعار</span></div>' +
       '<div class="b"><strong>' + c.withIdx + '</strong><span>سوق بمؤشر</span></div>' +
       '<div class="b"><strong>' + c.idxOnly + '</strong><span>مؤشر فقط بدون أسهم</span></div>';
-    $("mktNote").textContent = "التغطية الحالية: " + c.total + " سوق، منها " + c.withStocks + " سوق فيه أسعار أسهم فردية، و" + c.withIdx + " سوق فيه مؤشر. أسواق ظاهرة بمؤشر فقط مش بندّعي إن فيها أسعار أسهم، ومفيش سوق فاضي بيتحسب.";
+    $("mktNote").textContent = "التغطية الحالية: " + c.total + " سوقًا، كل بطاقة = سوق واحد رئيسي لدولة أو منطقة (أمريكا والإمارات والصين بتظهر بأكتر من مؤشر). " + c.withStocks + " سوق فيه أسعار أسهم فردية، و" + c.withIdx + " سوق فيه مؤشر، و" + c.idxOnly + " بمؤشر بدون أسهم. الأسواق اللي فيها مؤشر فقط مش بنحسبها أسواق فيها أسعار أسهم، ومفيش سوق فاضي بيتحسب.";
   }
   function chips() {
     var order = [["all", "الكل"], ["me", "الشرق الأوسط وأفريقيا"], ["eu", "أوروبا"], ["as", "آسيا"], ["am", "الأمريكتان"], ["oc", "أوقيانوسيا"]];
@@ -1353,7 +1353,7 @@ window.MK = [
       : "لا يتوفر مؤشر مباشر لهذا السوق. الرسم المعروض لأول سهم في القائمة.";
     $("fbStocks").innerHTML = "تعذّر تحميل الأسهم من TradingView. <a href=\"https://www.tradingview.com/markets/stocks-" + m.c.toLowerCase() + "/\" target=\"_blank\" rel=\"noopener\">افتح قائمة الأسهم على TradingView</a>";
     $("fbNews").innerHTML = "تعذّر تحميل الأخبار. <a href=\"https://www.tradingview.com/news/\" target=\"_blank\" rel=\"noopener\">الأخبار على TradingView</a>";
-    $("fbTech").innerHTML = "تعذّر تحميل المؤشر الفني. <a href=\"https://www.tradingview.com/symbols/" + (chartSym || "").replace(":", "-") + "/technicals/\" target=\"_blank\" rel=\"noopener\">المؤشرات الفنية على TradingView</a>";
+    $("fbHist").innerHTML = "تعذّر تحميل السلسلة التاريخية. <a href=\"https://www.tradingview.com/symbols/" + (chartSym || "").replace(":", "-") + "/\" target=\"_blank\" rel=\"noopener\">افتح السهم على TradingView</a>";
 
     show("country");
     $("backBtn").addEventListener("click", function () { show("markets"); });
@@ -1364,7 +1364,7 @@ window.MK = [
         hide_side_toolbar: true, allow_symbol_change: false, withdateranges: true, details: false,
         backgroundColor: "rgba(10,20,40,1)", gridColor: "rgba(120,190,255,0.07)", height: 440
       }));
-      tv($("wTech"), "technical-analysis", base({ symbol: chartSym, interval: "1D", showIntervalTabs: true, displayMode: "single", height: 400 }));
+      tv($("wHist"), "symbol-overview", base({ symbols: [[chartSym + "|12M"]], chartOnly: false, showVolume: false, showMA: false, fontSize: "12", lineWidth: 2, height: 360 }));
       tv($("wNews"), "timeline", { feedMode: "symbol", symbol: chartSym, colorTheme: "dark", isTransparent: true, displayMode: "regular", width: "100%", height: 520, locale: "en" });
     }
     if (m.s && m.s.length) {
@@ -1388,7 +1388,7 @@ window.MK = [
       "<p>الصفحة دي بتعرض أرقامًا من المصدر مباشرة. القراءة تحت تعليمية، وهدفها إنك تفهم السياق، مش إنها تقولك تشتري أو تبيع:</p>" +
       "<ul>" +
       "<li><strong>الاتجاه:</strong> قارن سعر " + esc(name) + " بمتوسط حركته في آخر 50 و200 يوم على الرسم. السعر فوق المتوسطين = اتجاه صاعد، تحتهم = هابط، ومتذبذب بينهم = عرضي.</li>" +
-      "<li><strong>الزخم:</strong> المؤشر الفني الآلي على اليمين بيلخّص المتوسطات والمذبذبات (RSI، MACD، ستوكاستيك). القراءة القوية في اتجاه واحد معناها إن الزخم واضح، ومش معناها إنه هيكمل.</li>" +
+      "<li><strong>الزخم:</strong> من الرسم تقدر تقارن سرعة الصعود بسرعة الهبوط، وتضيف بنفسك مؤشرات زي RSI أو MACD من أدوات الرسم. إحنا مش بنعرض إشارة شراء أو بيع محسوبة.</li>" +
       "<li><strong>السيناريو الصاعد (شرطي):</strong> لو السعر أغلق فوق أعلى قمة قريبة على الرسم مع زيادة في التداول، السيناريو الصاعد بيتفعّل، والهدف المنطقي هو القمة التالية، ووقف الخسارة تحت القمة المخترقة.</li>" +
       "<li><strong>السيناريو الهابط (شرطي):</strong> لو السعر كسر أدنى قاع قريب وأغلق تحته، السيناريو الهابط بيتفعّل، والهدف القاع التالي، والشرط يبقى باطل لو رجع فوق المستوى تاني.</li>" +
       "<li><strong>السياق الاقتصادي:</strong> التضخم ونمو الناتج المحلي على اليمين من البنك الدولي لأحدث سنة متاحة، ومش بيانات لحظية. ارتفاع التضخم مع نمو ضعيف معناه ضغط على الأسهم، لكنه مؤشر خلفي مش توقّع.</li>" +
@@ -1415,17 +1415,26 @@ window.MK = [
   ];
   function wbGet(iso, ind) {
     var u = "https://api.worldbank.org/v2/country/" + iso + "/indicator/" + ind + "?format=json&mrnev=1";
-    return fetch(u, { headers: { accept: "application/json" } }).then(function (r) { return r.json(); }).then(function (j) {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 9000);
+    var opt = { headers: { accept: "application/json" } };
+    if (ctrl) opt.signal = ctrl.signal;
+    return fetch(u, opt).then(function (r) { return r.json(); }).then(function (j) {
+      clearTimeout(timer);
       if (!Array.isArray(j) || !j[1] || !j[1].length) return null;
       var row = j[1][0];
       return { v: row.value, y: row.date };
-    }).catch(function () { return null; });
+    }).catch(function () { clearTimeout(timer); return null; });
   }
   function renderMacro(m) {
     var box = $("macro");
     box.innerHTML = '<div class="mrow"><span class="k">جارٍ التحميل…</span></div>';
     $("macroNote").textContent = "المصدر: البنك الدولي — أحدث سنة متاحة لكل مؤشر، وقد تكون متأخرة سنة أو أكثر عن السنة الحالية.";
     Promise.all(WB.map(function (w) { return wbGet(m.wb, w[0]); })).then(function (res) {
+      if (res.every(function (x) { return !x || x.v == null; })) {
+        box.innerHTML = '<div class="mrow"><span class="k">بيانات البنك الدولي غير متاحة لهذا السوق الآن</span></div>';
+        return;
+      }
       box.innerHTML = WB.map(function (w, i) {
         var r = res[i];
         if (!r || r.v == null) return '<div class="mrow"><span class="k">' + w[1] + '</span><span class="v flat">غير متاح</span></div>';
@@ -1446,8 +1455,8 @@ window.MK = [
       var r = rates[m.cur];
       if (!r) { box.innerHTML = '<div class="mrow"><span class="k">سعر الصرف</span><span class="v flat">غير متاح</span></div>'; return; }
       box.innerHTML =
-        '<div class="mrow"><span class="k">1 دولار أمريكي =</span><span class="v">' + num(r, r > 100 ? 0 : 2) + " " + esc(curName(m.cur)) + "</span></div>" +
-        '<div class="mrow"><span class="k">1 ' + esc(m.cur) + " =</span><span class=\"v\">" + num(1 / r, 4) + " دولار</span></div>" +
+        '<div class="mrow"><span class="k">1 دولار أمريكي</span><span class="v">' + num(r, r > 100 ? 0 : 2) + " " + esc(curName(m.cur)) + "</span></div>" +
+        '<div class="mrow"><span class="k">1 ' + esc(m.cur) + '</span><span class="v">' + num(1 / r, 4) + " دولار</span></div>" +
         '<p class="note" style="margin:8px 0 0">المصدر: open.er-api.com — آخر تحديث ' + esc(at) + ".</p>";
     };
     if (state.fx) { go(state.fx, state.fxAt); return; }
@@ -1467,7 +1476,7 @@ window.MK = [
     }).join("");
     $("covTable").innerHTML =
       '<table class="cov"><thead><tr><th>السوق</th><th>البورصة</th><th>المؤشر</th><th>أسهم</th><th>العملة</th></tr></thead><tbody>' + rows + "</tbody></table>";
-    $("covNote").textContent = c.total + " سوق، " + c.withStocks + " منها بأسهم، و" + c.withIdx + " بمؤشر، و" + c.idxOnly + " بمؤشر بدون أسهم. كل رمز في الجدول تم التحقق من وجوده على TradingView قبل النشر.";
+    $("covNote").textContent = c.total + " سوقًا (كل صف = سوق رئيسي واحد لدولة أو منطقة)، " + c.withStocks + " منها بأسهم فردية، و" + c.withIdx + " بمؤشر، و" + c.idxOnly + " بمؤشر بدون أسهم. كل رمز في الجدول تم التحقق من وجوده على TradingView قبل النشر، والتأكد من ظهور السعر في الأداة نفسها بعد النشر.";
   }
 
   /* ---------- init ---------- */
@@ -1482,4 +1491,3 @@ window.MK = [
 </script>
 </body>
 </html>
-
