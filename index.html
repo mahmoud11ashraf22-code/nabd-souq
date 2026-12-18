@@ -395,6 +395,27 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
   .qtab th,.qtab td{padding:7px 3px}
   .qtab td:nth-child(2){white-space:nowrap}
 }
+
+/* clean section head + compact counters */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:2px 0 12px;flex-wrap:wrap}
+.sec-head h1{font-size:clamp(22px,3.6vw,30px);margin:0;letter-spacing:-.3px}
+.sec-head .sub{font-size:12.5px;color:#9db2cf;margin:5px 0 0;max-width:58ch;line-height:1.7}
+.live{font-size:12px;font-weight:700;padding:7px 11px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(14,27,49,.9);color:#cfe4ff;white-space:nowrap}
+.live.ok{border-color:rgba(52,211,153,.5);color:#a9f0d0}
+.live.warn{border-color:rgba(242,200,107,.55);color:#f7dfa6}
+.live.bad{border-color:rgba(255,123,138,.55);color:#ffc2c9}
+.mkt-counts{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 12px;padding:0;background:none;border:0}
+.mkt-counts .b{display:inline-flex;align-items:baseline;gap:6px;background:none;border:0;padding:0;min-width:0}
+.mkt-counts .b strong{font-size:13px;color:#eaf2ff;font-variant-numeric:tabular-nums}
+.mkt-counts .b span{font-size:12px;color:#9db2cf}
+#stockPanel{padding:14px 14px 8px}
+#stockPanel .fchips{margin-bottom:10px}
+@media (max-width:560px){
+  .sec-head{padding-bottom:10px}
+  .sec-head h1{font-size:24px}
+  .sec-head .sub{font-size:12px}
+  #stockPanel{padding:12px 10px 6px}
+}
 </style>
 </head>
 <body>
@@ -553,29 +574,33 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
   </footer>
 </main>
 
-<!-- ===================== الأسواق ===================== -->
+<!-- ===================== الأسهم (قسم الدول) ===================== -->
 <section class="view" id="view-markets">
-  <div class="mkt-hero">
-    <h1>قسم الدول — أسواق وأسهم</h1>
-    <p>أسعار الأسهم والمؤشرات ظاهرة على اللوحة نفسها: أبرز أسهم مصر والسعودية وأمريكا والإمارات وقطر والكويت وتركيا وبريطانيا، وبعدها كل سوق في كارت. الأسعار من TradingView (مصدر مجمِّع مش البورصة)، وكل رقم مكتوب جنبه تأخيره: مباشر أو 10 / 15 / 20 دقيقة. لينك البورصة الرسمية على كل كارت، ومفيش أي توصية شراء أو بيع.</p>
-    <div class="mkt-counts" id="mktCounts"></div>
-    <div class="panel" id="stockPanel" style="margin-top:16px">
-      <h3><span>أبرز الأسهم</span><small id="stockSrc">TradingView — التأخير مكتوب على كل سهم</small></h3>
-      <div class="fchips" id="stockChips" style="margin-bottom:10px"></div>
-      <div class="qwrap"><div id="stockTable"><p class="note">جارٍ تحميل الأسهم…</p></div></div>
-      <p class="note" id="stockNote" style="margin-top:10px"></p>
+  <div class="sec-head">
+    <div>
+      <h1>أسهم</h1>
+      <p class="sub">أبرز أسهم 8 أسواق مع السعر والتغيّر والتأخير. الأسعار من TradingView، مصدر مجمِّع مش البورصة.</p>
     </div>
-    <div id="movers" class="movers"></div>
+    <div class="live" id="liveChip">جارٍ التحميل…</div>
   </div>
+
+  <div class="panel" id="stockPanel">
+    <div class="fchips" id="stockChips"></div>
+    <div class="qwrap"><div id="stockTable"><p class="note">جارٍ تحميل الأسهم…</p></div></div>
+    <p class="note" id="stockNote"></p>
+  </div>
+
+  <div class="mkt-counts" id="mktCounts"></div>
+  <div id="movers" class="movers"></div>
 
   <div class="mkt-tools">
     <input id="mktSearch" type="search" placeholder="ابحث باسم الدولة أو البورصة" aria-label="بحث في الأسواق">
     <div class="fchips" id="regionChips"></div>
-    <button class="back" id="refreshQuotes" type="button" style="font-size:13px">تحديث الأسعار</button>
+    <button class="back" id="refreshQuotes" type="button" style="font-size:13px">تحديث</button>
   </div>
 
   <div class="mgrid" id="mktGrid"><p class="note">جارٍ تحميل الأسعار…</p></div>
-  <p class="note" id="mktNote" style="margin-top:14px"></p>
+  <p class="note" id="mktNote"></p>
 </section>
 
 <!-- ===================== تفاصيل سوق ===================== -->
@@ -1303,41 +1328,101 @@ window.MK = [
   }
   function q(sym) { return Q[sym] || null; }
 
-  function loadQuotes() {
-    var tickers = [];
-    MK.forEach(function (m) {
-      (m.i || []).forEach(function (x) { if (tickers.indexOf(x[0]) === -1) tickers.push(x[0]); });
-      (m.s || []).forEach(function (x) { if (tickers.indexOf(x[0]) === -1) tickers.push(x[0]); });
-    });
+  /* ---------- quote loading: bulk POST, then per-symbol GET, then cached ---------- */
+  var CACHE_KEY = "nabdQ3";
+  var QSTAT = { s: "loading", msg: "جارٍ تحميل الأسعار…" };
+  function hhmm(d) { try { return d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", hour12: false }); } catch (e) { return ""; } }
+  function setLive() {
+    var el = $("liveChip"); if (!el) return;
+    el.className = "live " + (QSTAT.s === "ok" ? "ok" : (QSTAT.s === "partial" ? "warn" : (QSTAT.s === "fail" ? "bad" : "")));
+    el.textContent = QSTAT.msg;
+  }
+  function saveCache() {
     try {
-      var raw = sessionStorage.getItem("nabdQ");
-      if (raw) {
-        var c = JSON.parse(raw);
-        if (c && c.t && (Date.now() - c.t) < 300000 && c.q) {
-          Q = c.q; QAT = new Date(c.t); QERR = false;
-          return Promise.resolve();
-        }
-      }
+      var small = {};
+      Object.keys(Q).forEach(function (k) { var r = Q[k]; if (r && r.p != null) small[k] = { p: r.p, c: r.c, cur: r.cur, name: r.name, mode: r.mode }; });
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), q: small }));
     } catch (e) {}
-    var chunks = [];
-    for (var i = 0; i < tickers.length; i += 250) chunks.push(tickers.slice(i, i + 250));
-    var post = function (list) {
-      var body = JSON.stringify({ symbols: { tickers: list }, columns: ["close", "change", "currency", "description", "update_mode"] });
-      return fetch("https://scanner.tradingview.com/global/scan", { method: "POST", headers: { "Content-Type": "text/plain" }, body: body })
-        .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
-        .then(function (j) {
-          (j.data || []).forEach(function (row) {
-            var d = row.d || [];
-            Q[row.s] = { p: d[0], c: d[1], cur: d[2], name: d[3], mode: d[4] };
-          });
+  }
+  function hydrateCache() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY); if (!raw) return false;
+      var c = JSON.parse(raw); if (!c || !c.q) return false;
+      var age = Date.now() - (c.t || 0);
+      if (age > 6 * 3600 * 1000) return false;
+      Q = c.q; QAT = new Date(c.t);
+      QSTAT = { s: "partial", msg: "محفوظ " + hhmm(QAT) + " • بيتم التحديث" };
+      return true;
+    } catch (e) { return false; }
+  }
+  function tickers() {
+    var t = [];
+    MK.forEach(function (m) {
+      (m.i || []).forEach(function (x) { if (t.indexOf(x[0]) === -1) t.push(x[0]); });
+      (m.s || []).forEach(function (x) { if (t.indexOf(x[0]) === -1) t.push(x[0]); });
+    });
+    return t;
+  }
+  function tvPost(list) {
+    return fetch("https://scanner.tradingview.com/global/scan", { method: "POST", headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ symbols: { tickers: list }, columns: ["close", "change", "currency", "description", "update_mode"] }) })
+      .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function (j) {
+        var n = 0;
+        (j.data || []).forEach(function (row) {
+          var d = row.d || [];
+          if (d[0] == null) return;
+          Q[row.s] = { p: d[0], c: d[1], cur: d[2], name: d[3], mode: d[4] }; n++;
         });
-    };
-    return Promise.all(chunks.map(post))
-      .then(function () {
-        QAT = new Date(); QERR = false;
-        try { sessionStorage.setItem("nabdQ", JSON.stringify({ t: QAT.getTime(), q: Q })); } catch (e) {}
+        return n;
+      });
+  }
+  function tvGet(sym) {
+    var u = "https://scanner.tradingview.com/symbol?symbol=" + encodeURIComponent(sym) + "&fields=close,change,currency,description,update_mode";
+    return fetch(u).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function (j) {
+        if (j && j.close != null) { Q[sym] = { p: j.close, c: j.change, cur: j.currency, name: j.description, mode: j.update_mode }; return true; }
+        return false;
+      });
+  }
+  function tvGetMany(list) {
+    var i = 0, okN = 0;
+    function next() {
+      if (i >= list.length) return Promise.resolve(okN);
+      var batch = list.slice(i, i + 8); i += 8;
+      return Promise.all(batch.map(function (s) { return tvGet(s).then(function (x) { if (x) okN++; }).catch(function () {}); })).then(next);
+    }
+    return next();
+  }
+  function fallbackSyms() {
+    var out = [];
+    PRI_MK.forEach(function (c) {
+      var m = MK.filter(function (x) { return x.c === c; })[0]; if (!m) return;
+      (m.s || []).slice(0, 3).forEach(function (s) { if (out.indexOf(s[0]) === -1) out.push(s[0]); });
+      var idx = (m.i || [])[0]; if (idx && out.indexOf(idx[0]) === -1) out.push(idx[0]);
+    });
+    return out;
+  }
+  function loadQuotes(force) {
+    var list = tickers();
+    var chunks = [];
+    for (var i = 0; i < list.length; i += 250) chunks.push(list.slice(i, i + 250));
+    QSTAT = { s: "loading", msg: "جارٍ تحميل الأسعار…" }; setLive();
+    return tvPost(chunks[0])
+      .then(function (n) {
+        QAT = new Date();
+        QSTAT = { s: "ok", msg: "آخر تحديث " + hhmm(QAT) }; setLive(); saveCache();
+        if (!chunks.length) return 0;
+        return Promise.all(chunks.slice(1).map(function (c) { return tvPost(c).catch(function () {}); }))
+          .then(function () { QAT = new Date(); saveCache(); });
       })
-      .catch(function () { QERR = true; QAT = null; });
+      .catch(function () {
+        return tvGetMany(fallbackSyms()).then(function (n) {
+          if (n > 0) { QAT = new Date(); QSTAT = { s: "partial", msg: "أسعار جزئية " + hhmm(QAT) }; saveCache(); }
+          else { QSTAT = { s: "fail", msg: "المصدر مش راد" }; }
+          setLive();
+        }).catch(function () { QSTAT = { s: "fail", msg: "المصدر مش راد" }; setLive(); });
+      });
   }
 
   /* ---------- stocks board on the front screen ---------- */
@@ -1354,11 +1439,7 @@ window.MK = [
   }
   function boardFast() {
     var list = priSyms(); if (!list.length) return Promise.resolve();
-    return fetch("https://scanner.tradingview.com/global/scan", { method: "POST", headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify({ symbols: { tickers: list }, columns: ["close", "change", "currency", "description", "update_mode"] }) })
-      .then(function (r) { return r.json(); })
-      .then(function (j) { (j.data || []).forEach(function (row) { var d = row.d || []; Q[row.s] = { p: d[0], c: d[1], cur: d[2], name: d[3], mode: d[4] }; }); })
-      .catch(function () {});
+    return tvPost(list).then(function (n) { if (n > 0) { QAT = QAT || new Date(); saveCache(); } }).catch(function () {});
   }
   function boardRows() {
     var out = [];
@@ -1400,7 +1481,9 @@ window.MK = [
     var priced = 0, total = 0;
     MK.forEach(function (m) { (m.s || []).forEach(function (s) { total++; if (q(s[0])) priced++; }); });
     if (!rows.length) {
-      box.innerHTML = '<p class="note">أسعار الأسهم مش واصلة من المصدر دلوقتي. جرّب زرار «تحديث الأسعار» فوق، أو افتح صفحة السوق من الكروت تحت.</p>';
+      box.innerHTML = '<p class="note">أسعار الأسهم مش واصلة من المصدر دلوقتي' +
+        (QSTAT.s === "fail" ? " — الاتصال بمصدر الأسعار فشل (شبكة أو حجب)." : ".") +
+        ' اضغط «تحديث» فوق، أو افتح صفحة السوق من الكروت تحت.</p>';
       $("stockNote").textContent = "";
       return;
     }
@@ -1448,9 +1531,9 @@ window.MK = [
       '<div class="b"><strong>' + c.withStock + '</strong><span>سوق بأسعار أسهم</span></div>' +
       '<div class="b"><strong>' + c.idxOnly + '</strong><span>مؤشر فقط</span></div>' +
       '<div class="b"><strong>' + c.none + '</strong><span>بدون بيانات الآن</span></div>';
-    $("mktNote").textContent = QERR
-      ? "تعذّر تحميل الأسعار من TradingView الآن، فالبطاقات بتعرض أسماء الأسواق ولينكاتها الرسمية بس. جرّب تحديث الصفحة بعد شوية."
-      : "الأسعار من TradingView (مصدر مجمِّع)، والتأخير مكتوب على كل رقم. آخر تحميل: " + (QAT ? QAT.toLocaleTimeString("ar-EG", { hour12: false }) : "—") + ". لينك البورصة الرسمية على كل بطاقة وصفحة.";
+    $("mktNote").textContent = QSTAT.s === "fail"
+      ? "تعذّر الوصول لمصدر الأسعار دلوقتي (شبكة أو حجب)، فالكروت بتعرض أسماء الأسواق ولينكاتها الرسمية بس. اضغط «تحديث» بعد شوية."
+      : "الأسعار من TradingView (مصدر مجمِّع مش البورصة)، والتأخير مكتوب على كل رقم. آخر تحديث: " + (QAT ? QAT.toLocaleTimeString("ar-EG", { hour12: false }) : "—") + ". لينك البورصة الرسمية على كل بطاقة وصفحة.";
   }
   function renderMovers() {
     var box = $("movers");
@@ -1782,9 +1865,10 @@ window.MK = [
   var rb = $("refreshQuotes");
   if (rb) rb.addEventListener("click", function () {
     rb.disabled = true; rb.textContent = "جارٍ التحديث…";
-    Q = {}; loadQuotes().then(function () { rb.disabled = false; rb.textContent = "تحديث الأسعار"; renderCounts(); grid(); renderBoard(); });
+    loadQuotes().then(function () { rb.disabled = false; rb.textContent = "تحديث"; renderCounts(); grid(); renderBoard(); renderMovers(); });
   });
   renderCounts(); chips();
+  if (hydrateCache()) { setLive(); renderBoard(); grid(); renderCounts(); renderMovers(); }
   boardFast().then(function () { renderBoard(); });
   loadQuotes().then(function () { renderCounts(); renderMovers(); grid(); renderBoard(); });
   grid(); show("markets");
@@ -1792,8 +1876,6 @@ window.MK = [
   if (fxb) fxb.addEventListener("click", function () { fxLoad(true); });
   setInterval(function () {
     if (document.hidden) return;
-    Q = {};
-    try { sessionStorage.removeItem("nabdQ"); } catch (e) {}
     loadQuotes().then(function () { renderCounts(); renderMovers(); grid(); renderBoard(); });
   }, 300000);
   window.addEventListener("hashchange", function () {
