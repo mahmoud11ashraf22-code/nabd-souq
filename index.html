@@ -299,6 +299,8 @@
 .tag.live{color:#8ef0c4;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.10)}
 .tag.idx{color:#9fe0ff;border-color:rgba(47,216,234,.40);background:rgba(47,216,234,.10)}
 .tag.cur{color:#f2c86b;border-color:rgba(242,200,107,.35);background:rgba(242,200,107,.08)}
+.tag.px{color:#8ef0c4;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.10)}
+.tag.lnk{color:#b9c6d8;border-color:rgba(185,198,216,.30);background:rgba(185,198,216,.07)}
 .mcard .codes{font-size:11.5px;color:#8ba2c0;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
 
 /* detail */
@@ -1607,7 +1609,8 @@ window.MK = [
         '<div class="row1"><span class="flag" aria-hidden="true">' + flag(m.c) + '</span><span class="cname">' + esc(m.n) + "</span></div>" +
         '<div class="ex">' + esc(m.ex) + (idx ? " • " + esc(idx[1]) : "") + "</div>" +
         '<div class="meta"><span class="tag cur">' + esc(m.cur) + "</span>" +
-        '<span class="tag idx">' + ((m.s || []).length ? (m.s.length + " سهم مسجّل") : "بدون أسهم مسجّلة") + "</span></div>" +
+        '<span class="tag idx">' + ((m.s || []).length ? (m.s.length + " سهم مسجّل") : "بدون أسهم مسجّلة") + "</span>" +
+        '<span class="tag ' + (m.qw === 0 ? "lnk" : "px") + '">' + (m.qw === 0 ? "لينكات فقط" : "أسعار مباشرة") + "</span></div>" +
         (m.o ? '<a class="exlink" href="' + esc(m.o) + '" target="_blank" rel="noopener" style="font-size:12px;color:#7fe3f0">الموقع الرسمي ↗</a>' : "") +
         "</div>";
     }).join("");
