@@ -233,6 +233,9 @@
 }
 .nav button:hover{color:#fff;border-color:var(--line-strong);background:rgba(47,216,234,.10)}
 .nav button[aria-selected="true"]{color:#04121c;background:linear-gradient(180deg,#5fe6f4,#2fd8ea);border-color:#2fd8ea}
+.nav button .t{display:block}
+.nav button .s{display:block;font-size:10.5px;font-weight:600;opacity:.62;margin-top:1px;letter-spacing:0}
+.nav button[aria-selected="true"] .s{opacity:.75}
 .view[hidden]{display:none!important}
 
 /* hero */
@@ -336,8 +339,9 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
   .mcard .cname{font-size:15px}
   .dhead{padding:14px}
   .topbar-in{gap:10px}
-  .nav{width:100%;justify-content:space-between}
-  .nav button{flex:1 1 auto;padding:8px 10px;font-size:13px}
+  .nav{width:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;gap:5px;padding-bottom:2px}
+  .nav button{flex:0 0 auto;padding:8px 11px;font-size:13px}
+  .nav button .s{display:none}
 }
 @media (max-width:420px){.mgrid{grid-template-columns:1fr}}
 
@@ -407,11 +411,11 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
       </div>
     </div>
     <nav class="nav" id="mainNav" role="tablist" aria-label="أقسام الموقع">
-      <button role="tab" data-view="markets" aria-selected="true" type="button">البورصات</button>
-      <button role="tab" data-view="fx" aria-selected="false" type="button">العملات</button>
-      <button role="tab" data-view="crypto" aria-selected="false" type="button">العملات الرقمية</button>
-      <button role="tab" data-view="news" aria-selected="false" type="button">الأخبار</button>
-      <button role="tab" data-view="about" aria-selected="false" type="button">المنهجية</button>
+      <button role="tab" data-view="markets" aria-selected="true" type="button"><span class="t">الدول</span><span class="s">بورصات وأسهم</span></button>
+      <button role="tab" data-view="fx" aria-selected="false" type="button"><span class="t">العملات</span><span class="s">دولار وجنيه</span></button>
+      <button role="tab" data-view="crypto" aria-selected="false" type="button"><span class="t">العملات الرقمية</span><span class="s">بيتكوين وغيره</span></button>
+      <button role="tab" data-view="news" aria-selected="false" type="button"><span class="t">الأخبار</span><span class="s">عناوين</span></button>
+      <button role="tab" data-view="about" aria-selected="false" type="button"><span class="t">المنهجية</span><span class="s">المصادر</span></button>
     </nav>
   </div>
 </header>
@@ -432,7 +436,7 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
 
   <section class="hero">
     <div>
-      <h1>السوق كله في <span>شاشة واحدة</span></h1>
+      <h1>قسم العملات الرقمية — <span>السوق كله في شاشة واحدة</span></h1>
       <p>أسعار العملات الرقمية بالدولار مع تغيّر آخر 24 ساعة وحركة آخر 7 أيام، تتحدّث تلقائيًا من مصدر بيانات عام مجاني.</p>
       <div class="badges">
         <span class="badge">للمتابعة فقط</span>
@@ -549,7 +553,7 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
 <!-- ===================== الأسواق ===================== -->
 <section class="view" id="view-markets">
   <div class="mkt-hero">
-    <h1>أسواق العالم — أسعار ظاهرة</h1>
+    <h1>قسم الدول — أسواق وأسهم</h1>
     <p>أسعار الأسهم والمؤشرات ظاهرة على اللوحة نفسها: أبرز أسهم مصر والسعودية وأمريكا والإمارات وقطر والكويت وتركيا وبريطانيا، وبعدها كل سوق في كارت. الأسعار من TradingView (مصدر مجمِّع مش البورصة)، وكل رقم مكتوب جنبه تأخيره: مباشر أو 10 / 15 / 20 دقيقة. لينك البورصة الرسمية على كل كارت، ومفيش أي توصية شراء أو بيع.</p>
     <div class="mkt-counts" id="mktCounts"></div>
     <div class="panel" id="stockPanel" style="margin-top:16px">
@@ -607,7 +611,7 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
 <!-- ===================== العملات ===================== -->
 <section class="view" id="view-fx" hidden>
   <div class="mkt-hero">
-    <h1>أسعار العملات</h1>
+    <h1>قسم العملات — مقابل الجنيه والدولار</h1>
     <p>الجنيه المصري مقابل الدولار واليورو والريال والدرهم وغيرهم، والعملات الرئيسية. الأسعار مرجعية يومية من مصدر مجاني، مش سعر بنك أو صرافة، ومفيش رسوم أو هامش تحويل. كل رقم جنبه مصدره ووقت تحديث المصدر.</p>
   </div>
   <div class="panel">
