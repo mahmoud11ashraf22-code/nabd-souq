@@ -456,6 +456,27 @@ body{font-size:15px}
 .mkt-hero p{font-size:13px;color:#9db2cf;line-height:1.8;margin:0 0 10px}
 .sec-sub{display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:800;color:#eaf2ff;margin:18px 0 4px}
 .sec-sub span{font-size:11.5px;font-weight:600;color:#7f95b3}
+.conv{margin-top:16px;border-top:1px solid rgba(120,190,255,.12);padding-top:14px}
+.conv h4{margin:0 0 10px;font-size:13px;color:#9fe0ff}
+.convrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.convrow input,.convrow select{background:rgba(12,24,44,.8);border:1px solid rgba(120,190,255,.18);color:#eaf2ff;border-radius:10px;padding:9px 10px;font-size:13.5px;font-family:inherit}
+.convrow input{width:120px;direction:ltr;text-align:left}
+.convto{font-size:12px;color:#7f95b3}
+.convres{margin-top:10px;font-size:19px;font-weight:800;color:#8fe9f5;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ===== mobile nav: one row, no scroll, no clipping ===== */
+.nav{scrollbar-width:none;-ms-overflow-style:none}
+.nav::-webkit-scrollbar{display:none;height:0}
+@media (max-width:560px){
+  .topbar-in{gap:8px}
+  .nav{width:100%;flex-wrap:nowrap;overflow:visible;gap:3px;justify-content:space-between}
+  .nav button{flex:1 1 auto;min-width:0;padding:6px 5px;font-size:11.5px;letter-spacing:-.2px;border-radius:9px;text-align:center;white-space:nowrap}
+  .nav button .s{display:none}
+  #tapeWrap{display:none}
+}
+@media (max-width:380px){
+  .nav button{font-size:10.5px;padding:6px 4px}
+}
 </style>
 </head>
 <body>
@@ -688,6 +709,17 @@ body{font-size:15px}
     <h3><span>أسعار العملات</span><small id="fxStamp">جارٍ التحميل…</small></h3>
     <div id="fxBox"><p class="note">جارٍ تحميل أسعار العملات…</p></div>
     <p class="note" id="fxNote"></p>
+    <div class="conv">
+      <h4>حاسبة تحويل سريعة</h4>
+      <div class="convrow">
+        <input id="fxAmt" type="number" inputmode="decimal" value="100" min="0" step="any" aria-label="المبلغ">
+        <select id="fxFrom" aria-label="من عملة"></select>
+        <span class="convto">إلى</span>
+        <select id="fxTo" aria-label="إلى عملة"></select>
+      </div>
+      <div class="convres" id="fxRes">—</div>
+      <p class="note" style="margin:6px 0 0">الحساب بسعر مرجعي من نفس الجدول فوق، مش سعر بنك أو صرافة ومش سعر تنفيذ.</p>
+    </div>
     <button class="back" id="fxRefresh" type="button" style="font-size:13px;margin-top:10px">تحديث أسعار العملات</button>
   </div>
   <div class="panel">
@@ -1371,7 +1403,7 @@ window.MK = [
   }
   /* quotes now come from TradingView's documented embeds, not a raw feed */
   function q(sym) { return null; }
-  var PRI_MK = ["EG", "SA", "US", "AE", "QA", "KW", "TR", "GB"];
+  var PRI_MK = ["EG", "SA", "US", "AE", "QA", "KW", "TR", "GB", "DE", "JP", "CN", "IN"];
   function mkByCode(c) { for (var i = 0; i < MK.length; i++) if (MK[i].c === c) return MK[i]; return null; }
   function tvWidget(host, widget, cfg, height) {
     if (!host) return;
@@ -1396,25 +1428,29 @@ window.MK = [
   function buildTape() {
     var syms = [];
     PRI_MK.forEach(function (c) {
-      symsOf(c, 2).forEach(function (x) { if (syms.length < 14) syms.push({ proName: x.s, title: x.d }); });
+      symsOf(c, 2).forEach(function (x) { if (syms.length < 20) syms.push({ proName: x.s, title: x.d }); });
     });
     tvWidget($("tapeWrap"), "ticker-tape", {
-      symbols: syms, showSymbolLogo: true, isTransparent: true, displayMode: "adaptive",
+      symbols: syms, showSymbolLogo: true, isTransparent: true, displayMode: "compact",
       colorTheme: "dark", locale: "ar_AE"
-    }, 88);
+    }, 74);
   }
   function buildBoard() {
     var tabs = PRI_MK.map(function (c) {
       var m = mkByCode(c); if (!m) return null;
       return { title: m.n, originalTitle: m.n, symbols: symsOf(c, 6) };
     }).filter(function (t) { return t && t.symbols.length; });
+    var hgt = window.innerWidth < 560 ? 420 : 520;
     tvWidget($("boardWrap"), "market-overview", {
       colorTheme: "dark", dateRange: "1D", showChart: false, locale: "ar_AE",
       width: "100%", height: "100%", isTransparent: true, showSymbolLogo: true,
       showFloatingTooltip: true, tabs: tabs
-    }, 520);
+    }, hgt);
   }
-  function buildWidgets() { buildTape(); buildBoard(); }
+  function buildWidgets() {
+    if (window.innerWidth >= 560) buildTape(); else { var t = $("tapeWrap"); if (t) t.innerHTML = ""; }
+    buildBoard();
+  }
   function show(v) {
     ["markets", "country", "crypto", "fx", "news", "about"].forEach(function (k) { var el = $("view-" + k); if (el) el.hidden = (k !== v); });
     Array.prototype.forEach.call(document.querySelectorAll("#mainNav button"), function (b) {
@@ -1720,7 +1756,32 @@ window.MK = [
       '<h4 style="margin:18px 0 6px;font-size:13.5px;color:#9fe0ff">العملات الرئيسية</h4>' +
       '<div class="qwrap"><table class="qtab"><thead><tr><th>الزوج</th><th>السعر</th></tr></thead><tbody>' + t2 + "</tbody></table></div>";
     $("fxStamp").textContent = "المصدر: " + FX_SRC + " • تحديث المصدر: " + FX_WHEN;
+    fxSelects(); fxConvert();
     $("fxNote").textContent = "الجدول مبني على مصدر واحد أساسه الدولار، فالأزواج المتقاطعة زي يورو/دولار محسوبة من نفس الجدول مش من سوق تداول. الدولار = " + fxNum(FX.EGP) + " جنيه حسب هذا المصدر، والرقم مرجعي يومي مش سعر بنك.";
+  }
+  function fxSelects() {
+    var from = $("fxFrom"), to = $("fxTo");
+    if (!from || !to || from.options.length) return;
+    var opts = [["EGP", "جنيه مصري"]].concat(FX_MAIN);
+    opts.forEach(function (o) {
+      from.add(new Option(o[1], o[0]));
+      to.add(new Option(o[1], o[0]));
+    });
+    from.value = "USD"; to.value = "EGP";
+    ["fxAmt", "fxFrom", "fxTo"].forEach(function (id) {
+      var el = $(id); if (el) el.addEventListener("input", fxConvert);
+    });
+  }
+  function fxConvert() {
+    var out = $("fxRes"); if (!out) return;
+    var amt = parseFloat(($("fxAmt") || {}).value);
+    var f = ($("fxFrom") || {}).value, t = ($("fxTo") || {}).value;
+    if (!FX || !isFinite(amt) || !f || !t) { out.textContent = "—"; return; }
+    if (!FX[f] || !FX[t]) { out.textContent = "—"; return; }
+    var usd = amt / FX[f];
+    var val = usd * FX[t];
+    var txt = val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    out.textContent = amt.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " " + f + " = " + txt + " " + t;
   }
   function fxLoad(force) {
     var box = $("fxBox"); if (!box) return;
