@@ -477,6 +477,9 @@ body{font-size:15px}
 @media (max-width:380px){
   .nav button{font-size:10.5px;padding:6px 4px}
 }
+
+:focus-visible{outline:2px solid #2fd8ea;outline-offset:2px;border-radius:6px}
+.mcard:focus-visible{outline-offset:3px}
 </style>
 </head>
 <body>
@@ -717,7 +720,7 @@ body{font-size:15px}
         <span class="convto">إلى</span>
         <select id="fxTo" aria-label="إلى عملة"></select>
       </div>
-      <div class="convres" id="fxRes">—</div>
+      <div class="convres" id="fxRes" aria-live="polite">—</div>
       <p class="note" style="margin:6px 0 0">الحساب بسعر مرجعي من نفس الجدول فوق، مش سعر بنك أو صرافة ومش سعر تنفيذ.</p>
     </div>
     <button class="back" id="fxRefresh" type="button" style="font-size:13px;margin-top:10px">تحديث أسعار العملات</button>
@@ -1533,7 +1536,7 @@ window.MK = [
       (idxList.length ? " • المؤشر: " + esc(idxList.map(function (x) { return x[1]; }).join(" / ")) : "") + "</div></div>" +
       '<div><button class="back" id="backBtn" type="button">رجوع للأسواق</button></div>';
 
-    $("quoteBox").innerHTML = '<div class="tvwrap" id="mktWidget"></div>';
+    $("quoteBox").innerHTML = '<div class="tvwrap" id="mktWidget"></div><div class="tvwrap" id="chartWrap" style="margin-top:12px"></div>';
     var wtab = [{ title: m.n, originalTitle: m.n, symbols: (function () {
       var arr = [];
       (m.i || []).forEach(function (x) { arr.push({ s: x[0], d: x[1] }); });
@@ -1545,6 +1548,15 @@ window.MK = [
       width: "100%", height: "100%", isTransparent: true, showSymbolLogo: true,
       showFloatingTooltip: true, tabs: wtab
     }, 460);
+    if (idxList.length) {
+      tvWidget($("chartWrap"), "symbol-overview", {
+        symbol: idxList[0][0], width: "100%", height: "100%", locale: "ar_AE",
+        dateRange: "12M", colorTheme: "dark", isTransparent: true, autosize: true,
+        largeChartUrl: "", fontColor: "#eaf2ff"
+      }, 300);
+    } else {
+      var cw = $("chartWrap"); if (cw) cw.innerHTML = "";
+    }
     $("qSrc").textContent = "ويدجت TradingView";
     $("qNote").innerHTML = "الأرقام جوه ويدجت TradingView الرسمي، وهي طريقة العرض المسموح بها. " +
       ((m.s || []).length ? (m.s.length + " سهم مسجّل لهذا السوق في الويدجت") : "مفيش أسهم مسجّلة لهذا السوق") +
