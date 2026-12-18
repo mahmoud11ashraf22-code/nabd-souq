@@ -1438,11 +1438,34 @@ window.MK = [
       colorTheme: "dark", locale: "ar_AE"
     }, 74);
   }
+  var boardState = { mkt: window.innerWidth < 560 ? "EG" : "all" };
+  function boardChips() {
+    var box = $("stockChips"); if (!box) return;
+    var opts = [{ k: "all", t: "كل الأسواق" }];
+    PRI_MK.forEach(function (c) { var m = mkByCode(c); if (m) opts.push({ k: c, t: m.n }); });
+    box.innerHTML = opts.map(function (o) {
+      return '<button type="button" data-mkt="' + o.k + '" aria-pressed="' + (boardState.mkt === o.k) + '">' + esc(o.t) + "</button>";
+    }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) {
+      b.addEventListener("click", function () {
+        boardState.mkt = b.getAttribute("data-mkt");
+        buildBoard();
+      });
+    });
+  }
   function buildBoard() {
-    var tabs = PRI_MK.map(function (c) {
-      var m = mkByCode(c); if (!m) return null;
-      return { title: m.n, originalTitle: m.n, symbols: symsOf(c, 6) };
-    }).filter(function (t) { return t && t.symbols.length; });
+    boardChips();
+    var tabs;
+    if (boardState.mkt === "all") {
+      tabs = PRI_MK.map(function (c) {
+        var m = mkByCode(c); if (!m) return null;
+        return { title: m.n, originalTitle: m.n, symbols: symsOf(c, 6) };
+      }).filter(function (t) { return t && t.symbols.length; });
+    } else {
+      var mm = mkByCode(boardState.mkt);
+      tabs = mm ? [{ title: mm.n, originalTitle: mm.n, symbols: symsOf(boardState.mkt, 10) }] : [];
+    }
+    if (!tabs.length) return;
     var hgt = window.innerWidth < 560 ? 420 : 520;
     tvWidget($("boardWrap"), "market-overview", {
       colorTheme: "dark", dateRange: "1D", showChart: false, locale: "ar_AE",
