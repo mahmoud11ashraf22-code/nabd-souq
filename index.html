@@ -351,6 +351,16 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
 
 .qtab td:nth-child(3),.qtab td:nth-child(4),.qtab th:nth-child(3),.qtab th:nth-child(4){direction:ltr;text-align:right}
 
+/* news list */
+.newsitem{padding:9px 0;border-bottom:1px solid rgba(120,190,255,.10)}
+.newsitem:last-child{border-bottom:0}
+.newsitem a{color:#eaf2ff;text-decoration:none;font-weight:600;font-size:14px;line-height:1.6}
+.newsitem a:hover{color:#7fe3f0;text-decoration:underline}
+.newsmeta{font-size:12px;color:#9db2cf;margin-top:3px}
+.newscol h4{margin:6px 0 4px;font-size:13.5px;color:#9fe0ff}
+.newsgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.newsgrid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -519,6 +529,7 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
   <div class="mkt-tools">
     <input id="mktSearch" type="search" placeholder="ابحث باسم الدولة أو البورصة" aria-label="بحث في الأسواق">
     <div class="fchips" id="regionChips"></div>
+    <button class="back" id="refreshQuotes" type="button" style="font-size:13px">تحديث الأسعار</button>
   </div>
 
   <div class="mgrid" id="mktGrid"><p class="note">جارٍ تحميل الأسعار…</p></div>
@@ -565,12 +576,13 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
     <p>الإفصاحات والأخبار الرسمية بتتنشر على موقع البورصة وجهة التنظيم. بنوصلك للمصادر الرسمية للأسواق الثلاثة الأولى مباشرة.</p>
   </div>
   <div class="panel">
+    <h3><span>عناوين الأخبار</span><small id="newsStamp">من مصادر إخبارية عامة</small></h3>
+    <div id="newsList"><p class="note">جارٍ تحميل العناوين…</p></div>
+  </div>
+  <p class="note">العناوين بتتحمّل من RSS الخاص بكل مصدر عبر rss2json، وكل عنوان بيفتح عند مصدره. دي أخبار عامة واقتصادية، مش إفصاحات بورصة، ومفيش تعديل على نصها.</p>
+  <div class="panel">
     <h3><span>المصادر الرسمية للأسواق الثلاثة الأولى</span><small>لينكات اتفتحت</small></h3>
     <div id="newsOfficial"></div>
-  </div>
-  <div class="panel read">
-    <h3><span>عن العناوين</span></h3>
-    <p>مفيش عناوين أخبار معروضة جوه الصفحة. اللي بنعمله: بنحوّلك لصفحة الإفصاحات الرسمية عند البورصة أو جهة التنظيم.</p>
   </div>
 </section>
 
@@ -1303,7 +1315,7 @@ window.MK = [
           ' <span class="' + cls(ref.c) + '" style="font-size:13px;font-weight:700">' + pct(ref.c) + "</span></div>" +
           '<div class="meta"><span class="tag idx">' + esc(delayLabel(ref.mode)) + "</span><span class=\"tag cur\">" + esc(m.cur) + "</span></div>";
       } else {
-        priceHtml = '<div class="codes" style="color:#9db2cf">بدون سعر الآن</div>' +
+        priceHtml = '<div class="codes" style="color:#9db2cf">' + (idx ? "المؤشر غير متاح من المصدر" : "بدون مؤشر مسجّل") + "</div>" +
           '<div class="meta"><span class="tag idx">' + esc(m.cur) + "</span></div>";
       }
       return '<div class="mcard" role="button" tabindex="0" data-c="' + m.c + '">' +
@@ -1426,7 +1438,58 @@ window.MK = [
   }
 
   /* ---------- news + about ---------- */
+  var FEEDS = [
+    { g: "عربي", name: "BBC عربي", url: "https://feeds.bbci.co.uk/arabic/rss.xml" },
+    { g: "عربي", name: "الجزيرة نت", url: "https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9" },
+    { g: "إنجليزي", name: "CNBC Economy", url: "https://www.cnbc.com/id/20910258/device/rss/rss.html" },
+    { g: "إنجليزي", name: "Sky News Business", url: "https://feeds.skynews.com/feeds/rss/business.xml" }
+  ];
+  function relTime(pub) {
+    var t = Date.parse(pub);
+    if (!t) return "";
+    var d = Math.round((Date.now() - t) / 60000);
+    if (d < 1) return "الآن";
+    if (d < 60) return "قبل " + d + " دقيقة";
+    var h = Math.round(d / 60);
+    if (h < 24) return "قبل " + h + " ساعة";
+    return "قبل " + Math.round(h / 24) + " يوم";
+  }
+  function loadNews() {
+    var box = $("newsList");
+    if (!box) return;
+    box.innerHTML = '<p class="note">جارٍ تحميل العناوين…</p>';
+    Promise.all(FEEDS.map(function (f) {
+      var u = "https://api.rss2json.com/v1/api.json?count=5&rss_url=" + encodeURIComponent(f.url);
+      return fetch(u).then(function (r) { return r.json(); }).then(function (j) {
+        return { f: f, items: (j && j.items) || [] };
+      }).catch(function () { return { f: f, items: [] }; });
+    })).then(function (groups) {
+      var ok = groups.filter(function (g) { return g.items.length; });
+      if (!ok.length) {
+        box.innerHTML = '<p class="note">تعذّر تحميل العناوين من المصادر الآن. جرّب تحديث الصفحة، أو افتح المصادر الرسمية تحت.</p>';
+        return;
+      }
+      var cols = { "عربي": [], "إنجليزي": [] };
+      ok.forEach(function (g) {
+        var items = g.items.map(function (it) {
+          var link = it.link || "";
+          var safe = /^https?:\/\//i.test(link) ? link : "";
+          var title = String(it.title || "").replace(/<[^>]*>/g, "");
+          if (!safe || !title) return "";
+          return '<div class="newsitem"><a href="' + esc(safe) + '" target="_blank" rel="noopener">' + esc(title) + "</a>" +
+            '<div class="newsmeta">' + esc(g.f.name) + " • " + esc(relTime(it.pubDate)) + "</div></div>";
+        }).join("");
+        if (items) cols[g.f.g].push('<div class="newscol"><h4>' + esc(g.f.name) + "</h4>" + items + "</div>");
+      });
+      box.innerHTML = '<div class="newsgrid">' +
+        '<div>' + (cols["عربي"].join("") || '<p class="note">مفيش عناوين عربية الآن.</p>') + "</div>" +
+        '<div>' + (cols["إنجليزي"].join("") || '<p class="note">مفيش عناوين إنجليزية الآن.</p>') + "</div>" +
+        "</div>";
+      $("newsStamp").textContent = "آخر تحميل " + new Date().toLocaleTimeString("ar-EG", { hour12: false });
+    });
+  }
   function renderNews() {
+    loadNews();
     var pri = MK.filter(function (m) { return ["EG", "SA", "US"].indexOf(m.c) !== -1; });
     $("newsOfficial").innerHTML = pri.map(function (m) {
       var links = "";
@@ -1448,6 +1511,11 @@ window.MK = [
     $("covNote").textContent = c.total + " سوقًا: " + c.withStock + " فيها أسعار أسهم، " + c.idxOnly + " بمؤشر فقط، " + c.none + " بدون بيانات الآن. المصدر TradingView، والتأخير مكتوب لكل سوق.";
   }
 
+  var rb = $("refreshQuotes");
+  if (rb) rb.addEventListener("click", function () {
+    rb.disabled = true; rb.textContent = "جارٍ التحديث…";
+    Q = {}; loadQuotes().then(function () { rb.disabled = false; rb.textContent = "تحديث الأسعار"; renderCounts(); grid(); });
+  });
   renderCounts(); chips();
   loadQuotes().then(function () { renderCounts(); grid(); });
   grid(); show("markets");
