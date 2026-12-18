@@ -492,6 +492,10 @@ body{font-size:15px}
   .hero{grid-template-columns:1fr;padding-top:8px;gap:10px}
   .globe-box{min-height:0;order:0;display:none}
 }
+  .dirtoggle{display:block;width:100%;margin:14px 0 4px;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:center}
+  .dirtoggle:hover{border-color:var(--brand)}
+  .dirtoggle::after{content:"⌄";display:inline-block;margin-inline-start:8px;color:var(--muted);transition:transform .2s}
+  .dirtoggle[aria-expanded="true"]::after{transform:rotate(180deg)}
 </style>
 </head>
 <body>
@@ -672,14 +676,18 @@ body{font-size:15px}
   <div id="movers" class="movers"></div>
 
   <div class="sec-sub">كل الأسواق <span>اضغط أي سوق تشوف أسهمه ومصدره الرسمي</span></div>
-  <div class="mkt-tools">
-    <input id="mktSearch" type="search" placeholder="ابحث باسم الدولة أو البورصة" aria-label="بحث في الأسواق">
-    <div class="fchips" id="regionChips"></div>
-    <button class="back" id="refreshQuotes" type="button" style="font-size:13px">تحديث</button>
-  </div>
+  <button class="dirtoggle" id="dirToggle" type="button" aria-expanded="false" aria-controls="dirBody">اعرض دليل الأسواق (52 سوق)</button>
 
-  <div class="mgrid" id="mktGrid"><p class="note">جارٍ تحميل الأسعار…</p></div>
-  <p class="note" id="mktNote"></p>
+  <div id="dirBody" hidden>
+    <div class="mkt-tools">
+      <input id="mktSearch" type="search" placeholder="ابحث باسم الدولة أو البورصة" aria-label="بحث في الأسواق">
+      <div class="fchips" id="regionChips"></div>
+      <button class="back" id="refreshQuotes" type="button" style="font-size:13px">تحديث</button>
+    </div>
+
+    <div class="mgrid" id="mktGrid"></div>
+    <p class="note" id="mktNote"></p>
+  </div>
 </section>
 
 <!-- ===================== تفاصيل سوق ===================== -->
@@ -1549,7 +1557,9 @@ window.MK = [
     if (!qq) return true;
     return [m.n, m.c, m.ex, m.cur].join(" ").toLowerCase().indexOf(qq) !== -1;
   }
+  var dirOpen = false;
   function grid() {
+    if (!dirOpen) return;
     var list = MK.filter(matches);
     if (!list.length) { $("mktGrid").innerHTML = '<p class="note">مفيش سوق مطابق للبحث.</p>'; return; }
     $("mktGrid").innerHTML = list.map(function (m) {
@@ -1880,10 +1890,19 @@ window.MK = [
   var rb = $("refreshQuotes");
   if (rb) rb.addEventListener("click", function () {
     rb.disabled = true; rb.textContent = "جارٍ التحديث…";
-    buildWidgets(); renderCounts(); grid();
+    buildWidgets(); renderCounts(); if (dirOpen) grid();
     setTimeout(function () { rb.disabled = false; rb.textContent = "تحديث"; }, 800);
   });
-  renderCounts(); chips(); grid(); buildWidgets(); show("markets");
+  renderCounts(); chips(); buildWidgets(); show("markets");
+  var dt = $("dirToggle");
+  if (dt) dt.addEventListener("click", function () {
+    dirOpen = !dirOpen;
+    var body = $("dirBody");
+    if (body) body.hidden = !dirOpen;
+    dt.setAttribute("aria-expanded", String(dirOpen));
+    dt.textContent = dirOpen ? "اقفل دليل الأسواق" : "اعرض دليل الأسواق (52 سوق)";
+    if (dirOpen) grid();
+  });
   (function () {
     var h = location.hash.replace("#", "");
     if (h && h !== "markets" && ["crypto", "fx", "news", "about"].indexOf(h) !== -1) show(h);
