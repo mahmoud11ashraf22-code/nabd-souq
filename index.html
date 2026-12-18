@@ -508,6 +508,13 @@ body{font-size:15px}
   .symlinks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
   .symlinks a{font-size:12px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:rgba(255,255,255,.03)}
   .symlinks a:hover{border-color:var(--brand);color:#7fe3f0}
+  details.panel>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;font-weight:700;font-size:15px}
+  details.panel>summary::-webkit-details-marker{display:none}
+  details.panel>summary small{font-weight:400;font-size:12px;color:var(--mut)}
+  details.panel>summary::after{content:"＋";color:var(--brand);font-size:16px;margin-inline-start:6px}
+  details.panel[open]>summary::after{content:"－"}
+  details.panel>summary~*{padding:0 16px 14px}
+  details.panel[open]{padding-bottom:6px}
   .dirtoggle{display:block;width:100%;margin:14px 0 4px;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:center}
   .dirtoggle:hover{border-color:var(--brand)}
   .dirtoggle::after{content:"⌄";display:inline-block;margin-inline-start:8px;color:var(--muted);transition:transform .2s}
@@ -716,10 +723,10 @@ body{font-size:15px}
         <div id="quoteBox"></div>
         <p class="note" id="qNote" style="margin-top:10px"></p>
       </div>
-      <div class="panel read">
-        <h3><span>إزاي تقرأ السوق</span><small>تعليمي، مش توصية</small></h3>
+      <details class="panel read" id="readWrap">
+        <summary><span>إزاي تقرأ السوق</span><small>تعليمي، مش توصية</small></summary>
         <div id="readBox"></div>
-      </div>
+      </details>
     </div>
     <div>
       <div class="panel">
@@ -1716,14 +1723,15 @@ window.MK = [
         box.innerHTML = '<div class="mrow"><span class="k">بيانات البنك الدولي غير متاحة لهذا السوق الآن</span></div>';
         return;
       }
-      box.innerHTML = WB.map(function (w, i) {
+      var rows = WB.map(function (w, i) {
         var r = res[i];
-        if (!r || r.v == null) return '<div class="mrow"><span class="k">' + w[1] + '</span><span class="v flat">غير متاح</span></div>';
+        if (!r || r.v == null) return "";
         var k = "flat";
         if (w[2] === "%" && w[0] !== "CM.MKT.LCAP.GD.ZS") k = r.v > 0 ? "up" : "down";
         var txt = Number(r.v).toLocaleString("en-US", { minimumFractionDigits: Math.abs(r.v) < 10 ? 2 : 1, maximumFractionDigits: Math.abs(r.v) < 10 ? 2 : 1 }) + (w[2] ? " " + w[2] : "");
         return '<div class="mrow"><span class="k">' + w[1] + '</span><span class="v ' + k + '">' + txt + '<span class="y">' + esc(r.y) + "</span></span></div>";
       }).join("");
+      box.innerHTML = rows + (rows ? '<p class="note" style="margin-top:10px">المؤشرات اللي ملهاش رقم في البنك الدولي مش معروضة هنا بدل ما تتحط «غير متاح».</p>' : '<div class="mrow"><span class="k">بيانات البنك الدولي غير متاحة لهذا السوق الآن</span></div>');
     });
   }
 
