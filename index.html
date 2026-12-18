@@ -423,6 +423,7 @@ table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
 }
 
 /* ===== v2 skin: calmer surface, clearer hierarchy ===== */
+main{padding-top:6px}
 body{font-size:15px}
 .wrap{max-width:1080px;padding:0 16px}
 .topbar{background:rgba(5,10,23,.92);border-bottom:1px solid rgba(120,190,255,.12)}
@@ -452,6 +453,8 @@ body{font-size:15px}
 .mgrid{gap:12px}
 .mkt-hero h1{font-size:clamp(21px,3.4vw,27px);margin:0 0 6px}
 .mkt-hero p{font-size:13px;color:#9db2cf;line-height:1.8;margin:0 0 10px}
+.sec-sub{display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:800;color:#eaf2ff;margin:18px 0 4px}
+.sec-sub span{font-size:11.5px;font-weight:600;color:#7f95b3}
 </style>
 </head>
 <body>
@@ -496,7 +499,7 @@ body{font-size:15px}
 
   <section class="hero">
     <div>
-      <h1>قسم العملات الرقمية — <span>السوق كله في شاشة واحدة</span></h1>
+      <h1>العملات الرقمية</h1>
       <p>أسعار العملات الرقمية بالدولار مع تغيّر آخر 24 ساعة وحركة آخر 7 أيام، تتحدّث تلقائيًا من مصدر بيانات عام مجاني.</p>
       <div class="badges">
         <span class="badge">للمتابعة فقط</span>
@@ -629,6 +632,7 @@ body{font-size:15px}
   <div class="mkt-counts" id="mktCounts"></div>
   <div id="movers" class="movers"></div>
 
+  <div class="sec-sub">كل الأسواق <span>اضغط أي سوق تشوف أسهمه ومصدره الرسمي</span></div>
   <div class="mkt-tools">
     <input id="mktSearch" type="search" placeholder="ابحث باسم الدولة أو البورصة" aria-label="بحث في الأسواق">
     <div class="fchips" id="regionChips"></div>
@@ -705,6 +709,7 @@ body{font-size:15px}
   </div>
   <div class="panel">
     <h3><span>عناوين الأخبار</span><small id="newsStamp">من مصادر إخبارية عامة</small></h3>
+    <div class="fchips" id="newsChips" style="margin-bottom:10px"></div>
     <div id="newsList"><p class="note">جارٍ تحميل العناوين…</p></div>
   </div>
   <p class="note">العناوين بتتحمّل من RSS الخاص بكل مصدر عبر rss2json، وكل عنوان بيفتح عند مصدره. دي أخبار عامة واقتصادية، مش إفصاحات بورصة، ومفيش تعديل على نصها.</p>
@@ -1767,9 +1772,59 @@ window.MK = [
     if (h < 24) return "قبل " + h + " ساعة";
     return "قبل " + Math.round(h / 24) + " يوم";
   }
+  var NEWS = null, newsLang = "all", newsBusy = false;
+  function newsChips() {
+    var box = $("newsChips"); if (!box) return;
+    var opts = [["all", "الكل"], ["عربي", "عربي"], ["إنجليزي", "إنجليزي"]];
+    box.innerHTML = opts.map(function (o) {
+      return '<button type="button" data-lang="' + o[0] + '" aria-pressed="' + (newsLang === o[0]) + '">' + o[1] + "</button>";
+    }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) {
+      b.addEventListener("click", function () { newsLang = b.getAttribute("data-lang"); renderNewsList(); });
+    });
+  }
+  function renderNewsList() {
+    var box = $("newsList"); if (!box) return;
+    newsChips();
+    if (!NEWS) return;
+    var cols = { "عربي": [], "إنجليزي": [] };
+    NEWS.forEach(function (g) {
+      var items = g.items.map(function (it) {
+        var link = it.link || "";
+        var safe = /^https?:\/\//i.test(link) ? link : "";
+        var title = String(it.title || "").replace(/<[^>]*>/g, "");
+        if (!safe || !title) return null;
+        return { url: safe, title: title, when: relTime(it.pubDate) };
+      }).filter(Boolean);
+      if (items.length) cols[g.f.g].push({ name: g.f.name, items: items });
+    });
+    function colHTML(groups, cap) {
+      var out = "", used = 0;
+      groups.forEach(function (grp) {
+        if (used >= cap) return;
+        var room = cap - used;
+        var list = grp.items.slice(0, room);
+        used += list.length;
+        out += '<div class="newscol"><h4>' + esc(grp.name) + "</h4>" + list.map(function (it) {
+          return '<div class="newsitem"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title) + "</a>" +
+            '<div class="newsmeta">' + esc(grp.name) + " • " + esc(it.when) + "</div></div>";
+        }).join("") + "</div>";
+      });
+      return out;
+    }
+    var ar = newsLang === "إنجليزي" ? "" : colHTML(cols["عربي"], 12);
+    var en = newsLang === "عربي" ? "" : colHTML(cols["إنجليزي"], 18);
+    var empty = '<p class="note">مفيش عناوين في القسم ده الآن.</p>';
+    if (newsLang === "عربي") box.innerHTML = ar || empty;
+    else if (newsLang === "إنجليزي") box.innerHTML = en || empty;
+    else box.innerHTML = '<div class="newsgrid"><div>' + (ar || empty) + "</div><div>" + (en || empty) + "</div></div>";
+  }
   function loadNews() {
     var box = $("newsList");
     if (!box) return;
+    if (NEWS) { renderNewsList(); return; }
+    if (newsBusy) return;
+    newsBusy = true;
     box.innerHTML = '<p class="note">جارٍ تحميل العناوين…</p>';
     Promise.all(FEEDS.map(function (f) {
       var u = "https://api.rss2json.com/v1/api.json?count=" + (f.n || 5) + "&rss_url=" + encodeURIComponent(f.url);
@@ -1777,40 +1832,14 @@ window.MK = [
         return { f: f, items: (j && j.items) || [] };
       }).catch(function () { return { f: f, items: [] }; });
     })).then(function (groups) {
+      newsBusy = false;
       var ok = groups.filter(function (g) { return g.items.length; });
       if (!ok.length) {
         box.innerHTML = '<p class="note">تعذّر تحميل العناوين من المصادر الآن. جرّب تحديث الصفحة، أو افتح المصادر الرسمية تحت.</p>';
         return;
       }
-      var cols = { "عربي": [], "إنجليزي": [] };
-      ok.forEach(function (g) {
-        var items = g.items.map(function (it) {
-          var link = it.link || "";
-          var safe = /^https?:\/\//i.test(link) ? link : "";
-          var title = String(it.title || "").replace(/<[^>]*>/g, "");
-          if (!safe || !title) return null;
-          return { url: safe, title: title, when: relTime(it.pubDate) };
-        }).filter(Boolean);
-        if (items.length) cols[g.f.g].push({ name: g.f.name, items: items });
-      });
-      function colHTML(groups, cap) {
-        var out = "", used = 0;
-        groups.forEach(function (grp) {
-          if (used >= cap) return;
-          var room = cap - used;
-          var list = grp.items.slice(0, room);
-          used += list.length;
-          out += '<div class="newscol"><h4>' + esc(grp.name) + "</h4>" + list.map(function (it) {
-            return '<div class="newsitem"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title) + "</a>" +
-              '<div class="newsmeta">' + esc(grp.name) + " • " + esc(it.when) + "</div></div>";
-          }).join("") + "</div>";
-        });
-        return out;
-      }
-      box.innerHTML = '<div class="newsgrid">' +
-        '<div>' + (colHTML(cols["عربي"], 10) || '<p class="note">مفيش عناوين عربية الآن.</p>') + "</div>" +
-        '<div>' + (colHTML(cols["إنجليزي"], 16) || '<p class="note">مفيش عناوين إنجليزية الآن.</p>') + "</div>" +
-        "</div>";
+      NEWS = ok;
+      renderNewsList();
       $("newsStamp").textContent = "آخر تحميل " + new Date().toLocaleTimeString("ar-EG", { hour12: false });
     });
   }
@@ -1853,15 +1882,14 @@ window.MK = [
     var cross = function (a, b) { return (FX[a] && FX[b]) ? FX[b] / FX[a] : null; };
     var t1 = FX_MAIN.map(function (x) {
       return "<tr><td>" + esc(x[1]) + '</td><td class="ltrnum" style="font-size:12px;color:#9db2cf">' + x[0] +
-        '</td><td class="ltrnum">' + fxNum(per(x[0])) + '</td><td style="font-size:12px;color:#9db2cf">جنيه لكل 1 ' + x[0] + "</td></tr>";
+        '</td><td class="ltrnum">' + fxNum(per(x[0])) + "</td></tr>";
     }).join("");
     var t2 = FX_PAIRS.map(function (p) {
-      return "<tr><td>" + esc(p[2]) + '</td><td class="ltrnum">' + fxNum(cross(p[0], p[1])) +
-        '</td><td style="font-size:12px;color:#9db2cf">' + p[1] + " لكل 1 " + p[0] + "</td></tr>";
+      return "<tr><td>" + esc(p[2]) + '</td><td class="ltrnum">' + fxNum(cross(p[0], p[1])) + "</td></tr>";
     }).join("");
-    box.innerHTML = '<div class="qwrap"><table class="qtab"><thead><tr><th>العملة</th><th>الكود</th><th>جنيه مصري</th><th></th></tr></thead><tbody>' + t1 + "</tbody></table></div>" +
+    box.innerHTML = '<div class="qwrap"><table class="qtab"><thead><tr><th>العملة</th><th>الكود</th><th>جنيه مصري لكل وحدة</th></tr></thead><tbody>' + t1 + "</tbody></table></div>" +
       '<h4 style="margin:18px 0 6px;font-size:13.5px;color:#9fe0ff">العملات الرئيسية</h4>' +
-      '<div class="qwrap"><table class="qtab"><thead><tr><th>الزوج</th><th>السعر</th><th></th></tr></thead><tbody>' + t2 + "</tbody></table></div>";
+      '<div class="qwrap"><table class="qtab"><thead><tr><th>الزوج</th><th>السعر</th></tr></thead><tbody>' + t2 + "</tbody></table></div>";
     $("fxStamp").textContent = "المصدر: " + FX_SRC + " • تحديث المصدر: " + FX_WHEN;
     $("fxNote").textContent = "الجدول مبني على مصدر واحد أساسه الدولار، فالأزواج المتقاطعة زي يورو/دولار محسوبة من نفس الجدول مش من سوق تداول. الدولار = " + fxNum(FX.EGP) + " جنيه حسب هذا المصدر، والرقم مرجعي يومي مش سعر بنك.";
   }
