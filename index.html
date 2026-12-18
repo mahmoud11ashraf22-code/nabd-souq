@@ -980,20 +980,21 @@ body{font-size:15px}
 
   function applyGlobal(g){
     if (!g) return;
-    $("statCap").textContent = fmtMoney(g.cap);
-    $("statVol").textContent = fmtMoney(g.vol);
+    var hasVol = (g.vol != null && g.vol > 0);
+    $("statCap").textContent = (g.cap != null && g.cap > 0) ? fmtMoney(g.cap) : "غير متاح";
+    $("statVol").textContent = hasVol ? fmtMoney(g.vol) : "غير متاح";
     $("statDom").textContent = (g.btcDom != null ? g.btcDom.toFixed(1) + "%" : "—");
     $("statActive").textContent = (g.active != null ? Number(g.active).toLocaleString("en-US") : "—");
     var capChg = $("statCapChg");
-    if (g.capChg != null){
+    if (g.capChg != null && g.cap != null && g.cap > 0){
       capChg.className = "sub " + cls(g.capChg);
       capChg.innerHTML = (g.capChg > 0 ? "▲ " : "▼ ") + pct(Math.abs(g.capChg)) + ' <span class="muted">خلال 24 ساعة</span>';
     } else { capChg.innerHTML = "&nbsp;"; }
     var volChg = $("statVolChg");
-    if (g.volChg != null){
+    if (g.volChg != null && hasVol){
       volChg.className = "sub " + cls(g.volChg);
       volChg.innerHTML = (g.volChg > 0 ? "▲ " : "▼ ") + pct(Math.abs(g.volChg)) + ' <span class="muted">خلال 24 ساعة</span>';
-    } else { volChg.innerHTML = "&nbsp;"; }
+    } else { volChg.className = "sub muted"; volChg.innerHTML = hasVol ? "&nbsp;" : '<span class="muted">المصدر مش راجع رقم الحجم دلوقتي</span>'; }
     $("statDomSub").textContent = "من إجمالي القيمة السوقية";
   }
 
