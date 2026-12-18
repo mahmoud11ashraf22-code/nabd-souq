@@ -1397,9 +1397,12 @@ window.MK = [
       var r = q(x[0]);
       rows.push('<tr><td style="font-weight:800">' + esc(x[1]) + '</td><td style="direction:ltr;font-size:12px;color:#9db2cf">' + esc(x[0]) + "</td><td>" + (r ? px(r.p) : "—") + '</td><td class="' + cls(r && r.c) + '">' + (r ? pct(r.c) : "—") + "</td><td>" + (r ? esc(delayLabel(r.mode)) : "غير متاح") + "</td></tr>");
     });
+    var shown = 0, dropped = 0;
     stk.forEach(function (x) {
       var r = q(x[0]);
-      rows.push('<tr><td>' + esc(x[1]) + '</td><td style="direction:ltr;font-size:12px;color:#9db2cf">' + esc(x[0].split(":")[1]) + "</td><td>" + (r ? px(r.p) : "—") + '</td><td class="' + cls(r && r.c) + '">' + (r ? pct(r.c) : "—") + "</td><td>" + (r ? esc(delayLabel(r.mode)) : "غير متاح") + "</td></tr>");
+      if (!r) { dropped++; return; }
+      shown++;
+      rows.push('<tr><td>' + esc(x[1]) + '</td><td style="direction:ltr;font-size:12px;color:#9db2cf">' + esc(x[0].split(":")[1]) + "</td><td>" + px(r.p) + '</td><td class="' + cls(r.c) + '">' + pct(r.c) + "</td><td>" + esc(delayLabel(r.mode)) + "</td></tr>");
     });
     $("quoteBox").innerHTML = rows.length
       ? '<table class="qtab"><thead><tr><th>الاسم</th><th>الرمز</th><th>السعر</th><th>التغيّر</th><th>التأخير</th></tr></thead><tbody>' + rows.join("") + "</tbody></table>"
@@ -1411,7 +1414,7 @@ window.MK = [
     var modeTxt = Object.keys(modes).join(" / ") || "غير متاح";
     $("qSrc").textContent = "TradingView • " + modeTxt;
     $("qNote").innerHTML = "المصدر: TradingView (مصدر مجمِّع، مش البورصة). التأخير كما يعلنه المصدر: <strong>" + esc(modeTxt) + "</strong>. " +
-      (avail.length ? avail.length + " رمز ظاهر من " + (idxList.length + stk.length) + "." : "مفيش أسعار ظاهرة لهذا السوق الآن.") +
+      (shown ? shown + " سهم معروض" + (idxList.length ? " + المؤشر" : "") + (dropped ? "، و" + dropped + " رمز مش متاح من المصدر" : "") + "." : "مفيش أسعار أسهم ظاهرة لهذا السوق الآن.") +
       (QAT ? " آخر تحميل: " + QAT.toLocaleTimeString("ar-EG", { hour12: false }) + "." : "");
 
     $("officialBox").innerHTML = m.o
