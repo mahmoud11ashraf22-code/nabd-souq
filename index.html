@@ -1097,6 +1097,7 @@ body{font-size:15px}
     $("sourceLink").href = state.sourceUrl || "https://www.coingecko.com";
   }
 
+  var cryptoStarted = false;
   function load(opts){
     if (state.busy) return;
     state.busy = true;
@@ -1171,11 +1172,18 @@ body{font-size:15px}
     }
   });
   document.addEventListener("visibilitychange", function(){
-    if (!document.hidden && state.lastAt && (Date.now() - state.lastAt > REFRESH_MS)) load({silent:true});
+    if (cryptoStarted && !document.hidden && state.lastAt && (Date.now() - state.lastAt > REFRESH_MS)) load({silent:true});
   });
-  setInterval(function(){ if (!document.hidden && !state.demo) load({silent:true}); }, REFRESH_MS);
+  setInterval(function(){ if (cryptoStarted && !document.hidden && !state.demo) load({silent:true}); }, REFRESH_MS);
 
-  load();
+  function cryptoStart(){
+    if (cryptoStarted) return;
+    cryptoStarted = true;
+    var tb = $("tableBody"), cl = $("cardList");
+    if (tb && !tb.querySelector("tr")) tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted)">جارٍ تحميل أسعار العملات…</td></tr>';
+    if (cl && !cl.querySelector("[data-id]")) cl.innerHTML = '<p class="note">جارٍ تحميل أسعار العملات…</p>';
+    load();
+  }
 })();
 </script>
 <script>
@@ -1497,6 +1505,7 @@ window.MK = [
       b.setAttribute("aria-selected", b.getAttribute("data-view") === v ? "true" : "false");
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
+    if (v === "crypto") cryptoStart();
     if (v === "about") renderCoverage();
     if (v === "news") renderNews();
     if (v === "fx") fxLoad();
@@ -1863,6 +1872,10 @@ window.MK = [
     setTimeout(function () { rb.disabled = false; rb.textContent = "تحديث"; }, 800);
   });
   renderCounts(); chips(); grid(); buildWidgets(); show("markets");
+  (function () {
+    var h = location.hash.replace("#", "");
+    if (h && h !== "markets" && ["crypto", "fx", "news", "about"].indexOf(h) !== -1) show(h);
+  })();
   var fxb = $("fxRefresh");
   if (fxb) fxb.addEventListener("click", function () { fxLoad(true); });
   window.addEventListener("hashchange", function () {
