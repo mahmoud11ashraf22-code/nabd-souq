@@ -492,6 +492,10 @@ body{font-size:15px}
   .hero{grid-template-columns:1fr;padding-top:8px;gap:10px}
   .globe-box{min-height:0;order:0;display:none}
 }
+  .tvfail{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;min-height:120px;padding:18px;text-align:center;border:1px dashed var(--line);border-radius:14px;background:rgba(255,255,255,.02)}
+  .tvfail strong{font-size:14px}
+  .tvfail p{margin:0;font-size:12.5px;line-height:1.7;color:var(--muted);max-width:34em}
+  .tvfail a{font-size:13px;font-weight:700;color:#7fe3f0;text-decoration:none}
   .dirtoggle{display:block;width:100%;margin:14px 0 4px;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:center}
   .dirtoggle:hover{border-color:var(--brand)}
   .dirtoggle::after{content:"⌄";display:inline-block;margin-inline-start:8px;color:var(--muted);transition:transform .2s}
@@ -1439,7 +1443,15 @@ window.MK = [
   function q(sym) { return null; }
   var PRI_MK = ["EG", "SA", "US", "AE", "QA", "KW", "TR", "GB", "DE", "JP", "CN", "IN"];
   function mkByCode(c) { for (var i = 0; i < MK.length; i++) if (MK[i].c === c) return MK[i]; return null; }
-  function tvWidget(host, widget, cfg, height) {
+  function tvFailHTML(f) {
+    f = f || {};
+    return '<div class="tvfail"><strong>' + esc(f.title || "الويدجت مش ظاهر") + "</strong>" +
+      "<p>" + esc(f.body || "شبكتك أو مانع الإعلانات ممكن يكون مانع ويدجت TradingView. جرّب تحديث الصفحة أو افتح المصدر مباشرة.") + "</p>" +
+      (f.href ? '<a href="' + esc(f.href) + '" target="_blank" rel="noopener">' + esc(f.label || "افتح المصدر") + " ↗</a>" : "") +
+      "</div>";
+  }
+  window.__tvFailHTML = tvFailHTML;
+  function tvWidget(host, widget, cfg, height, fallback) {
     if (!host) return;
     host.innerHTML = "";
     host.style.height = (height || 460) + "px";
@@ -1454,6 +1466,9 @@ window.MK = [
     s.innerHTML = JSON.stringify(cfg);
     c.appendChild(s);
     host.appendChild(c);
+    setTimeout(function () {
+      if (!host.querySelector("iframe")) host.innerHTML = tvFailHTML(fallback);
+    }, 12000);
   }
   function symsOf(code, n) {
     var m = mkByCode(code); if (!m) return [];
@@ -1467,7 +1482,7 @@ window.MK = [
     tvWidget($("tapeWrap"), "ticker-tape", {
       symbols: syms, showSymbolLogo: true, isTransparent: true, displayMode: "compact",
       colorTheme: "dark", locale: "ar_AE"
-    }, 74);
+    }, 74, { title: "شريط الأسعار مش ظاهر", body: "الشريط ده ويدجت من TradingView. لو شبكتك أو مانع الإعلانات منعه، الأسعار تحت في الجدول وفي صفحات الأسواق.", href: "https://www.tradingview.com/markets/", label: "TradingView" });
   }
   var boardState = { mkt: window.innerWidth < 560 ? "EG" : "all" };
   function boardChips() {
@@ -1502,7 +1517,7 @@ window.MK = [
       colorTheme: "dark", dateRange: "1D", showChart: false, locale: "ar_AE",
       width: "100%", height: "100%", isTransparent: true, showSymbolLogo: true,
       showFloatingTooltip: true, tabs: tabs
-    }, hgt);
+    }, hgt, { title: "جدول الأسعار مش ظاهر", body: "الجدول ده ويدجت من TradingView. لو شبكتك منعته، تقدر تفتح دليل الأسواق تحت وتوصل لصفحة البورصة الرسمية لكل سوق.", href: "https://www.tradingview.com/markets/", label: "TradingView" });
   }
   function buildWidgets() {
     if (window.innerWidth >= 560) buildTape(); else { var t = $("tapeWrap"); if (t) t.innerHTML = ""; }
@@ -1605,7 +1620,7 @@ window.MK = [
       colorTheme: "dark", dateRange: "1D", showChart: false, locale: "ar_AE",
       width: "100%", height: "100%", isTransparent: true, showSymbolLogo: true,
       showFloatingTooltip: true, tabs: wtab
-    }, 460);
+    }, 460, { title: "أسعار السوق مش ظاهرة", body: "الجدول ده ويدجت من TradingView. لو شبكتك منعته، افتح البورصة الرسمية أو TradingView مباشرة.", href: m.o || "https://www.tradingview.com/markets/", label: m.o ? "الموقع الرسمي للبورصة" : "TradingView" });
     $("qSrc").textContent = "ويدجت TradingView";
     $("qNote").innerHTML = "الأرقام جوه ويدجت TradingView الرسمي، وهي طريقة العرض المسموح بها. " +
       ((m.s || []).length ? (m.s.length + " سهم مسجّل لهذا السوق في الويدجت") : "مفيش أسهم مسجّلة لهذا السوق") +
