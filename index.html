@@ -1184,6 +1184,7 @@ body{font-size:15px}
     if (cl && !cl.querySelector("[data-id]")) cl.innerHTML = '<p class="note">جارٍ تحميل أسعار العملات…</p>';
     load();
   }
+  window.__cryptoStart = cryptoStart;
 })();
 </script>
 <script>
@@ -1505,7 +1506,7 @@ window.MK = [
       b.setAttribute("aria-selected", b.getAttribute("data-view") === v ? "true" : "false");
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
-    if (v === "crypto") cryptoStart();
+    if (v === "crypto" && window.__cryptoStart) window.__cryptoStart();
     if (v === "about") renderCoverage();
     if (v === "news") renderNews();
     if (v === "fx") fxLoad();
