@@ -712,8 +712,8 @@ body{font-size:15px}
           <input id="searchInput" type="search" placeholder="ابحث باسم العملة أو رمزها" aria-label="بحث">
         </label>
         <button class="chip" id="chipAll" type="button" aria-pressed="true">الكل</button>
-        <button class="chip" id="chipGainers" type="button" aria-pressed="false">الأكثر ارتفاعًا</button>
-        <button class="chip" id="chipLosers" type="button" aria-pressed="false">الأكثر انخفاضًا</button>
+        <button class="chip" id="chipGainers" type="button" aria-pressed="false">أعلى 24س</button>
+        <button class="chip" id="chipLosers" type="button" aria-pressed="false">أدنى 24س</button>
         <button class="chip" id="chipW7" type="button" aria-pressed="false">أعلى 7 أيام</button>
         <button class="chip" id="chipFavs" type="button" aria-pressed="false">متابعتي (0)</button>
       </div>
@@ -1195,8 +1195,16 @@ body{font-size:15px}
       '</div></div>';
   }
 
+  function updateFavChip(){
+    var fv = $("chipFavs"); if (!fv) return;
+    var n = state.fav.length;
+    fv.textContent = window.innerWidth <= 430 ? "★ " + n : "متابعتي (" + n + ")";
+    fv.setAttribute("aria-label", "متابعتي (" + n + ")");
+  }
+  window.addEventListener("resize", function(){ updateFavChip(); });
+
   function render(){
-    var fv = $("chipFavs"); if (fv) fv.textContent = "متابعتي (" + state.fav.length + ")";
+    updateFavChip();
     var list = visible();
     var body = $("tableBody");
     var cards = $("cardList");
