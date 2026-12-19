@@ -699,6 +699,13 @@ details.panel[open]{padding-bottom:6px}
 }
 .card-chg{display:inline-flex;align-items:center;gap:4px}
 .card-chg .lbl{font-size:10.5px;font-style:normal;color:#8fa6c4;font-weight:600}
+/* متابعتي */
+.fc-star{background:none;border:0;color:#f5c451;font-size:17px;line-height:1;cursor:pointer;padding:0 3px;font-family:inherit}
+.fc-star[aria-pressed="false"]{color:#3f5573}
+.fc-watchbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+.fc-watchbar button{border:1px solid rgba(47,216,234,.35);background:rgba(12,24,44,.9);color:#cfe0f5;border-radius:999px;padding:6px 13px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.fc-watchbar button[aria-pressed="true"]{background:rgba(47,216,234,.16);border-color:rgba(47,216,234,.7);color:#dff9fd}
+.fc-watchbar .muted{font-size:11.5px;color:#7f93b0}
 /* صفحة تفاصيل العملة */
 #coinDet{position:fixed;inset:0;z-index:70;background:#080f1c;overflow-y:auto;padding:14px 14px 46px;direction:rtl}
 #coinDet[hidden]{display:none}
@@ -1057,6 +1064,7 @@ details.panel[open]{padding-bottom:6px}
 </div>
 <div class="panel">
 <h3><span>التوقعات</span><small id="fcStamp">جارٍ التحميل…</small></h3>
+<div class="fc-watchbar" id="fcWatchBar" hidden></div>
 <div class="fcgrid" id="fcGrid"><p class="note">جارٍ تحميل البيانات التاريخية وحساب التوقعات…</p></div>
 <button class="back" id="fcRefresh" type="button" style="font-size:13px;margin-top:12px">حدّث التوقعات</button>
 <p class="note" style="margin-top:12px">النسبة دي مقياس اتفاق المؤشرات (اتجاه السعر مع المتوسطات وRSI والزخم)، مش احتمال إحصائي مدروس ولا وعد. المدى المتوقع محسوب من تقلب السعر اليومي في آخر 30 يومًا. السوق بيتحرك بأخبار وأحداث مفيش مؤشر بيشوفها.</p>
@@ -3071,6 +3079,34 @@ return '<div class="fc-hrow"><span class="hl">' + hzLabel(x.h) + '</span>' +
 '<span class="hr">' + rng + '</span></div>';
 }).join("");
 }
+var WATCH_KEY = "nabd.watch.v1", onlyWatched = false, lastList = [];
+function watchGet() {
+try { var a = JSON.parse(localStorage.getItem(WATCH_KEY) || "[]"); return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }) : []; } catch (e) { return []; }
+}
+function watchSet(a) { try { localStorage.setItem(WATCH_KEY, JSON.stringify(a)); } catch (e) {} }
+function watchHas(id) { return watchGet().indexOf(id) >= 0; }
+function watchToggle(id) {
+var a = watchGet(), i = a.indexOf(id);
+if (i >= 0) a.splice(i, 1); else a.push(id);
+watchSet(a);
+renderWatchBar();
+return i < 0;
+}
+function renderWatchBar() {
+var bar = $("fcWatchBar"); if (!bar) return;
+var n = watchGet().length;
+bar.hidden = n === 0 && !onlyWatched;
+if (bar.hidden) { bar.innerHTML = ""; return; }
+bar.innerHTML = '<button type="button" id="fcWatchOnly" aria-pressed="' + (onlyWatched ? "true" : "false") + '">' +
+(onlyWatched ? "عرض كل الأسواق" : "متابعتي (" + n + ")") + "</button>" +
+'<span class="muted">' + (n ? "اضغط ★ على أي كارت تضيفه أو تشيله — محفوظة على الجهاز ده" : "لسه مفيش حاجة في متابعتي — اضغط ☆ على أي كارت") + "</span>";
+var b = $("fcWatchOnly");
+if (b) b.addEventListener("click", function () {
+onlyWatched = !onlyWatched;
+renderWatchBar();
+render(lastList);
+});
+}
 function cardHTML(c, a, stale, at) {
 if (!a) {
 return '<article class="fc"><div class="fc-top"><span>' + c[1] + ' <span style="color:#7f93b0;font-size:11.5px">' + c[2] + "</span></span></div>" +
@@ -3102,8 +3138,10 @@ var srHTML = (a.sup != null && a.res != null && a.supPct != null && a.resPct != 
 '<span>دعم 20 يوم <b style="color:#cfe0f5">' + fmtUsd(a.sup) + '</b> (' + (a.supPct >= 0 ? "+" : "") + a.supPct.toFixed(1) + '%)</span>' +
 '<span>مقاومة 20 يوم <b style="color:#cfe0f5">' + fmtUsd(a.res) + '</b> (+' + a.resPct.toFixed(1) + '%)</span></div>'
 : "";
+var onW = watchHas(c[0]);
 return '<article class="fc" data-coin="' + c[0] + '" role="button" tabindex="0" aria-label="تفاصيل ' + c[1] + '" style="cursor:pointer">' +
 '<div class="fc-top"><span>' + c[1] + ' <span style="color:#7f93b0;font-size:11.5px">' + c[2] + "</span></span>" +
+'<button class="fc-star" type="button" data-star="' + c[0] + '" aria-pressed="' + (onW ? "true" : "false") + '" aria-label="' + (onW ? "شيل من متابعتي" : "ضيف لمتابعتي") + '">' + (onW ? "★" : "☆") + "</button>" +
 '<span class="fc-price">' + fmtUsd(a.price) + "</span></div>" +
 '<div class="fc-call"><span class="fc-pill ' + cls + '">' + label + " · 7 أيام</span>" +
 '<span class="fc-prob">' + accTop + "</span></div>" +
@@ -3120,10 +3158,15 @@ staleNote +
 }
 function render(list) {
 var g = $("fcGrid"); if (!g) return;
+lastList = list || [];
 var map = {};
 list.forEach(function (x) { map[x.c[0]] = x; });
 setTimeout(function () { try { renderHero(); } catch (e) {} try { renderAcc(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
-g.innerHTML = COINS.map(function (c) {
+var wl = watchGet();
+var order = COINS.slice();
+if (onlyWatched && wl.length) order = order.filter(function (c) { return wl.indexOf(c[0]) >= 0; });
+else order.sort(function (a, b) { return (wl.indexOf(a[0]) >= 0 ? 0 : 1) - (wl.indexOf(b[0]) >= 0 ? 0 : 1); });
+g.innerHTML = order.map(function (c) {
 var x = map[c[0]];
 if (!x) {
 return '<article class="fc fc-sk"><div class="fc-top"><span>' + c[1] +
@@ -3516,6 +3559,7 @@ lastForce = Date.now();
 load(true);
 });
 var ix = $("fcIdx"); if (ix) ix.innerHTML = idxHTML();
+renderWatchBar();
 
 function cdChart(closes, days) {
 var s2 = closes.slice(-days);
@@ -3574,6 +3618,7 @@ var chgCls = a.chg1 != null && a.chg1 < 0 ? "down" : "up";
 function hiLo(arr) { return arr && arr.length ? [Math.max.apply(null, arr), Math.min.apply(null, arr)] : [null, null]; }
 var w7 = hiLo(coinCacheSeries(id, 7)), w30 = hiLo(coinCacheSeries(id, 30)), w365 = hiLo(coinCacheSeries(id, 365));
 var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
+var onW2 = watchHas(id);
 box.innerHTML = cdShell(id,
 '<div class="cd-line"><span class="cd-price">' + fmtUsd(a.price) + '</span><span class="cd-chg ' + chgCls + '">' + chg + "</span></div>" +
 (function () {
@@ -3606,18 +3651,37 @@ cdCell("متوسط الحركة اليومية", a.atr != null ? fmtUsd(a.atr) :
 "</div>" +
 '<div class="cd-h">التوقع (' + lb + ' خلال 7 أيام)</div>' +
 hzRows(a) +
+'<div style="margin-top:12px"><button class="fc-star" type="button" id="cdStar" data-star="' + id + '" aria-pressed="' + (onW2 ? "true" : "false") + '" style="font-size:15px">' + (onW2 ? "★" : "☆") + '</button> <span style="font-size:12.5px;color:#8ba0bd">' + (onW2 ? "في متابعتي" : "ضيف لمتابعتي") + "</span></div>" +
 '<div class="fc-basis" style="margin-top:12px">على أي أساس: ' + basisText(a) + "</div>" +
 '<div class="fc-note" style="margin-top:10px">الأعلى والأدنى محسوبين من إغلاقات الشموع اليومية (' + (a.bars || "—") + ' شمعة من OKX)، مش أعلى وأدنى لحظي جوه اليوم. الشارت لآخر 120 يوم. قراءة احتمالية مش ضمان ومش توصية بشراء أو بيع.</div>');
 var cl3 = $("cdClose"); if (cl3) cl3.addEventListener("click", closeCoin);
+var st3 = $("cdStar");
+if (st3) st3.addEventListener("click", function () {
+var on3 = watchToggle(id);
+st3.setAttribute("aria-pressed", on3 ? "true" : "false");
+st3.textContent = on3 ? "★" : "☆";
+st3.nextElementSibling.textContent = on3 ? "في متابعتي" : "ضيف لمتابعتي";
+render(lastList);
+});
 }
 window.__cdOpen = openCoin;
 if (grid) {
 grid.addEventListener("click", function (e) {
+var st = e.target && e.target.closest ? e.target.closest("[data-star]") : null;
+if (st) {
+e.stopPropagation();
+var on = watchToggle(st.getAttribute("data-star"));
+st.setAttribute("aria-pressed", on ? "true" : "false");
+st.textContent = on ? "★" : "☆";
+render(lastList);
+return;
+}
 var el = e.target && e.target.closest ? e.target.closest("[data-coin]") : null;
 if (el) openCoin(el.getAttribute("data-coin"));
 });
 grid.addEventListener("keydown", function (e) {
 if (e.key !== "Enter" && e.key !== " ") return;
+if (e.target && e.target.getAttribute && e.target.getAttribute("data-star")) return;
 var el = e.target && e.target.closest ? e.target.closest("[data-coin]") : null;
 if (el) { e.preventDefault(); openCoin(el.getAttribute("data-coin")); }
 });
