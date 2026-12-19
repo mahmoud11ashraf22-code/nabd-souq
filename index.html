@@ -565,6 +565,11 @@ tr.fxsep td{background:rgba(127,227,240,.07);font-size:11.5px;font-weight:800;co
 .fc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .fc-chip{font-size:11px;color:#cfe6ff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:3px 8px;direction:ltr}
 .fc-stale{font-size:11px;color:#ffcf5c;margin-top:4px}
+.sent{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 7px;margin-inline-start:6px}
+.sent.pos{background:rgba(75,227,164,.16);color:#4be3a4;border:1px solid rgba(75,227,164,.35)}
+.sent.neg{background:rgba(255,154,165,.16);color:#ff9aa5;border:1px solid rgba(255,154,165,.35)}
+.sent.neu{background:rgba(255,255,255,.06);color:#9db2cf;border:1px solid rgba(255,255,255,.12)}
+.sentwhy{font-size:11px;color:#7f93b0;margin-top:2px}
 .fc-hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;padding:6px 0;border-top:1px dashed rgba(255,255,255,.08)}
 .fc-hrow .hl{color:#9db2cf;min-width:52px}
 .fc-hrow .hc{font-weight:800}
@@ -954,7 +959,7 @@ details.panel[open]{padding-bottom:6px}
 <button class="back" id="newsRefresh" type="button" style="font-size:13px;margin-bottom:12px">تحديث العناوين</button>
 <div id="newsList" aria-live="polite"><p class="note">جارٍ تحميل العناوين…</p></div>
 </div>
-<p class="note">العناوين بتتحمّل من RSS الخاص بكل مصدر عبر rss2json، وكل عنوان بيفتح عند مصدره. دي أخبار عامة واقتصادية، مش إفصاحات بورصة، ومفيش تعديل على نصها.</p>
+<p class="note">العناوين بتتحمّل من RSS الخاص بكل مصدر عبر rss2json، وكل عنوان بيفتح عند مصدره. دي أخبار عامة واقتصادية، مش إفصاحات بورصة، ومفيش تعديل على نصها. التصنيف (إيجابي/سلبي/محايد) آلي بكلمات مفتاحية في العنوان وسبب التصنيف مكتوب جنبه — مش تحليل ولا توصية.</p>
 <div class="panel">
 <h3><span>المصادر الرسمية للأسواق الثلاثة الأولى</span><small>لينكات اتفتحت</small></h3>
 <div id="newsOfficial"></div>
@@ -2200,6 +2205,20 @@ newsSrcFavToggle(b.getAttribute("data-favsrc"));
 }
 }
 }
+var SENT_POS = ["ارتفاع","صعود","مكاسب","نمو","قفزة","أرباح","تحسن","زيادة","انتعاش","توسع","قياسي","اتفاق","استقرار","دعم","تفاؤل","انخفاض الفائدة","خفض الفائدة","تخفيض الفائدة","تعافي",
+"rise","rises","rising","surge","surges","gain","gains","jump","jumps","rally","record high","growth","profit","profits","beat","beats","upgrade","optimistic","boost","rebound","strong","expands","recovery","rate cut","cuts rates","soar","soars"];
+var SENT_NEG = ["هبوط","انخفاض","تراجع","خسائر","أزمة","ركود","تضخم","انهيار","تحذير","مخاوف","تقليص","تسريح","عقوبات","حرب","ضعف","رفع الفائدة","ارتفاع الفائدة","تعثر","إفلاس","ديون",
+"fall","falls","falling","drop","drops","plunge","plunges","slump","loss","losses","crash","recession","warning","warns","fear","fears","weak","downgrade","layoffs","sanctions","war","default","plummet","tumble","sink","slumps"];
+function newsSentiment(title) {
+var t = " " + String(title || "").toLowerCase() + " ";
+var pos = [], neg = [], i;
+for (i = 0; i < SENT_POS.length; i++) if (t.indexOf(SENT_POS[i]) >= 0) pos.push(SENT_POS[i]);
+for (i = 0; i < SENT_NEG.length; i++) if (t.indexOf(SENT_NEG[i]) >= 0) neg.push(SENT_NEG[i]);
+if (pos.length > neg.length) return { label: "إيجابي", cls: "pos", why: "كلمات: " + pos.slice(0, 2).join("، ") };
+if (neg.length > pos.length) return { label: "سلبي", cls: "neg", why: "كلمات: " + neg.slice(0, 2).join("، ") };
+if (pos.length && neg.length) return { label: "محايد", cls: "neu", why: "كلمات متعارضة: " + pos[0] + " / " + neg[0] };
+return { label: "محايد", cls: "neu", why: "مفيش كلمات دالة" };
+}
 function renderNewsList() {
 var box = $("newsList"); if (!box) return;
 newsChips();
@@ -2218,7 +2237,7 @@ var safe = /^https?:\/\//i.test(link) ? link : "";
 var title = String(it.title || "").replace(/<[^>]*>/g, "");
 if (!safe || !title) return null;
 if (nq && normAr(title).indexOf(nq) < 0 && normAr(g.f.name).indexOf(nq) < 0) return null;
-return { url: safe, title: title, when: relTime(it.pubDate) };
+return { url: safe, title: title, when: relTime(it.pubDate), sent: newsSentiment(title) };
 }).filter(Boolean);
 if (items.length) cols[g.f.g].push({ name: g.f.name, items: items });
 });
@@ -2231,7 +2250,7 @@ var list = grp.items.slice(0, room);
 used += list.length;
 out += '<div class="newscol"><h4>' + esc(grp.name) + "</h4>" + list.map(function (it) {
 return '<div class="newsitem"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title) + "</a>" +
-'<div class="newsmeta">' + esc(grp.name) + " • " + esc(it.when) +
+'<div class="newsmeta"><span class="sent ' + it.sent.cls + '">' + it.sent.label + '</span> <span class="sentwhy">' + esc(it.sent.why) + "</span> " + esc(grp.name) + " • " + esc(it.when) +
 ' <button class="newsshare" type="button" data-u="' + esc(it.url) + '" data-t="' + esc(it.title) + '">شارك</button></div></div>';
 }).join("") + "</div>";
 });
