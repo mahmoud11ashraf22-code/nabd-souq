@@ -3225,9 +3225,15 @@ for (var id in all) if (all[id]) rows.push({ id: id, a: all[id] });
 if (!rows.length) return "لسه مفيش بيانات محسوبة. افتح تبويب «تنبؤ» واستنى الكروت تحمّل ثانية، وبعدها اسألني تاني.";
 if (kind === "down") rows.sort(function (x, y) { return (x.a.call === "down" ? 0 : 1) - (y.a.call === "down" ? 0 : 1) || x.a.prob - y.a.prob; });
 else rows.sort(function (x, y) { return (y.a.call === "up" ? 0 : 1) - (x.a.call === "up" ? 0 : 1) || y.a.prob - x.a.prob; });
-var top = rows.slice(0, 3);
+var match = rows.filter(function (r) { return r.a.call === kind; });
+if (!match.length) {
+var other = kind === "up" ? "هابط" : "صاعد";
+return "مفيش ولا عملة " + (kind === "up" ? "صاعدة" : "هابطة") + " في اللي عندي دلوقتي (" + rows.length + " عملة محسوبة)، كلهم " + other + " أو عرضي.<br>" +
+"أقربهم للحالة المعاكسة: " + shortReply(rows[0].id, rows[0].a) +
+"<br><span class='fcnb'>ده ترتيب احتمالي من نفس المؤشرات، مش ضمان ومش توصية.</span>";
+}
 return "أقرب " + (kind === "down" ? "الهابط" : "الصاعد") + " دلوقتي حسب المؤشرات:<br>" +
-top.map(function (r) { return "• " + shortReply(r.id, r.a); }).join("<br>") +
+match.slice(0, 3).map(function (r) { return "• " + shortReply(r.id, r.a); }).join("<br>") +
 "<br><span class='fcnb'>ده ترتيب احتمالي من نفس المؤشرات، مش ضمان ومش توصية.</span>";
 }
 function compareReply(a1, a2) {
@@ -3308,6 +3314,29 @@ var q = String(raw || "").trim();
 if (!q) return;
 log(esc(q), "me");
 var nq = norm(q);
+var cmpParts = String(q).split(/\s+و\s*|,|،|\bvs\b|ضد|مقابل/i).filter(function (x) { return x && x.trim(); });
+if (cmpParts.length >= 2) {
+var cids = [];
+cmpParts.forEach(function (pt) { var rr = resolve(pt); if (rr.type === "coin" && cids.indexOf(rr.id) < 0) cids.push(rr.id); });
+if (cids.length === 2) {
+var miss = cids.filter(function (id) { return !mem[id]; });
+if (!miss.length) { log(compareReply(cids[0], cids[1]), "bot"); return; }
+log("بجيب بيانات «" + miss.map(coinName).join("» و«") + "»…", "bot");
+var dn = 0;
+miss.forEach(function (id) {
+fetch("https://api.coingecko.com/api/v3/coins/" + id + "/market_chart?vs_currency=usd&days=90&interval=daily")
+.then(function (res) { return res.json(); })
+.then(function (j) { mem[id] = analyze((j && j.prices ? j.prices : []).map(function (pr) { return pr[1]; })); })
+.catch(function () { mem[id] = null; })
+.then(function () {
+if (++dn < miss.length) return;
+var box = $("fcLog"); if (box && box.lastChild) box.removeChild(box.lastChild);
+log(compareReply(cids[0], cids[1]), "bot");
+});
+});
+return;
+}
+}
 if (nq.indexOf("اقوي") >= 0 || nq.indexOf("افضل") >= 0 || nq.indexOf("اعلي") >= 0) {
 if (nq.indexOf("هابط") >= 0 || nq.indexOf("نازل") >= 0) { log(rankReply("down"), "bot"); return; }
 log(rankReply("up"), "bot"); return;
