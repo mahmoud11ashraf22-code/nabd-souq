@@ -579,7 +579,7 @@ tr.fxsep td{background:rgba(127,227,240,.07);font-size:11.5px;font-weight:800;co
 .fc-basis{font-size:12px;line-height:1.8;color:var(--muted);border-top:1px solid rgba(255,255,255,.07);padding-top:8px}
 .fc-note{font-size:11px;color:#7f93b0;margin-top:6px;line-height:1.7}
 @media(max-width:560px){.fcgrid{grid-template-columns:1fr}}
-.fclog{max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 8px}
+.fclog{max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 8px}
 .fcmsg{max-width:92%;font-size:13px;line-height:1.85;padding:10px 12px;border-radius:14px}
 .fcmsg.bot{background:rgba(16,32,58,.9);border:1px solid var(--line);color:#dbe9ff;align-self:flex-start}
 .fcmsg.me{background:rgba(127,227,240,.12);border:1px solid rgba(127,227,240,.32);color:#eaf6ff;align-self:flex-end}
@@ -2965,6 +2965,7 @@ var b = $("fcRefresh");
 if (b) b.addEventListener("click", function () { load(true); });
 var ix = $("fcIdx"); if (ix) ix.innerHTML = idxHTML();
 window.__fcStart = function () { load(false); };
+(function () { var v = $("view-forecast"); if (v && !v.hidden) { try { load(false); } catch (e) {} } })();
 }
 })();
 </script>
@@ -3190,6 +3191,10 @@ ask(b.getAttribute("data-ask"));
 });
 }
 window.__fcAsk = ask;
+(function () {
+var v = $("view-forecast");
+if (v && !v.hidden) { try { window.__fcStart && window.__fcStart(); } catch (e) {} }
+})();
 })();
 </script>
 </body>
