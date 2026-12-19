@@ -2991,9 +2991,23 @@ var r = fcRsi(closes, 14);
 if (ma20 == null || ma50 == null || r == null) return null;
 var mom = closes.length > 30 ? (price / closes[closes.length - 31] - 1) * 100 : null;
 var hs = [fcHorizon(closes, 1), fcHorizon(closes, 7), fcHorizon(closes, 30)];
+var macd = fcMacd(closes), boll = fcBoll(closes), atr = fcAtr(closes);
+var w20 = closes.slice(-20), w60 = closes.slice(-60);
+var sup = Math.min.apply(null, w20), res = Math.max.apply(null, w20);
+var lo60 = Math.min.apply(null, w60), hi60 = Math.max.apply(null, w60);
+var tScore = 50;
+tScore += price > ma20 ? 10 : -10;
+tScore += ma20 > ma50 ? 12 : -12;
+tScore += (r - 50) * 0.4;
+if (mom != null) tScore += Math.max(-10, Math.min(10, mom / 2));
+if (macd) tScore += macd.hist >= 0 ? 8 : -8;
+tScore = Math.max(0, Math.min(100, Math.round(tScore)));
 return {
 price: price, ma20: ma20, ma50: ma50, rsi: r, mom: mom,
-macd: fcMacd(closes), boll: fcBoll(closes), atr: fcAtr(closes),
+macd: macd, boll: boll, atr: atr,
+sup: sup, res: res, lo60: lo60, hi60: hi60, trend: tScore,
+supPct: sup > 0 ? (price / sup - 1) * 100 : null,
+resPct: res > 0 ? (res / price - 1) * 100 : null,
 chg1: closes.length > 1 && closes[closes.length - 2] > 0 ? (price / closes[closes.length - 2] - 1) * 100 : null,
 vol7: (fcSd(closes, 30) != null ? fcSd(closes, 30) * Math.sqrt(7) * 100 : null),
 hs: hs, call: hs[1].call, lo: hs[1].lo, hi: hs[1].hi,
@@ -3012,7 +3026,9 @@ return "الاتجاه " + trend + "؛ السعر " + (a.price > a.ma20 ? "فو�
 (a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50 يوم (" + fmtUsd(a.ma50) + ")؛ " +
 "RSI(14) " + a.rsi.toFixed(0) + " (" + rsiWord + ")؛ " + macdTxt + "؛ " + bollTxt + "؛ " + volTxt +
 (atrTxt ? "؛ " + atrTxt : "") + "؛ " +
-(a.mom == null ? "الزخم غير متاح" : "الزخم 30 يوم " + (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%") + ".";
+(a.mom == null ? "الزخم غير متاح" : "الزخم 30 يوم " + (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%") + "؛ " +
+(a.sup != null && a.res != null ? "أقرب دعم 20 يوم " + fmtUsd(a.sup) + " (" + (a.supPct >= 0 ? "+" : "") + a.supPct.toFixed(1) + "%) ومقاومة " + fmtUsd(a.res) + " (+" + a.resPct.toFixed(1) + "%)؛ " : "") +
+(a.trend != null ? "قوة الاتجاه " + a.trend + "/100 (" + (a.trend >= 65 ? "قوي" : (a.trend >= 45 ? "متوسط" : "ضعيف")) + ")." : "");
 }
 function hzLabel(h) { return h === 1 ? "24 ساعة" : (h === 7 ? "7 أيام" : "30 يوم"); }
 function hzRows(a) {
@@ -3044,6 +3060,7 @@ var accTop = a.rate != null
 : "حالات قليلة — مفيش نسبة موثوقة";
 var chips = [
 "RSI " + a.rsi.toFixed(0),
+a.trend != null ? "قوة الاتجاه " + a.trend + "/100" : null,
 (a.price > a.ma20 ? "فوق" : "تحت") + " متوسط 20",
 (a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50",
 a.macd ? "MACD " + (a.macd.hist >= 0 ? "+" : "") + fcNum(a.macd.hist) : null,
@@ -3054,6 +3071,11 @@ a.mom == null ? null : "زخم 30 يوم " + (a.mom >= 0 ? "+" : "") + a.mom.toF
 var staleNote = stale && at
 ? '<div class="fc-stale">بيانات محفوظة من ' + new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " — المصدر مش متاح دلوقتي</div>"
 : "";
+var srHTML = (a.sup != null && a.res != null && a.supPct != null && a.resPct != null)
+? '<div class="fc-sr" style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#8ba0bd;margin-top:5px">' +
+'<span>دعم 20 يوم <b style="color:#cfe0f5">' + fmtUsd(a.sup) + '</b> (' + (a.supPct >= 0 ? "+" : "") + a.supPct.toFixed(1) + '%)</span>' +
+'<span>مقاومة 20 يوم <b style="color:#cfe0f5">' + fmtUsd(a.res) + '</b> (+' + a.resPct.toFixed(1) + '%)</span></div>'
+: "";
 return '<article class="fc">' +
 '<div class="fc-top"><span>' + c[1] + ' <span style="color:#7f93b0;font-size:11.5px">' + c[2] + "</span></span>" +
 '<span class="fc-price">' + fmtUsd(a.price) + "</span></div>" +
@@ -3062,6 +3084,7 @@ return '<article class="fc">' +
 hzRows(a) +
 '<div class="fc-bar"><i style="left:' + pct.toFixed(1) + '%"></i></div>' +
 '<div class="fc-ends"><span>' + fmtUsd(a.lo) + "</span><span>" + fmtUsd(a.hi) + "</span></div>" +
+srHTML +
 '<div class="fc-chips">' + chips + "</div>" +
 '<div class="fc-basis">على أي أساس: ' + basisText(a) + "</div>" +
 staleNote +
@@ -3751,9 +3774,23 @@ var r = fcRsi(closes, 14);
 if (ma20 == null || ma50 == null || r == null) return null;
 var mom = closes.length > 30 ? (price / closes[closes.length - 31] - 1) * 100 : null;
 var hs = [fcHorizon(closes, 1), fcHorizon(closes, 7), fcHorizon(closes, 30)];
+var macd = fcMacd(closes), boll = fcBoll(closes), atr = fcAtr(closes);
+var w20 = closes.slice(-20), w60 = closes.slice(-60);
+var sup = Math.min.apply(null, w20), res = Math.max.apply(null, w20);
+var lo60 = Math.min.apply(null, w60), hi60 = Math.max.apply(null, w60);
+var tScore = 50;
+tScore += price > ma20 ? 10 : -10;
+tScore += ma20 > ma50 ? 12 : -12;
+tScore += (r - 50) * 0.4;
+if (mom != null) tScore += Math.max(-10, Math.min(10, mom / 2));
+if (macd) tScore += macd.hist >= 0 ? 8 : -8;
+tScore = Math.max(0, Math.min(100, Math.round(tScore)));
 return {
 price: price, ma20: ma20, ma50: ma50, rsi: r, mom: mom,
-macd: fcMacd(closes), boll: fcBoll(closes), atr: fcAtr(closes),
+macd: macd, boll: boll, atr: atr,
+sup: sup, res: res, lo60: lo60, hi60: hi60, trend: tScore,
+supPct: sup > 0 ? (price / sup - 1) * 100 : null,
+resPct: res > 0 ? (res / price - 1) * 100 : null,
 chg1: closes.length > 1 && closes[closes.length - 2] > 0 ? (price / closes[closes.length - 2] - 1) * 100 : null,
 vol7: (fcSd(closes, 30) != null ? fcSd(closes, 30) * Math.sqrt(7) * 100 : null),
 hs: hs, call: hs[1].call, lo: hs[1].lo, hi: hs[1].hi,
@@ -3781,7 +3818,9 @@ var volTxt = a.vol7 != null ? ("تقلب 7 أيام ±" + a.vol7.toFixed(1) + "%
 return "الاتجاه " + trend + "؛ السعر " + (a.price > a.ma20 ? "فوق" : "تحت") + " متوسط 20 يوم (" + fmtUsd(a.ma20) + ") و" +
 (a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50 يوم (" + fmtUsd(a.ma50) + ")؛ RSI(14) " + a.rsi.toFixed(0) + " (" + rsiWord + ")؛ " +
 [macdTxt, bollTxt, volTxt].filter(Boolean).join("؛ ") + "؛ الزخم 30 يوم " +
-(a.mom == null ? "غير متاح" : (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%");
+(a.mom == null ? "غير متاح" : (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%") +
+(a.sup != null && a.res != null ? "؛ دعم 20 يوم " + fmtUsd(a.sup) + " ومقاومة " + fmtUsd(a.res) : "") +
+(a.trend != null ? "؛ قوة الاتجاه " + a.trend + "/100 (" + (a.trend >= 65 ? "قوي" : (a.trend >= 45 ? "متوسط" : "ضعيف")) + ")" : "");
 }
 function hzWord(h) { return h === 1 ? "24 ساعة" : (h === 7 ? "7 أيام" : "30 يوم"); }
 function hzLine(x, fmt) {
