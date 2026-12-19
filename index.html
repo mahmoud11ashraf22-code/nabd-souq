@@ -3306,8 +3306,10 @@ if (todo.length < 2) return;
 var k = 0;
 (function step() {
 if (k >= todo.length) { try { renderStats(); } catch (e) {} return; }
-var c = todo[k++];
-fcFetchChart(c[0]).catch(function () {}).then(function () { setTimeout(step, 2500); });
+var c = todo[k++], c2 = todo[k++];
+var jobs = [fcFetchChart(c[0]).catch(function () {})];
+if (c2) jobs.push(fcFetchChart(c2[0]).catch(function () {}));
+Promise.all(jobs).then(function () { setTimeout(step, 2000); });
 })();
 }
 var heroSel = "bitcoin";
