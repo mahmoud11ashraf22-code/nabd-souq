@@ -554,6 +554,11 @@ body{font-size:15px}
   .swapbtn:hover{background:rgba(127,227,240,.18)}
   .copyres{margin-top:8px;font:inherit;font-size:12px;font-weight:700;color:#cfe6ff;background:rgba(127,227,240,.08);border:1px solid rgba(127,227,240,.3);border-radius:999px;padding:6px 12px;cursor:pointer}
   .copyres:hover{background:rgba(127,227,240,.16)}
+  .newstools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .newstools input{flex:1;min-width:200px;background:rgba(9,20,36,.9);border:1px solid var(--line);border-radius:12px;color:#dbe9ff;font:inherit;font-size:13px;padding:10px 12px}
+  .newstools input:focus{outline:2px solid rgba(127,227,240,.5);outline-offset:1px}
+  .newsshare{margin-inline-start:6px;font:inherit;font-size:11px;font-weight:700;color:#9fe0ff;background:transparent;border:1px solid rgba(127,227,240,.35);border-radius:999px;padding:2px 8px;cursor:pointer}
+  .newsshare:hover{background:rgba(127,227,240,.14)}
   .convpairs{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
   .convpairs select{flex:1;min-width:0}
   @media(max-width:560px){
@@ -917,6 +922,10 @@ body{font-size:15px}
   </div>
   <div class="panel">
     <h3><span>عناوين الأخبار</span><small id="newsStamp">من مصادر إخبارية عامة</small></h3>
+    <div class="newstools">
+      <input id="newsQ" type="search" placeholder="دوّر في العناوين: فايدة، دولار، ذهب" aria-label="بحث في العناوين">
+      <span id="newsQCount" class="muted" style="font-size:12px"></span>
+    </div>
     <div class="fchips" id="newsChips" style="margin-bottom:8px"></div>
     <div class="fchips" id="newsSrcChips" style="margin-bottom:10px"></div>
     <button class="back" id="newsRefresh" type="button" style="font-size:13px;margin-bottom:12px">تحديث العناوين</button>
@@ -2132,7 +2141,16 @@ window.MK = [
     if (h < 24) return "قبل " + h + " ساعة";
     return "قبل " + Math.round(h / 24) + " يوم";
   }
-  var NEWS = null, NEWS_FAIL = [], newsLang = "all", newsSrc = "", newsBusy = false;
+  var NEWS = null, NEWS_FAIL = [], newsLang = "all", newsSrc = "", newsBusy = false, newsQ = "";
+  function normAr(t) {
+    return String(t || "").toLowerCase()
+      .replace(/[\u064B-\u0652\u0670]/g, "")
+      .replace(/[\u0623\u0625\u0622]/g, "\u0627")
+      .replace(/\u0649/g, "\u064a")
+      .replace(/\u0629/g, "\u0647")
+      .replace(/\u0640/g, "")
+      .trim();
+  }
   function newsChips() {
     var box = $("newsChips"); if (!box) return;
     var cnt = { "عربي": 0, "إنجليزي": 0 };
@@ -2167,11 +2185,13 @@ window.MK = [
       return;
     }
     groups.forEach(function (g) {
+      var nq = normAr(newsQ);
       var items = g.items.map(function (it) {
         var link = it.link || "";
         var safe = /^https?:\/\//i.test(link) ? link : "";
         var title = String(it.title || "").replace(/<[^>]*>/g, "");
         if (!safe || !title) return null;
+        if (nq && normAr(title).indexOf(nq) < 0 && normAr(g.f.name).indexOf(nq) < 0) return null;
         return { url: safe, title: title, when: relTime(it.pubDate) };
       }).filter(Boolean);
       if (items.length) cols[g.f.g].push({ name: g.f.name, items: items });
@@ -2185,20 +2205,52 @@ window.MK = [
         used += list.length;
         out += '<div class="newscol"><h4>' + esc(grp.name) + "</h4>" + list.map(function (it) {
           return '<div class="newsitem"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title) + "</a>" +
-            '<div class="newsmeta">' + esc(grp.name) + " • " + esc(it.when) + "</div></div>";
+            '<div class="newsmeta">' + esc(grp.name) + " • " + esc(it.when) +
+            ' <button class="newsshare" type="button" data-u="' + esc(it.url) + '" data-t="' + esc(it.title) + '">شارك</button></div></div>';
         }).join("") + "</div>";
       });
       return out;
     }
+    (function () {
+      var el = $("newsQCount"); if (!el) return;
+      if (!normAr(newsQ)) { el.textContent = ""; return; }
+      var shown = 0, all = 0;
+      NEWS.forEach(function (g) { all += g.items.length; });
+      cols["عربي"].concat(cols["إنجليزي"]).forEach(function (g) { shown += g.items.length; });
+      el.textContent = shown + " عنوان مطابق من " + all;
+    })();
     var ar = newsLang === "إنجليزي" ? "" : colHTML(cols["عربي"], 12);
     var en = newsLang === "عربي" ? "" : colHTML(cols["إنجليزي"], 18);
-    var empty = '<p class="note">مفيش عناوين في القسم ده الآن.</p>';
+    var empty = normAr(newsQ) ? '<p class="note">مفيش عنوان فيه «' + esc(newsQ) + '» في العناوين المحمّلة. جرّب كلمة تانية أو دوس «تحديث العناوين».</p>' : '<p class="note">مفيش عناوين في القسم ده الآن.</p>';
     if (newsSrc) { var one = cols["عربي"].concat(cols["إنجليزي"]); box.innerHTML = (one.length ? colHTML(one, 30) : "") || empty; }
     else if (newsLang === "عربي") box.innerHTML = ar || empty;
     else if (newsLang === "إنجليزي") box.innerHTML = en || empty;
     else box.innerHTML = '<div class="newsgrid"><div>' + (ar || empty) + "</div><div>" + (en || empty) + "</div></div>";
     if (NEWS_FAIL.length) box.insertAdjacentHTML("beforeend", '<p class="note" style="margin-top:12px">مصادر مش راجعة دلوقتي: ' + esc(NEWS_FAIL.join("، ")) + ". العناوين اللي فوق من المصادر الباقية، ومفيش عناوين بديلة من عندنا.</p>");
   }
+  (function () {
+    var q = $("newsQ");
+    if (q) q.addEventListener("input", function () { newsQ = q.value; renderNewsList(); });
+    document.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest(".newsshare") : null;
+      if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      var url = b.getAttribute("data-u"), title = b.getAttribute("data-t") || document.title;
+      var done = function () { say("لينك العنوان اتنسخ"); };
+      if (navigator.share) {
+        try {
+          navigator.share({ title: title, text: title, url: url }).catch(function (err) {
+            if (err && err.name === "AbortError") return;
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { say("مقدرناش ننسخ اللينك"); });
+          });
+          return;
+        } catch (err) { /* fall through */ }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { say("مقدرناش ننسخ اللينك"); });
+      else say("مقدرناش ننسخ اللينك");
+    }, true);
+  })();
+
   function loadNews() {
     var box = $("newsList");
     if (!box) return;
