@@ -558,6 +558,7 @@ body{font-size:15px}
 #toTop.show{display:flex}
 #toTop:hover{border-color:#2fd8ea;color:#7fe3f0}
 @media (max-width:560px){#toTop{bottom:84px;width:40px;height:40px}}
+@media (max-width:560px){#stockChips{flex-wrap:wrap;overflow:visible;white-space:normal}#stockChips button{flex:0 0 auto}}
 .panel,.dhead,.view,.mkt-hero{scroll-margin-top:100px}
 /* ===== favorites ===== */
 .mcard .fav{margin-inline-start:auto;background:none;border:0;color:#7f93b0;font-size:19px;line-height:1;cursor:pointer;padding:2px 5px;border-radius:8px;font-family:inherit}
@@ -1640,20 +1641,31 @@ window.MK = [
       colorTheme: "dark", locale: "ar_AE"
     }, 74, { title: "شريط الأسعار مش ظاهر", body: "الشريط ده ويدجت من TradingView. لو شبكتك أو مانع الإعلانات منعه، الأسعار تحت في الجدول وفي صفحات الأسواق.", href: "https://www.tradingview.com/markets/", label: "TradingView" });
   }
-  var boardState = { mkt: window.innerWidth < 560 ? "EG" : "all" };
+  var BKEY = "nabd.board.mkt", boardMore = false;
+  var boardState = { mkt: (function () {
+    try { var v = localStorage.getItem(BKEY); if (v && mkByCode(v)) return v; } catch (e) {}
+    return window.innerWidth < 560 ? "EG" : "all";
+  })() };
   function boardChips() {
     var box = $("stockChips"); if (!box) return;
     var opts = [{ k: "all", t: "كل الأسواق" }];
     PRI_MK.forEach(function (c) { var m = mkByCode(c); if (m) opts.push({ k: c, t: m.n }); });
+    if (window.innerWidth < 560 && !boardMore) {
+      var rest = opts.length - 6;
+      opts = opts.slice(0, 6);
+      if (rest > 0) opts.push({ k: "__more", t: "+" + rest + " أسواق" });
+    }
     box.innerHTML = opts.map(function (o) {
       return '<button type="button" data-mkt="' + o.k + '" aria-pressed="' + (boardState.mkt === o.k) + '">' + esc(o.t) + "</button>";
     }).join("");
     Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) {
       b.addEventListener("click", function () {
         var code = b.getAttribute("data-mkt");
+        if (code === "__more") { boardMore = true; boardChips(); return; }
         var mm = code !== "all" ? mkByCode(code) : null;
         if (mm && mm.qw === 0) { detail(code); return; }
         boardState.mkt = code;
+        try { localStorage.setItem(BKEY, code); } catch (e) {}
         buildBoard();
       });
     });
