@@ -579,6 +579,17 @@ body{font-size:15px}
   .fc-basis{font-size:12px;line-height:1.8;color:var(--muted);border-top:1px solid rgba(255,255,255,.07);padding-top:8px}
   .fc-note{font-size:11px;color:#7f93b0;margin-top:6px;line-height:1.7}
   @media(max-width:560px){.fcgrid{grid-template-columns:1fr}}
+  .fclog{max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 8px}
+  .fcmsg{max-width:92%;font-size:13px;line-height:1.85;padding:10px 12px;border-radius:14px}
+  .fcmsg.bot{background:rgba(16,32,58,.9);border:1px solid var(--line);color:#dbe9ff;align-self:flex-start}
+  .fcmsg.me{background:rgba(127,227,240,.12);border:1px solid rgba(127,227,240,.32);color:#eaf6ff;align-self:flex-end}
+  .fcmsg .fcbs{color:#9db2cf;font-size:12px}
+  .fcmsg .fcnb{color:#7f93b0;font-size:11.5px}
+  .fcask{display:flex;gap:8px}
+  .fcask input{flex:1;min-width:0;background:rgba(9,20,36,.9);border:1px solid var(--line);border-radius:12px;color:#dbe9ff;font:inherit;font-size:13px;padding:11px 12px}
+  .fcask input:focus{outline:2px solid rgba(127,227,240,.5);outline-offset:1px}
+  .fcask button{font:inherit;font-size:13px;font-weight:800;color:#04202b;background:linear-gradient(180deg,#7fe3f0,#39b8cc);border:0;border-radius:12px;padding:0 18px;cursor:pointer}
+  @media(max-width:430px){.fcmsg{max-width:100%}}
   @media(max-width:560px){
     #fxBox .qtab{min-width:0;width:100%}
     #fxBox .qtab th,#fxBox .qtab td{padding:7px 5px;font-size:11.5px}
@@ -977,6 +988,18 @@ body{font-size:15px}
     <h1>تنبؤ 7 أيام</h1>
     <p>لكل عملة رقمية كبيرة: التوقّع (صاعد / هابط / عرضي) لمدة 7 أيام، بنسبة احتمالية ومدى سعري متوقع، محسوبين من بيانات تاريخية حقيقية من CoinGecko (أسعار يومية لـ90 يومًا). تحت كل توقّع سطر «على أي أساس» فيه الأرقام اللي اتبنى عليها: الاتجاه، متوسط 20 و50 يوم، RSI، والزخم.</p>
     <div class="badges"><span class="badge">قراءة احتمالية — مش ضمان ومش توصية بشراء أو بيع</span><span class="badge">المصدر: CoinGecko — أسعار تاريخية يومية</span></div>
+  </div>
+  <div class="panel" id="fcChatPanel">
+    <h3><span>مساعد التنبؤ</span><small>اكتب اسم سوق وأنا أقولك التوقع</small></h3>
+    <div id="fcLog" class="fclog" aria-live="polite">
+      <div class="fcmsg bot">اكتب اسم السوق اللي عايز توقعه: بيتكوين، إيثيريوم، سولانا… وأنا أقولك التوقع والنسبة والمدى، وعلى أي أساس، وده توقع مش ضمان.</div>
+    </div>
+    <div class="fcask">
+      <input id="fcAsk" type="text" placeholder="مثال: بيتكوين، BTC، سولانا" aria-label="اكتب اسم السوق">
+      <button id="fcSend" type="button">اسأل</button>
+    </div>
+    <div class="fchips" id="fcSuggest" style="margin-top:8px"></div>
+    <p class="note" style="margin-top:10px">المساعد ده مش ذكاء اصطناعي مدفوع: بيطابق اسم السوق بأسماء عربية وإنجليزية وأكواد، ويحسب التوقع بقواعد ثابتة من أسعار تاريخية حقيقية، فبيرد على طول ومجاني لأي زائر.</p>
   </div>
   <div class="panel">
     <h3><span>التوقعات</span><small id="fcStamp">جارٍ التحميل…</small></h3>
@@ -2945,6 +2968,230 @@ window.MK = [
     var ix = $("fcIdx"); if (ix) ix.innerHTML = idxHTML();
     window.__fcStart = function () { load(false); };
   }
+})();
+</script>
+<script>
+/* ================= مساعد التنبؤ — قواعد واضحة على بيانات حقيقية ================= */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var COINS = {
+    bitcoin: ["Bitcoin", "BTC", ["بيتكوين", "بتكوين", "بيتكوين", "بتكيون", "btc", "bitcoin", "بيت كوين"]],
+    ethereum: ["Ethereum", "ETH", ["ايثيريوم", "ايثريوم", "اثيريوم", "ايثريوم", "eth", "ethereum", "ايثر"]],
+    binancecoin: ["BNB", "BNB", ["bnb", "بينانس", "binance", "بي ان بي"]],
+    solana: ["Solana", "SOL", ["سولانا", "سول", "sol", "solana"]],
+    ripple: ["XRP", "XRP", ["ريبل", "اكس ار بي", "xrp", "ripple"]],
+    cardano: ["Cardano", "ADA", ["كاردانو", "كردانو", "ada", "cardano"]],
+    dogecoin: ["Dogecoin", "DOGE", ["دوجكوين", "دوج", "doge", "dogecoin"]],
+    tron: ["TRON", "TRX", ["ترون", "trx", "tron"]]
+  };
+  var NO_DATA = [
+    ["الدولار الأمريكي", ["دولار", "الدولار", "usd", "dollar", "امريكي"]],
+    ["اليورو", ["يورو", "eur", "euro"]],
+    ["الجنيه المصري", ["جنيه", "egp", "مصري"]],
+    ["الريال السعودي", ["ريال", "sar", "سعودي"]],
+    ["الذهب", ["ذهب", "gold", "دهب"]],
+    ["الفضة", ["فضة", "silver"]],
+    ["النفط", ["نفط", "بترول", "oil", "برنت"]],
+    ["مؤشر EGX 30", ["egx", "egx30", "مصر", "البورصة المصرية"]],
+    ["مؤشر تاسي", ["تاسي", "tasi", "تداول", "السعودية"]],
+    ["S&P 500", ["s&p", "sp500", "ستاندرد", "امريكا"]],
+    ["الداو جونز", ["داو", "dow", "داو جونز"]],
+    ["ناسداك", ["ناسداك", "nasdaq"]],
+    ["FTSE 100", ["ftse", "فوتسي", "بريطانيا"]],
+    ["DAX", ["dax", "داكس", "المانيا"]],
+    ["نيكاي", ["نيكاي", "nikkei", "اليابان"]]
+  ];
+  var mem = {}, busy = {};
+
+  function norm(t) {
+    return String(t || "").toLowerCase()
+      .replace(/[\u064B-\u0652\u0670]/g, "")
+      .replace(/[\u0623\u0625\u0622]/g, "\u0627")
+      .replace(/\u0649/g, "\u064a")
+      .replace(/\u0629/g, "\u0647")
+      .replace(/[\u0640\s\-_]+/g, "")
+      .replace(/[^\u0621-\u064Aa-z0-9]/g, "")
+      .trim();
+  }
+  function lev(a, b) {
+    var m = a.length, n = b.length, i, j, prev = [], cur = [];
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      cur = [i];
+      for (j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      prev = cur;
+    }
+    return prev[n];
+  }
+  function resolve(raw) {
+    var q = norm(raw);
+    if (!q) return { type: "unknown" };
+    var id, aliases, i, k, best = null, bestD = 99;
+    for (id in COINS) {
+      aliases = COINS[id][2];
+      for (i = 0; i < aliases.length; i++) {
+        k = norm(aliases[i]);
+        if (!k) continue;
+        if (q === k || q.indexOf(k) === 0 || k.indexOf(q) === 0) return { type: "coin", id: id };
+        var d = lev(q, k);
+        if (d < bestD) { bestD = d; best = id; }
+      }
+    }
+    for (i = 0; i < NO_DATA.length; i++) {
+      var al = NO_DATA[i][1];
+      for (k = 0; k < al.length; k++) {
+        var nk = norm(al[k]);
+        if (nk && (q === nk || q.indexOf(nk) === 0 || nk.indexOf(q) === 0 || lev(q, nk) <= 1)) {
+          return { type: "nodata", name: NO_DATA[i][0] };
+        }
+      }
+    }
+    if (best && bestD <= 2) return { type: "coin", id: best };
+    return { type: "unknown" };
+  }
+
+  function fmtUsd(v) {
+    if (v == null || isNaN(v)) return "—";
+    var a = Math.abs(v), d = a >= 1000 ? 0 : (a >= 1 ? 2 : 4);
+    return "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function sma(arr, n) {
+    if (arr.length < n) return null;
+    var s = 0;
+    for (var i = arr.length - n; i < arr.length; i++) s += arr[i];
+    return s / n;
+  }
+  function rsi14(arr) {
+    var n = 14;
+    if (arr.length < n + 1) return null;
+    var g = 0, l = 0;
+    for (var i = arr.length - n; i < arr.length; i++) {
+      var d = arr[i] - arr[i - 1];
+      if (d >= 0) g += d; else l -= d;
+    }
+    if (l === 0) return 100;
+    return 100 - 100 / (1 + (g / n) / (l / n));
+  }
+  function sigmaDaily(arr, n) {
+    if (arr.length < n + 1) return null;
+    var rets = [], i;
+    for (i = arr.length - n; i < arr.length; i++) if (arr[i - 1] > 0) rets.push(Math.log(arr[i] / arr[i - 1]));
+    if (rets.length < 5) return null;
+    var m = 0;
+    for (i = 0; i < rets.length; i++) m += rets[i];
+    m /= rets.length;
+    var v = 0;
+    for (i = 0; i < rets.length; i++) v += Math.pow(rets[i] - m, 2);
+    return Math.sqrt(v / (rets.length - 1));
+  }
+  function analyze(closes) {
+    if (!closes || closes.length < 51) return null;
+    var price = closes[closes.length - 1], ma20 = sma(closes, 20), ma50 = sma(closes, 50), r = rsi14(closes);
+    if (ma20 == null || ma50 == null || r == null) return null;
+    var mom = closes.length > 30 && closes[closes.length - 31] > 0 ? (price / closes[closes.length - 31] - 1) * 100 : null;
+    var score = 0;
+    if (price > ma20) score++;
+    if (ma20 > ma50) score++;
+    if (r > 50) score++;
+    if (mom != null && mom > 0) score++;
+    var call, prob;
+    if (score >= 3) { call = "up"; prob = 50 + (score - 2) * 8; }
+    else if (score <= 1) { call = "down"; prob = 50 + (2 - score) * 8; }
+    else { call = "flat"; prob = 50; }
+    if (prob > 70) prob = 70;
+    var sd = sigmaDaily(closes, 30), wk = sd != null ? sd * Math.sqrt(7) : null;
+    return {
+      price: price, ma20: ma20, ma50: ma50, rsi: r, mom: mom, score: score, call: call, prob: prob,
+      lo: wk != null ? price * Math.exp(-wk) : null,
+      hi: wk != null ? price * Math.exp(wk) : null
+    };
+  }
+
+  function log(html, who) {
+    var box = $("fcLog"); if (!box) return;
+    var d = document.createElement("div");
+    d.className = "fcmsg " + (who || "bot");
+    d.innerHTML = html;
+    box.appendChild(d);
+    box.scrollTop = box.scrollHeight;
+  }
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function replyForCoin(id, a) {
+    var c = COINS[id];
+    if (!a) {
+      return "«" + c[0] + "»: مفيش بيانات كافية للتنبؤ. المصدر مارجّعش سلسلة أسعار يومية كفاية دلوقتي، فمفيش توقع بدل ما أطلع رقم من غير بيانات.";
+    }
+    var label = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
+    var range = (a.lo != null && a.hi != null) ? fmtUsd(a.lo) + " – " + fmtUsd(a.hi) : "غير متاح";
+    var rsiWord = a.rsi >= 70 ? "تشبّع شرائي" : (a.rsi <= 30 ? "تشبّع بيعي" : (a.rsi >= 50 ? "فوق النص" : "تحت النص"));
+    var trend = a.price > a.ma20 && a.ma20 > a.ma50 ? "صاعد" : (a.price < a.ma20 && a.ma20 < a.ma50 ? "هابط" : "عرضي");
+    return "«" + c[0] + "» (" + c[1] + "): التوقع <b>" + label + "</b> خلال 7 أيام — احتمال " + Math.round(a.prob / 5) * 5 + "%." +
+      "<br>السعر الآن " + fmtUsd(a.price) + "، والمدى المتوقع " + range + "." +
+      "<br><span class='fcbs'>على أي أساس: الاتجاه " + trend + "؛ السعر " + (a.price > a.ma20 ? "فوق" : "تحت") +
+      " متوسط 20 يوم (" + fmtUsd(a.ma20) + ") و" + (a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50 يوم (" + fmtUsd(a.ma50) +
+      ")؛ RSI(14) " + a.rsi.toFixed(0) + " (" + rsiWord + ")؛ الزخم 30 يوم " + (a.mom == null ? "غير متاح" : (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%") + ".</span>" +
+      "<br><span class='fcnb'>ده توقع محسوب من أسعار يومية حقيقية (CoinGecko)، مش ضمان ومش توصية بشراء أو بيع.</span>";
+  }
+
+  function ask(raw) {
+    var q = String(raw || "").trim();
+    if (!q) return;
+    log(esc(q), "me");
+    var r = resolve(q);
+    if (r.type === "coin") {
+      var c = COINS[r.id];
+      if (mem[r.id]) { log(replyForCoin(r.id, mem[r.id]), "bot"); return; }
+      if (busy[r.id]) { log("لحظة، بجيب بيانات «" + c[0] + "»…", "bot"); return; }
+      busy[r.id] = true;
+      log("بجيب بيانات «" + c[0] + "» وأحسب…", "bot");
+      fetch("https://api.coingecko.com/api/v3/coins/" + r.id + "/market_chart?vs_currency=usd&days=90&interval=daily")
+        .then(function (res) { return res.json(); })
+        .then(function (j) {
+          var closes = (j && j.prices ? j.prices : []).map(function (p) { return p[1]; });
+          mem[r.id] = analyze(closes);
+        })
+        .catch(function () { mem[r.id] = null; })
+        .then(function () {
+          busy[r.id] = false;
+          var box = $("fcLog");
+          if (box && box.lastChild) box.removeChild(box.lastChild);
+          log(replyForCoin(r.id, mem[r.id]), "bot");
+        });
+      return;
+    }
+    if (r.type === "nodata") {
+      log("«" + esc(r.name) + "»: مفيش بيانات تاريخية كافية عندي أتنبأ بيه. عندي أسعار يومية حقيقية للعملات الرقمية الكبيرة بس، لأن دي المصادر المجانية اللي بتسمح للصفحة تقرا تاريخها من غير مفتاح. " +
+        "تقدر تشوف سعره الحالي في تبويب «العملات»، وأسعار المؤشرات في ويدجت TradingView في تبويب «الدول»، والمصدر الرسمي في صفحة كل سوق.", "bot");
+      return;
+    }
+    log("مش لاقي السوق ده. تقصد أنهي واحد؟ جرّب: <b>بيتكوين</b>، <b>إيثيريوم</b>، أو <b>سولانا</b>.", "bot");
+    suggest(["بيتكوين", "إيثيريوم", "سولانا"]);
+  }
+
+  function suggest(items) {
+    var box = $("fcSuggest"); if (!box) return;
+    box.innerHTML = items.map(function (t) { return '<button type="button" data-ask="' + esc(t) + '">' + esc(t) + "</button>"; }).join("");
+  }
+
+  var send = $("fcSend"), input = $("fcAsk");
+  if (send && input) {
+    send.addEventListener("click", function () { ask(input.value); input.value = ""; });
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { ask(input.value); input.value = ""; } });
+    suggest(["بيتكوين", "الدولار", "EGX 30", "الدهب"]);
+    var sb = $("fcSuggest");
+    if (sb) sb.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-ask]") : null;
+      if (!b) return;
+      ask(b.getAttribute("data-ask"));
+    });
+  }
+  window.__fcAsk = ask;
 })();
 </script>
 </body>
