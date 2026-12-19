@@ -2853,7 +2853,12 @@ var COINS = [
 ["litecoin", "Litecoin", "LTC"],
 ["pepe", "Pepe", "PEPE"],
 ["sui", "Sui", "SUI"],
-["aave", "Aave", "AAVE"]
+["aave", "Aave", "AAVE"],
+["avalanche-2", "Avalanche", "AVAX"],
+["polkadot", "Polkadot", "DOT"],
+["shiba-inu", "Shiba Inu", "SHIB"],
+["the-open-network", "Toncoin", "TON"],
+["stellar", "Stellar", "XLM"]
 ];
 var CACHE_KEY = "nabd.fc.v3", TTL = 30 * 60 * 1000, busy = false, loaded = false;
 function fmtUsd(v) {
@@ -3345,7 +3350,7 @@ if (c) nameEl.textContent = c[1] + " · " + c[2];
 var pr = $("fcHeroPrice"), callEl = $("fcHeroCall"), meta = $("fcHeroMeta"), hz = $("fcHeroHz"), chips = $("fcHeroChips");
 if (chips && !chips.dataset.done) {
 chips.dataset.done = "1";
-chips.innerHTML = COINS.map(function (z) {
+chips.innerHTML = COINS.slice(0, 8).map(function (z) {
 return '<button type="button" data-hero="' + z[0] + '" aria-pressed="' + (z[0] === heroSel) + '">' + z[1] + "</button>";
 }).join("");
 chips.addEventListener("click", function (e) {
