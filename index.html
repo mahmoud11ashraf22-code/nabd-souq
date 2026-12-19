@@ -2780,8 +2780,7 @@ var COINS = [
 ["solana", "Solana", "SOL"],
 ["ripple", "XRP", "XRP"],
 ["cardano", "Cardano", "ADA"],
-["dogecoin", "Dogecoin", "DOGE"],
-["tron", "TRON", "TRX"]
+["dogecoin", "Dogecoin", "DOGE"]
 ];
 var CACHE_KEY = "nabd.fc.v2", TTL = 30 * 60 * 1000, busy = false, loaded = false;
 
@@ -2932,9 +2931,29 @@ g.innerHTML = '<p class="note">جارٍ تحميل البيانات التاري
 stamp("جارٍ التحميل…");
 var out = [], fails = 0;
 var i = 0;
+var failed = [];
+function retryPass() {
+if (!failed.length) return;
+var f = failed.shift();
+fetch("https://api.coingecko.com/api/v3/coins/" + f[0] + "/market_chart?vs_currency=usd&days=90&interval=daily")
+.then(function (r) { return r.json(); })
+.then(function (j) {
+var closes = (j && j.prices ? j.prices : []).map(function (p) { return p[1]; });
+var a = analyze(closes);
+if (a) {
+for (var k = 0; k < out.length; k++) if (out[k].c[0] === f[0]) out[k].a = a;
+coinCacheSet(f[0], a);
+fails = Math.max(0, fails - 1);
+render(out);
+}
+})
+.catch(function () {})
+.then(function () { setTimeout(retryPass, 2500); });
+}
 function next() {
 if (i >= COINS.length) {
 busy = false; loaded = true;
+setTimeout(retryPass, 2000);
 var t = new Date();
 stamp("آخر حساب: " + t.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) +
 " — من أسعار CoinGecko اليومية" + (fails ? " (" + fails + " عملة بدون بيانات كافية)" : ""));
@@ -2959,7 +2978,7 @@ return r.json();
 var closes = (j && j.prices ? j.prices : []).map(function (p) { return p[1]; });
 var a = analyze(closes);
 if (!a && attempt < 2) { setTimeout(function () { once(attempt + 1); }, 2500); return; }
-if (!a) fails++;
+if (!a) { fails++; failed.push(c); }
 coinCacheSet(c[0], a);
 out.push({ c: c, a: a });
 render(out);
@@ -2967,6 +2986,7 @@ setTimeout(next, 900);
 }).catch(function () {
 if (attempt < 2) { setTimeout(function () { once(attempt + 1); }, 3000); return; }
 fails++;
+failed.push(c);
 out.push({ c: c, a: null });
 render(out);
 setTimeout(next, 900);
