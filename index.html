@@ -504,6 +504,10 @@ body{font-size:15px}
   .hero{grid-template-columns:1fr;padding-top:8px;gap:10px}
   .globe-box{min-height:0;order:0;display:none}
 }
+  .tvwrap{position:relative}
+  .tvload{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#9db2cf;font-size:12.5px;font-weight:600;text-align:center;padding:14px}
+  .tvload .sp{width:16px;height:16px;border-radius:50%;border:2px solid rgba(157,178,207,.28);border-top-color:#7fe3f0;animation:spin .9s linear infinite}
+  .tvload small{font-weight:500;color:#7f93b0;font-size:11.5px}
   .tvfail{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;min-height:120px;padding:18px;text-align:center;border:1px dashed var(--line);border-radius:14px;background:rgba(255,255,255,.02)}
   .tvfail strong{font-size:14px}
   .tvfail p{margin:0;font-size:12.5px;line-height:1.7;color:var(--muted);max-width:34em}
@@ -1490,9 +1494,22 @@ window.MK = [
     s.innerHTML = JSON.stringify(cfg);
     c.appendChild(s);
     host.appendChild(c);
-    setTimeout(function () {
-      if (!host.querySelector("iframe")) host.innerHTML = tvFailHTML(fallback);
-    }, 12000);
+    var ld = document.createElement("div");
+    ld.className = "tvload";
+    ld.innerHTML = '<span class="sp" aria-hidden="true"></span><span>جارٍ تحميل الأسعار من TradingView…</span><small>لو الشبكة أو مانع الإعلانات منعها، هيظهر تنبيه وبديل.</small>';
+    host.appendChild(ld);
+    var tries = 0;
+    var iv = setInterval(function () {
+      if (host.querySelector("iframe")) {
+        clearInterval(iv);
+        if (ld.parentNode) ld.parentNode.removeChild(ld);
+        return;
+      }
+      if (++tries >= 30) {
+        clearInterval(iv);
+        host.innerHTML = tvFailHTML(fallback);
+      }
+    }, 400);
   }
   function symsOf(code, n) {
     var m = mkByCode(code); if (!m) return [];
