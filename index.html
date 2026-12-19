@@ -3307,7 +3307,7 @@ var k = 0;
 (function step() {
 if (k >= todo.length) { try { renderStats(); } catch (e) {} return; }
 var c = todo[k++];
-fcFetchChart(c[0]).catch(function () {}).then(function () { setTimeout(step, 4000); });
+fcFetchChart(c[0]).catch(function () {}).then(function () { setTimeout(step, 2500); });
 })();
 }
 var heroSel = "bitcoin";
@@ -3537,6 +3537,10 @@ var FXPAIRS = {
 "USDTRY": ["الدولار مقابل الليرة التركية", "usd", "try", "دولار ليرة"]
 };
 var FX_KEY = "nabd.fc.fx.v3", FX_TTL = 6 * 60 * 60 * 1000;
+var FX_PEG = {
+USDSAR: "الدولار مربوط رسميًا بالريال السعودي عند 3.75، فالحركة اليومية شبه معدومة والتوقع هنا مش مفيد عمليًا — الرقم اللي فوق مرجعي أكتر منه توقع.",
+USDAED: "الدولار مربوط رسميًا بالدرهم الإماراتي عند 3.6725، فالحركة اليومية شبه معدومة والتوقع هنا مش مفيد عمليًا."
+};
 var CUR_WORDS = [["استرليني", "gbp"], ["يورو", "eur"], ["دولار", "usd"], ["ريال", "sar"], ["درهم", "aed"],
 ["جنيه", "egp"], ["ين", "jpy"], ["فرنك", "chf"], ["يوان", "cny"], ["ليره", "try"], ["ليرة", "try"]];
 var CUR_NAMES = { usd: "الدولار", eur: "اليورو", gbp: "الإسترليني", sar: "الريال السعودي", aed: "الدرهم الإماراتي",
@@ -3897,14 +3901,14 @@ function askFx(pairKey, label) {
 var p = FXPAIRS[pairKey];
 var name = label || p[0];
 var cached = fxCacheGet(pairKey);
-if (cached !== undefined) { if (cached) lastAns = { fxName: name, fxA: cached }; log(replyForFx(name, cached), "bot"); return; }
+if (cached !== undefined) { if (cached) lastAns = { fxName: name, fxA: cached }; log(replyForFx(name, cached, FX_PEG[pairKey]), "bot"); return; }
 log("بجيب أسعار «" + name + "» اليومية (أطول فترة متاحة) وأحسب…", "bot");
 fxSeries(p[1], p[2], 200).then(function (closes) {
 var a = analyze(closes);
 fxCacheSet(pairKey, a);
 var box = $("fcLog"); if (box && box.lastChild) box.removeChild(box.lastChild);
 if (a) lastAns = { fxName: name, fxA: a };
-log(replyForFx(name, a), "bot");
+log(replyForFx(name, a, FX_PEG[pairKey]), "bot");
 });
 }
 function ask(raw) {
@@ -4054,7 +4058,7 @@ var send = $("fcSend"), input = $("fcAsk");
 if (send && input) {
 send.addEventListener("click", function () { ask(input.value); input.value = ""; });
 input.addEventListener("keydown", function (e) { if (e.key === "Enter") { ask(input.value); input.value = ""; } });
-suggest(["بيتكوين", "الدولار", "أقوى صاعد", "قارن بيتكوين وإيثريوم", "بتعرف إيه؟"]);
+suggest(["بيتكوين", "الدولار", "اليورو دولار", "أقوى صاعد", "قارن بيتكوين وإيثريوم", "بتعرف إيه؟"]);
 var sb = $("fcSuggest");
 if (sb) sb.addEventListener("click", function (e) {
 var b = e.target && e.target.closest ? e.target.closest("[data-ask]") : null;
