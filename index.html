@@ -991,6 +991,14 @@ details.panel[open]{padding-bottom:6px}
 <div id="fcIdx"></div>
 <p class="note" style="margin-top:10px">مفيش مصدر مجاني بدون مفتاح بيسمح للصفحة تقرا تاريخ مؤشرات البورصات (EGX 30، تاسي، S&amp;P 500…)، فمفيش توقع لهم هنا — وده بدل ما نطلع أرقام من غير بيانات. الأسعار اللحظية للمؤشرات موجودة في ويدجت TradingView في تبويب الدول، والمصدر الرسمي لكل بورصة في صفحتها.</p>
 </div>
+<div class="panel" id="fcVolPanel">
+<h3><span>مؤشر تقلبات السوق</span><small id="fcVolStamp">بيتحسب من الكروت</small></h3>
+<div id="fcVol"></div>
+</div>
+<div class="panel" id="fcCorrPanel">
+<h3><span>ارتباط الأسواق</span><small>بيرسون من نفس السلاسل اليومية</small></h3>
+<div id="fcCorr"></div>
+</div>
 </section>
 <section class="view" id="view-about" hidden>
 <div class="mkt-hero">
@@ -2882,6 +2890,7 @@ function render(list) {
 var g = $("fcGrid"); if (!g) return;
 var map = {};
 list.forEach(function (x) { map[x.c[0]] = x; });
+setTimeout(function () { try { renderStats(); } catch (e) {} }, 50);
 g.innerHTML = COINS.map(function (c) {
 var x = map[c[0]];
 if (!x) {
@@ -2996,6 +3005,7 @@ return r.json();
 }).then(function (j) {
 var closes = (j && j.prices ? j.prices : []).map(function (p) { return p[1]; });
 var a = analyze(closes);
+if (closes.length > 60) serSet(c[0], closes);
 if (!a && attempt < 2) { setTimeout(function () { once(attempt + 1); }, 2500); return; }
 if (!a) { fails++; failed.push(c); }
 coinCacheSet(c[0], a);
@@ -3031,6 +3041,85 @@ return '<div class="symrow" style="cursor:default"><span class="symname">' + r[0
 '</span><span style="display:flex;align-items:center;gap:8px"><span class="muted" style="font-size:11.5px">مفيش بيانات كافية للتنبؤ</span>' +
 '<a href="' + r[1] + '" target="_blank" rel="noopener" class="symcode">المصدر الرسمي ↗</a></span></div>';
 }).join("");
+}
+var SER_KEY = "nabd.fc.series.v1", SER_TTL = 6 * 60 * 60 * 1000;
+function serSet(id, closes) {
+try {
+var o = JSON.parse(localStorage.getItem(SER_KEY) || "{}");
+o[id] = { at: Date.now(), c: closes.slice(-400) };
+localStorage.setItem(SER_KEY, JSON.stringify(o));
+} catch (e) {}
+}
+function serAll() {
+try {
+var o = JSON.parse(localStorage.getItem(SER_KEY) || "{}"), out = {};
+for (var k in o) if (o[k] && o[k].c && o[k].c.length > 60 && Date.now() - o[k].at < SER_TTL) out[k] = o[k].c;
+return out;
+} catch (e) { return {}; }
+}
+function pearson(x, y) {
+var n = Math.min(x.length, y.length);
+if (n < 30) return null;
+var xs = x.slice(-n), ys = y.slice(-n), rx = [], ry = [], i;
+for (i = 1; i < n; i++) { if (xs[i - 1] > 0 && ys[i - 1] > 0) { rx.push(Math.log(xs[i] / xs[i - 1])); ry.push(Math.log(ys[i] / ys[i - 1])); } }
+var m = rx.length;
+if (m < 25) return null;
+var ax = 0, ay = 0;
+for (i = 0; i < m; i++) { ax += rx[i]; ay += ry[i]; }
+ax /= m; ay /= m;
+var sxy = 0, sxx = 0, syy = 0;
+for (i = 0; i < m; i++) { var dx = rx[i] - ax, dy = ry[i] - ay; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; }
+if (sxx <= 0 || syy <= 0) return null;
+return { r: sxy / Math.sqrt(sxx * syy), n: m };
+}
+function renderStats() {
+var all = {}, i, id;
+COINS.forEach(function (c) { var v = coinCacheGet(c[0]); if (v) all[c[0]] = v; });
+var vol = $("fcVol");
+if (vol) {
+var vals = [];
+for (id in all) if (all[id].vol7 != null) vals.push(all[id].vol7);
+if (!vals.length) {
+vol.innerHTML = '<p class="note">مفيش تقلبات محسوبة لسه — استنى الكروت تحمّل.</p>';
+} else {
+var avg = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+var state = avg < 2 ? ["هادي", "#4be3a4"] : (avg < 4 ? ["عادي", "#ffdd85"] : ["متقلب", "#ff9aa5"]);
+vol.innerHTML = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
+'<span style="font-size:30px;font-weight:900;color:' + state[1] + '">±' + avg.toFixed(1) + "%</span>" +
+'<span class="fc-pill" style="background:' + state[1] + ';color:#0b1a12;border:0">' + state[0] + "</span>" +
+'<span class="muted" style="font-size:12px">متوسط التقلب المتوقع خلال 7 أيام لـ' + vals.length + " عملة (انحراف معياري يومي × جذر 7)</span></div>" +
+'<p class="note" style="margin-top:8px">الحدود: أقل من ٢٪ هادي، من ٢٪ لـ٤٪ عادي، فوق ٤٪ متقلب. الرقم بيتحسب من نفس السلاسل اليومية بتاعة الكروت، مش من مؤشر خارجي.</p>';
+var st = $("fcVolStamp");
+if (st) st.textContent = "آخر حساب: " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+}
+}
+var co = $("fcCorr");
+if (co) {
+var ser = serAll(), ids = [];
+for (id in ser) ids.push(id);
+var pairs = [];
+for (i = 0; i < ids.length; i++) {
+for (var j = i + 1; j < ids.length; j++) {
+var pr = pearson(ser[ids[i]], ser[ids[j]]);
+if (pr) pairs.push({ a: ids[i], b: ids[j], r: pr.r, n: pr.n });
+}
+}
+if (pairs.length < 1) {
+co.innerHTML = '<p class="note">الارتباط بيتحسب لما يبقى عندنا سلاسل محفوظة لسوقين على الأقل — افتح التبويب مرة كمان بعد ما الكروت تحمّل.</p>';
+} else {
+pairs.sort(function (x, y) { return Math.abs(y.r) - Math.abs(x.r); });
+function nm(k) { var c = null; COINS.forEach(function (z) { if (z[0] === k) c = z; }); return c ? c[1] : k; }
+co.innerHTML = '<div style="display:grid;gap:8px">' + pairs.slice(0, 5).map(function (p) {
+var strong = Math.abs(p.r) >= 0.7 ? "قوي" : (Math.abs(p.r) >= 0.4 ? "متوسط" : "ضعيف");
+var dir = p.r >= 0 ? "بيتحركوا مع بعض" : "بيتحركوا عكس بعض";
+return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:12.5px;border-top:1px dashed rgba(255,255,255,.08);padding-top:6px">' +
+'<span>' + nm(p.a) + " ↔ " + nm(p.b) + "</span>" +
+'<span style="direction:ltr;color:#cfe6ff">r = ' + p.r.toFixed(2) + "</span>" +
+'<span class="muted">' + strong + " · " + dir + " · " + p.n + " نقطة</span></div>";
+}).join("") + "</div>" +
+'<p class="note" style="margin-top:10px">ارتباط بيرسون محسوب من عوائد يومية حقيقية لنفس السلاسل اللي بنحسب منها التوقعات. الارتباط بيوصف إن الاتنين بيتحركوا مع بعض، ومش معناه إن واحد بيسبب التاني.</p>';
+}
+}
 }
 var grid = $("fcGrid");
 if (grid) {
