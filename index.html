@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://s3.tradingview.com" crossorigin>
+<link rel="preconnect" href="https://www.tradingview-widget.com" crossorigin>
+<link rel="dns-prefetch" href="https://api.rss2json.com">
+<link rel="dns-prefetch" href="https://api.coingecko.com">
+<link rel="dns-prefetch" href="https://open.er-api.com">
 <title>نبض السوق — أسعار أسواق العالم</title>
 <meta name="description" content="نبض السوق: أسعار أسهم 30 سوقًا عبر ويدجت TradingView، ودليل بورصات 52 سوقًا مع لينك الموقع الرسمي، وأسعار العملات مقابل الجنيه المصري، وأخبار اقتصادية. للمتابعة فقط، بدون توصيات شراء أو بيع وبدون تداول أو إيداع.">
 <meta name="theme-color" content="#050a17">
@@ -718,7 +723,7 @@ body{font-size:15px}
             <th scope="col">العملة</th>
             <th scope="col" data-sort="price">السعر (USD)</th>
             <th scope="col" data-sort="chg24">تغيّر 24س</th>
-            <th scope="col">حركة 7 أيام</th>
+            <th scope="col" data-sort="chg7">حركة 7 أيام</th>
             <th scope="col" data-sort="mcap">القيمة السوقية</th>
             <th scope="col" data-sort="vol">حجم التداول</th>
           </tr>
@@ -816,6 +821,10 @@ body{font-size:15px}
       </div>
       <div class="panel srcrow" id="srcRow"></div>
     </div>
+  </div>
+  <div class="panel" id="sibPanel" style="margin-top:14px">
+    <h3><span>أسواق تانية في نفس المنطقة</span><small id="sibRegion"></small></h3>
+    <div class="fchips" id="sibChips"></div>
   </div>
 </section>
 
@@ -1640,7 +1649,7 @@ window.MK = [
       renderRecentStrip();
       return;
     }
-    var b = e.target && e.target.closest ? e.target.closest("#favStrip [data-goto], #recentStrip [data-goto]") : null;
+    var b = e.target && e.target.closest ? e.target.closest("#favStrip [data-goto], #recentStrip [data-goto], #sibChips [data-goto]") : null;
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
     detail(b.getAttribute("data-goto"));
@@ -1949,6 +1958,14 @@ window.MK = [
         ". السعر الرسمي والتنفيذ من البورصة عن طريق اللينك اللي جانبها.";
     }
 
+    var sib = MK.filter(function (x) { return x.r === m.r && x.c !== m.c; }).slice(0, 8);
+    var sc = $("sibChips"), sr = $("sibRegion");
+    if (sc) {
+      sc.innerHTML = sib.length ? sib.map(function (x) {
+        return '<button type="button" data-goto="' + esc(x.c) + '">' + flag(x.c) + " " + esc(x.n) + "</button>";
+      }).join("") : '<p class="note" style="margin:0">مفيش أسواق تانية مسجّلة في نفس المنطقة.</p>';
+    }
+    if (sr) sr.textContent = REG[m.r] || "";
     $("officialBox").innerHTML = m.o
       ? '<p class="read" style="margin:0 0 10px">السعر الرسمي والتنفيذ من البورصة. اللينك الرسمي تحت' + (m.d && m.d.length ? "، وفيه صفحات مباشرة للأسعار والإفصاحات:" : ":") + "</p>" +
         '<div class="mrow"><span class="k">الموقع الرسمي</span><span class="v"><a href="' + esc(m.o) + '" target="_blank" rel="noopener">' + esc(m.ex) + "</a></span></div>" +
