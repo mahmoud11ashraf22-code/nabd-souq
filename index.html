@@ -1010,7 +1010,7 @@ details.panel[open]{padding-bottom:6px}
 <div class="mkt-hero">
 <h1>تنبؤ 7 أيام</h1>
 <p>لكل عملة رقمية كبيرة: التوقّع (صاعد / هابط / عرضي) لمدة 7 أيام، بنسبة احتمالية ومدى سعري متوقع، محسوبين من بيانات تاريخية حقيقية من CoinGecko (أسعار يومية لـ365 يومًا). تحت كل توقّع سطر «على أي أساس» فيه الأرقام اللي اتبنى عليها: الاتجاه، متوسط 20 و50 يوم، RSI، والزخم.</p>
-<div class="badges"><span class="badge">قراءة احتمالية — مش ضمان ومش توصية بشراء أو بيع</span><span class="badge">المصدر: CoinGecko — أسعار تاريخية يومية</span></div>
+<div class="badges"><span class="badge">قراءة احتمالية — مش ضمان ومش توصية بشراء أو بيع</span><span class="badge">المصدر: OKX — أسعار تاريخية يومية (CoinGecko احتياطي)</span></div>
 </div>
 <div class="fchero" id="fcHero">
 <div class="fchero-top"><span id="fcHeroName">بيتكوين</span><span id="fcHeroPrice" class="fchero-price">—</span></div>
@@ -3120,7 +3120,7 @@ if (cached) {
 loaded = true;
 render(cached.list);
 var d = new Date(cached.at);
-stamp("آخر حساب: " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " — من بيانات CoinGecko");
+stamp("آخر حساب: " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " — من بيانات OKX");
 return;
 }
 busy = true;
@@ -3154,7 +3154,7 @@ busy = false; loaded = true;
 setTimeout(retryPass, 2000);
 var t = new Date();
 stamp("آخر حساب: " + t.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) +
-" — من أسعار CoinGecko اليومية" + (fails ? " (" + fails + " عملة بدون بيانات كافية)" : ""));
+" — من أسعار OKX اليومية" + (fails ? " (" + fails + " عملة بدون بيانات كافية)" : ""));
 if (!fails) writeCache(out);
 return;
 }
@@ -3702,7 +3702,7 @@ return "«" + c[0] + "» (" + c[1] + ") — السعر الآن " + fmtUsd(a.pri
 "<br>" + a.hs.map(function (x) { return hzLine(x, fmtUsd); }).join("<br>") +
 "<br><span class='fcbs'>على أي أساس: " + basisLine(a) + ".</span>" +
 goldNote +
-"<br><span class='fcnb'>الدقة التاريخية = نسبة نجاح نفس القاعدة على أسعار آخر سنة من CoinGecko (" + (a.bars || "—") + " يوم متاح)، محسوبة بتقييم كل يوم. المصدر CoinGecko — آخر حساب " + t + ". ده توقع احتمالي مش ضمان ومش توصية بشراء أو بيع.</span>";
+"<br><span class='fcnb'>الدقة التاريخية = نسبة نجاح نفس القاعدة على أسعار آخر سنة من OKX (" + (a.bars || "—") + " يوم متاح)، محسوبة بتقييم كل يوم. المصدر OKX — آخر حساب " + t + ". ده توقع احتمالي مش ضمان ومش توصية بشراء أو بيع.</span>";
 }
 function coinName(id) { return COINS[id] ? COINS[id][0] : id; }
 function shortReply(id, a) {
