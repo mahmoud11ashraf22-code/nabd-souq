@@ -566,6 +566,19 @@ body{font-size:15px}
   .symcode{font-size:11.5px;color:#9fe0ff;font-weight:700;white-space:nowrap}
   .fchips-lbl{font-size:12px;color:#8fa6c4;font-weight:700;align-self:center}
   .faved[aria-pressed="true"]{color:#ffcf5c;border-color:rgba(255,207,92,.5);background:rgba(255,207,92,.12)}
+  .fcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .fc{border:1px solid var(--line);border-radius:16px;padding:14px;background:linear-gradient(180deg,rgba(16,32,58,.92),rgba(10,20,38,.96))}
+  .fc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800}
+  .fc-price{font-size:12.5px;color:#9db2cf;direction:ltr}
+  .fc-call{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 6px;font-weight:800;font-size:15px}
+  .fc-call .up{color:#34d399}
+  .fc-call .down{color:#ff7b8a}
+  .fc-call .flat{color:#ffcf5c}
+  .fc-call b{font-size:12px;font-weight:700;color:#cfe6ff;background:rgba(127,227,240,.10);border:1px solid rgba(127,227,240,.3);border-radius:999px;padding:3px 9px}
+  .fc-range{font-size:12.5px;color:#cfe6ff;margin-bottom:8px;direction:ltr;text-align:right}
+  .fc-basis{font-size:12px;line-height:1.8;color:var(--muted);border-top:1px solid rgba(255,255,255,.07);padding-top:8px}
+  .fc-note{font-size:11px;color:#7f93b0;margin-top:6px;line-height:1.7}
+  @media(max-width:560px){.fcgrid{grid-template-columns:1fr}}
   @media(max-width:560px){
     #fxBox .qtab{min-width:0;width:100%}
     #fxBox .qtab th,#fxBox .qtab td{padding:7px 5px;font-size:11.5px}
@@ -660,6 +673,7 @@ body{font-size:15px}
       <button role="tab" data-view="fx" aria-selected="false" type="button"><span class="t">العملات</span><span class="s">دولار وجنيه</span></button>
       <button role="tab" data-view="crypto" aria-selected="false" type="button"><span class="t">العملات الرقمية</span><span class="s">بيتكوين وغيره</span></button>
       <button role="tab" data-view="news" aria-selected="false" type="button"><span class="t">الأخبار</span><span class="s">عناوين</span></button>
+      <button role="tab" data-view="forecast" aria-selected="false" type="button"><span class="t">تنبؤ</span><span class="s">7 أيام</span></button>
       <button role="tab" data-view="about" aria-selected="false" type="button"><span class="t">المنهجية</span><span class="s">المصادر</span></button>
     </nav>
     <button class="shbtn" id="shareTop" type="button" aria-label="شارك الصفحة الحالية">
@@ -957,6 +971,26 @@ body{font-size:15px}
 </section>
 
 <!-- ===================== المنهجية ===================== -->
+<!-- ===================== تنبؤ ===================== -->
+<section class="view" id="view-forecast" hidden>
+  <div class="mkt-hero">
+    <h1>تنبؤ 7 أيام</h1>
+    <p>لكل عملة رقمية كبيرة: التوقّع (صاعد / هابط / عرضي) لمدة 7 أيام، بنسبة احتمالية ومدى سعري متوقع، محسوبين من بيانات تاريخية حقيقية من CoinGecko (أسعار يومية لـ90 يومًا). تحت كل توقّع سطر «على أي أساس» فيه الأرقام اللي اتبنى عليها: الاتجاه، متوسط 20 و50 يوم، RSI، والزخم.</p>
+    <div class="badges"><span class="badge">قراءة احتمالية — مش ضمان ومش توصية بشراء أو بيع</span><span class="badge">المصدر: CoinGecko — أسعار تاريخية يومية</span></div>
+  </div>
+  <div class="panel">
+    <h3><span>التوقعات</span><small id="fcStamp">جارٍ التحميل…</small></h3>
+    <div class="fcgrid" id="fcGrid"><p class="note">جارٍ تحميل البيانات التاريخية وحساب التوقعات…</p></div>
+    <button class="back" id="fcRefresh" type="button" style="font-size:13px;margin-top:12px">حدّث التوقعات</button>
+    <p class="note" style="margin-top:12px">النسبة دي مقياس اتفاق المؤشرات (اتجاه السعر مع المتوسطات وRSI والزخم)، مش احتمال إحصائي مدروس ولا وعد. المدى المتوقع محسوب من تقلب السعر اليومي في آخر 30 يومًا. السوق بيتحرك بأخبار وأحداث مفيش مؤشر بيشوفها.</p>
+  </div>
+  <div class="panel" id="fcIdxPanel">
+    <h3><span>المؤشرات والبورصات</span><small>مفيش بيانات كافية للتنبؤ</small></h3>
+    <div id="fcIdx"></div>
+    <p class="note" style="margin-top:10px">مفيش مصدر مجاني بدون مفتاح بيسمح للصفحة تقرا تاريخ مؤشرات البورصات (EGX 30، تاسي، S&amp;P 500…)، فمفيش توقع لهم هنا — وده بدل ما نطلع أرقام من غير بيانات. الأسعار اللحظية للمؤشرات موجودة في ويدجت TradingView في تبويب الدول، والمصدر الرسمي لكل بورصة في صفحتها.</p>
+  </div>
+</section>
+
 <section class="view" id="view-about" hidden>
   <div class="mkt-hero">
     <h1>المنهجية والتغطية</h1>
@@ -1879,14 +1913,15 @@ window.MK = [
     if (t) { t.innerHTML = ""; t.hidden = true; t.style.display = "none"; }
     buildBoard();
   }
-  var VIEW_TITLE = { markets: "أسعار أسواق العالم", fx: "أسعار العملات", crypto: "العملات الرقمية", news: "الأخبار الاقتصادية", about: "المنهجية والمصادر" };
+  var VIEW_TITLE = { markets: "أسعار أسواق العالم", fx: "أسعار العملات", crypto: "العملات الرقمية", news: "الأخبار الاقتصادية", forecast: "تنبؤ 7 أيام", about: "المنهجية والمصادر" };
   function show(v) {
+    if (v === "forecast") { try { window.__fcStart && window.__fcStart(); } catch (e) {} }
     if (v === "about") {
       renderHealth();
       setTimeout(renderHealth, 3000);
       try { loadNews(); fxLoad(false); if (window.__cryptoStart) window.__cryptoStart(); } catch (e) {}
     }
-    ["markets", "country", "crypto", "fx", "news", "about"].forEach(function (k) { var el = $("view-" + k); if (el) el.hidden = (k !== v); });
+    ["markets", "country", "crypto", "fx", "news", "forecast", "about"].forEach(function (k) { var el = $("view-" + k); if (el) el.hidden = (k !== v); });
     if (v !== "country") document.title = "نبض السوق — " + (VIEW_TITLE[v] || "أسعار أسواق العالم");
     var navKey = (v === "country") ? "markets" : v;
     try { if (v !== "country") localStorage.setItem("nabd.lastview.v1", v); } catch (e) {}
@@ -2616,8 +2651,8 @@ window.MK = [
       var c = h.slice(2);
       if (mkByCode(c)) { detail(c); return; }
     }
-    if (h && h !== "markets" && ["crypto", "fx", "news", "about"].indexOf(h) !== -1) { show(h); return; }
-    if (!h && LAST_VIEW && LAST_VIEW !== "markets" && ["crypto", "fx", "news", "about"].indexOf(LAST_VIEW) !== -1) show(LAST_VIEW);
+    if (h && h !== "markets" && ["crypto", "fx", "news", "forecast", "about"].indexOf(h) !== -1) { show(h); return; }
+    if (!h && LAST_VIEW && LAST_VIEW !== "markets" && ["crypto", "fx", "news", "forecast", "about"].indexOf(LAST_VIEW) !== -1) show(LAST_VIEW);
   })();
   var fxb = $("fxRefresh");
   if (fxb) fxb.addEventListener("click", function () { fxLoad(true); });
@@ -2710,6 +2745,206 @@ window.MK = [
     e.preventDefault(); e.stopPropagation();
     shareNow();
   }, true);
+})();
+</script>
+<script>
+/* ================= تنبؤ 7 أيام — حساب من بيانات تاريخية حقيقية (CoinGecko) ================= */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var COINS = [
+    ["bitcoin", "Bitcoin", "BTC"],
+    ["ethereum", "Ethereum", "ETH"],
+    ["binancecoin", "BNB", "BNB"],
+    ["solana", "Solana", "SOL"],
+    ["ripple", "XRP", "XRP"],
+    ["cardano", "Cardano", "ADA"],
+    ["dogecoin", "Dogecoin", "DOGE"],
+    ["tron", "TRON", "TRX"]
+  ];
+  var CACHE_KEY = "nabd.fc.v2", TTL = 30 * 60 * 1000, busy = false, loaded = false;
+
+  function fmtUsd(v) {
+    if (v == null || isNaN(v)) return "—";
+    var a = Math.abs(v), d = a >= 1000 ? 0 : (a >= 1 ? 2 : 4);
+    return "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function sma(arr, n) {
+    if (arr.length < n) return null;
+    var s = 0;
+    for (var i = arr.length - n; i < arr.length; i++) s += arr[i];
+    return s / n;
+  }
+  function rsi14(arr) {
+    var n = 14;
+    if (arr.length < n + 1) return null;
+    var g = 0, l = 0;
+    for (var i = arr.length - n; i < arr.length; i++) {
+      var d = arr[i] - arr[i - 1];
+      if (d >= 0) g += d; else l -= d;
+    }
+    if (l === 0) return 100;
+    var rs = (g / n) / (l / n);
+    return 100 - 100 / (1 + rs);
+  }
+  function sigmaDaily(arr, n) {
+    if (arr.length < n + 1) return null;
+    var rets = [];
+    for (var i = arr.length - n; i < arr.length; i++) {
+      if (arr[i - 1] > 0) rets.push(Math.log(arr[i] / arr[i - 1]));
+    }
+    if (rets.length < 5) return null;
+    var m = 0, j;
+    for (j = 0; j < rets.length; j++) m += rets[j];
+    m /= rets.length;
+    var v = 0;
+    for (j = 0; j < rets.length; j++) v += Math.pow(rets[j] - m, 2);
+    return Math.sqrt(v / (rets.length - 1));
+  }
+
+  function analyze(closes) {
+    if (!closes || closes.length < 51) return null;
+    var price = closes[closes.length - 1];
+    var ma20 = sma(closes, 20), ma50 = sma(closes, 50);
+    var r = rsi14(closes);
+    var mom = closes.length > 30 && closes[closes.length - 31] > 0
+      ? (price / closes[closes.length - 31] - 1) * 100 : null;
+    if (ma20 == null || ma50 == null || r == null) return null;
+    var score = 0;
+    if (price > ma20) score++;
+    if (ma20 > ma50) score++;
+    if (r > 50) score++;
+    if (mom != null && mom > 0) score++;
+    var call, prob;
+    if (score >= 3) { call = "up"; prob = 50 + (score - 2) * 8; }
+    else if (score <= 1) { call = "down"; prob = 50 + (2 - score) * 8; }
+    else { call = "flat"; prob = 50; }
+    if (prob > 70) prob = 70;
+    var sd = sigmaDaily(closes, 30);
+    var wk = sd != null ? sd * Math.sqrt(7) : null;
+    var lo = wk != null ? price * Math.exp(-wk) : null;
+    var hi = wk != null ? price * Math.exp(wk) : null;
+    return { price: price, ma20: ma20, ma50: ma50, rsi: r, mom: mom, score: score, call: call, prob: prob, lo: lo, hi: hi };
+  }
+
+  function basisText(a) {
+    var trend = a.price > a.ma20 && a.ma20 > a.ma50 ? "صاعد" : (a.price < a.ma20 && a.ma20 < a.ma50 ? "هابط" : "عرضي");
+    var rsiWord = a.rsi >= 70 ? "تشبّع شرائي" : (a.rsi <= 30 ? "تشبّع بيعي" : (a.rsi >= 50 ? "فوق النص" : "تحت النص"));
+    return "الاتجاه " + trend + " — السعر " + (a.price > a.ma20 ? "فوق" : "تحت") + " متوسط 20 يوم (" + fmtUsd(a.ma20) + ")" +
+      (a.ma20 > a.ma50 ? " وفوق" : " وتحت") + " متوسط 50 يوم (" + fmtUsd(a.ma50) + ")؛ " +
+      "RSI(14) " + a.rsi.toFixed(0) + " (" + rsiWord + ")؛ " +
+      (a.mom == null ? "الزخم غير متاح" : "الزخم 30 يوم " + (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%") + ".";
+  }
+
+  function cardHTML(c, a) {
+    if (!a) {
+      return '<article class="fc"><div class="fc-top"><span>' + c[1] + ' <span style="color:#7f93b0;font-size:11.5px">' + c[2] + "</span></span></div>" +
+        '<div class="fc-call"><span class="flat">مفيش بيانات كافية للتنبؤ</span></div>' +
+        '<div class="fc-basis">المصدر مارجّعش سلسلة أسعار يومية كافية لهذه العملة دلوقتي، فمفيش توقع بدل ما نطلع رقم من غير بيانات.</div></article>';
+    }
+    var label = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
+    var cls = a.call === "up" ? "up" : (a.call === "down" ? "down" : "flat");
+    var range = (a.lo != null && a.hi != null) ? fmtUsd(a.lo) + " – " + fmtUsd(a.hi) : "غير متاح";
+    return '<article class="fc">' +
+      '<div class="fc-top"><span>' + c[1] + ' <span style="color:#7f93b0;font-size:11.5px">' + c[2] + "</span></span>" +
+      '<span class="fc-price">' + fmtUsd(a.price) + "</span></div>" +
+      '<div class="fc-call"><span class="' + cls + '">' + label + "</span>" +
+      "<b>احتمال " + Math.round(a.prob / 5) * 5 + "%</b><b>خلال 7 أيام</b></div>" +
+      '<div class="fc-range">المدى المتوقع: ' + range + "</div>" +
+      '<div class="fc-basis">على أي أساس: ' + basisText(a) + "</div>" +
+      '<div class="fc-note">قراءة احتمالية من أسعار يومية حقيقية (CoinGecko، 90 يومًا). مش ضمان ومش توصية بشراء أو بيع.</div>' +
+      "</article>";
+  }
+
+  function render(list) {
+    var g = $("fcGrid"); if (!g) return;
+    g.innerHTML = list.map(function (x) { return cardHTML(x.c, x.a); }).join("");
+  }
+
+  function stamp(txt) { var s = $("fcStamp"); if (s) s.textContent = txt; }
+
+  function readCache() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !o.at || !o.list) return null;
+      if (Date.now() - o.at > TTL) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function writeCache(list) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), list: list })); } catch (e) {}
+  }
+
+  function load(force) {
+    if (busy) return;
+    var g = $("fcGrid");
+    if (!g) return;
+    if (!force && loaded) return;
+    var cached = force ? null : readCache();
+    if (cached) {
+      loaded = true;
+      render(cached.list);
+      var d = new Date(cached.at);
+      stamp("آخر حساب: " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " — من بيانات CoinGecko");
+      return;
+    }
+    busy = true;
+    g.innerHTML = '<p class="note">جارٍ تحميل البيانات التاريخية وحساب التوقعات…</p>';
+    stamp("جارٍ التحميل…");
+    var out = [], fails = 0;
+    var i = 0;
+    function next() {
+      if (i >= COINS.length) {
+        busy = false; loaded = true;
+        var t = new Date();
+        stamp("آخر حساب: " + t.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) +
+          " — من أسعار CoinGecko اليومية" + (fails ? " (" + fails + " عملة بدون بيانات كافية)" : ""));
+        if (!fails) writeCache(out);
+        return;
+      }
+      var c = COINS[i++];
+      var url = "https://api.coingecko.com/api/v3/coins/" + c[0] + "/market_chart?vs_currency=usd&days=90&interval=daily";
+      fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+        var closes = (j && j.prices ? j.prices : []).map(function (p) { return p[1]; });
+        var a = analyze(closes);
+        if (!a) fails++;
+        out.push({ c: c, a: a });
+      }).catch(function () {
+        fails++;
+        out.push({ c: c, a: null });
+      }).then(function () {
+        render(out);
+        setTimeout(next, 250);
+      });
+    }
+    next();
+  }
+
+  function idxHTML() {
+    var rows = [
+      ["EGX 30 — مصر", "https://www.egx.com.eg/"],
+      ["تاسي — السعودية", "https://www.saudiexchange.sa/"],
+      ["S&P 500 — أمريكا", "https://www.spglobal.com/spdji/en/indices/equity/sp-500/"],
+      ["FTSE 100 — بريطانيا", "https://www.londonstockexchange.com/indices/ftse-100"],
+      ["DAX — ألمانيا", "https://www.deutsche-boerse.com/"],
+      ["Nikkei 225 — اليابان", "https://www.jpx.co.jp/english/markets/indices/nikkei/"]
+    ];
+    return rows.map(function (r) {
+      return '<div class="symrow" style="cursor:default"><span class="symname">' + r[0] +
+        '</span><span style="display:flex;align-items:center;gap:8px"><span class="muted" style="font-size:11.5px">مفيش بيانات كافية للتنبؤ</span>' +
+        '<a href="' + r[1] + '" target="_blank" rel="noopener" class="symcode">المصدر الرسمي ↗</a></span></div>';
+    }).join("");
+  }
+
+  var grid = $("fcGrid");
+  if (grid) {
+    var b = $("fcRefresh");
+    if (b) b.addEventListener("click", function () { load(true); });
+    var ix = $("fcIdx"); if (ix) ix.innerHTML = idxHTML();
+    window.__fcStart = function () { load(false); };
+  }
 })();
 </script>
 </body>
