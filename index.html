@@ -565,6 +565,27 @@ tr.fxsep td{background:rgba(127,227,240,.07);font-size:11.5px;font-weight:800;co
 .fc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .fc-chip{font-size:11px;color:#cfe6ff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:3px 8px;direction:ltr}
 .fc-stale{font-size:11px;color:#ffcf5c;margin-top:4px}
+.fchero{border:1px solid rgba(127,227,240,.28);border-radius:22px;padding:20px 20px 16px;margin-bottom:16px;background:radial-gradient(120% 140% at 100% 0%,rgba(127,227,240,.14),rgba(10,20,38,.98) 60%),linear-gradient(180deg,rgba(16,32,58,.96),rgba(8,16,32,.99));box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.fchero-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#fcHeroName{font-size:19px;font-weight:900;letter-spacing:.2px}
+.fchero-price{font-size:17px;font-weight:800;color:#cfe6ff;direction:ltr}
+.fchero-call{font-size:44px;font-weight:900;line-height:1.15;margin:8px 0 4px;letter-spacing:-.5px}
+.fchero-call.up{color:#4be3a4;text-shadow:0 0 24px rgba(75,227,164,.35)}
+.fchero-call.down{color:#ff9aa5;text-shadow:0 0 24px rgba(255,154,165,.3)}
+.fchero-call.flat{color:#ffdd85;text-shadow:0 0 24px rgba(255,221,133,.3)}
+.fchero-meta{font-size:13.5px;color:#9db2cf;margin-bottom:12px}
+.fchero-hz{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.fchero-hz .hzb{border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:10px;background:rgba(255,255,255,.03)}
+.fchero-hz .hzt{font-size:11.5px;color:#9db2cf}
+.fchero-hz .hzc{font-size:16px;font-weight:900;margin:2px 0 3px}
+.fchero-hz .hzc.up{color:#4be3a4}.fchero-hz .hzc.down{color:#ff9aa5}.fchero-hz .hzc.flat{color:#ffdd85}
+.fchero-hz .hzs{font-size:11.5px;color:#cfe6ff;direction:ltr}
+.fchero-hz .hzr{font-size:11px;color:#8fa5c2;direction:ltr;margin-top:2px}
+.fchero-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fchero-chips button{font:inherit;font-size:11.5px;color:#cfe6ff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;cursor:pointer}
+.fchero-chips button[aria-pressed="true"]{background:rgba(127,227,240,.18);border-color:rgba(127,227,240,.5);color:#eaf7ff}
+.fchero-note{font-size:11px;color:#7f93b0;margin-top:10px}
+@media (max-width:560px){.fchero-call{font-size:38px}.fchero-hz{grid-template-columns:1fr}}
 .exmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .excard{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.02)}
 .excard .exh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:800}
@@ -990,6 +1011,14 @@ details.panel[open]{padding-bottom:6px}
 <h1>تنبؤ 7 أيام</h1>
 <p>لكل عملة رقمية كبيرة: التوقّع (صاعد / هابط / عرضي) لمدة 7 أيام، بنسبة احتمالية ومدى سعري متوقع، محسوبين من بيانات تاريخية حقيقية من CoinGecko (أسعار يومية لـ365 يومًا). تحت كل توقّع سطر «على أي أساس» فيه الأرقام اللي اتبنى عليها: الاتجاه، متوسط 20 و50 يوم، RSI، والزخم.</p>
 <div class="badges"><span class="badge">قراءة احتمالية — مش ضمان ومش توصية بشراء أو بيع</span><span class="badge">المصدر: CoinGecko — أسعار تاريخية يومية</span></div>
+</div>
+<div class="fchero" id="fcHero">
+<div class="fchero-top"><span id="fcHeroName">بيتكوين</span><span id="fcHeroPrice" class="fchero-price">—</span></div>
+<div class="fchero-call" id="fcHeroCall">جارٍ الحساب…</div>
+<div class="fchero-meta" id="fcHeroMeta">التوقع الأساسي خلال 7 أيام</div>
+<div class="fchero-hz" id="fcHeroHz"></div>
+<div class="fchero-chips" id="fcHeroChips"></div>
+<div class="fchero-note">قراءة احتمالية من أسعار يومية حقيقية — مش ضمان ومش توصية بشراء أو بيع.</div>
 </div>
 <div class="panel" id="fcChatPanel">
 <h3><span>مساعد التنبؤ</span><small>اكتب اسم سوق وأنا أقولك التوقع</small></h3>
@@ -3030,7 +3059,7 @@ function render(list) {
 var g = $("fcGrid"); if (!g) return;
 var map = {};
 list.forEach(function (x) { map[x.c[0]] = x; });
-setTimeout(function () { try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
+setTimeout(function () { try { renderHero(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
 g.innerHTML = COINS.map(function (c) {
 var x = map[c[0]];
 if (!x) {
@@ -3247,6 +3276,52 @@ var c = todo[k++];
 fcFetchChart(c[0]).catch(function () {}).then(function () { setTimeout(step, 4000); });
 })();
 }
+var heroSel = "bitcoin";
+function renderHero() {
+var nameEl = $("fcHeroName"); if (!nameEl) return;
+var a = coinCacheGet(heroSel);
+var c = null;
+COINS.forEach(function (z) { if (z[0] === heroSel) c = z; });
+if (c) nameEl.textContent = c[1] + " · " + c[2];
+var pr = $("fcHeroPrice"), callEl = $("fcHeroCall"), meta = $("fcHeroMeta"), hz = $("fcHeroHz"), chips = $("fcHeroChips");
+if (chips && !chips.dataset.done) {
+chips.dataset.done = "1";
+chips.innerHTML = COINS.map(function (z) {
+return '<button type="button" data-hero="' + z[0] + '" aria-pressed="' + (z[0] === heroSel) + '">' + z[1] + "</button>";
+}).join("");
+chips.addEventListener("click", function (e) {
+var b = e.target.closest ? e.target.closest("[data-hero]") : null;
+if (!b) return;
+heroSel = b.getAttribute("data-hero");
+Array.prototype.forEach.call(chips.querySelectorAll("[data-hero]"), function (x) {
+x.setAttribute("aria-pressed", String(x.getAttribute("data-hero") === heroSel));
+});
+renderHero();
+});
+}
+if (!a) {
+pr.textContent = "—";
+callEl.className = "fchero-call flat";
+callEl.textContent = "جارٍ الحساب…";
+meta.textContent = "التوقع الأساسي خلال 7 أيام";
+hz.innerHTML = "";
+return;
+}
+var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
+callEl.className = "fchero-call " + (a.call === "up" ? "up" : (a.call === "down" ? "down" : "flat"));
+callEl.textContent = lb;
+pr.textContent = fmtUsd(a.price);
+var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" : "حالات قليلة — مفيش نسبة موثوقة";
+meta.textContent = "التوقع الأساسي خلال 7 أيام — " + acc;
+hz.innerHTML = a.hs.map(function (x) {
+var l2 = x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي");
+var cls = x.call === "up" ? "up" : (x.call === "down" ? "down" : "flat");
+var acc2 = x.rate != null ? "نجاح " + Math.round(x.rate * 100) + "% · " + x.n + " حالة" : "حالات قليلة (" + x.n + ")";
+var rng = (x.lo != null && x.hi != null) ? fmtUsd(x.lo) + " – " + fmtUsd(x.hi) : "—";
+return '<div class="hzb"><div class="hzt">' + hzLabel(x.h) + '</div><div class="hzc ' + cls + '">' + l2 + '</div><div class="hzs">' + acc2 + '</div><div class="hzr">' + rng + "</div></div>";
+}).join("");
+}
+window.__fcHero = renderHero;
 function renderStats() {
 var all = {}, i, id;
 COINS.forEach(function (c) { var v = coinCacheGet(c[0]); if (v) all[c[0]] = v; });
