@@ -2978,7 +2978,7 @@ if (cached !== undefined) {
 if (!cached) fails++;
 out.push({ c: c, a: cached });
 render(out);
-setTimeout(next, 120);
+setTimeout(next, 200);
 return;
 }
 function once(attempt) {
@@ -2993,7 +2993,7 @@ if (!a) { fails++; failed.push(c); }
 coinCacheSet(c[0], a);
 out.push({ c: c, a: a });
 render(out);
-setTimeout(next, 900);
+setTimeout(next, 1400);
 }).catch(function (e) {
 var wait = /429/.test(String(e && e.message)) ? 9000 : 3500;
 if (attempt < 2) { setTimeout(function () { once(attempt + 1); }, wait); return; }
@@ -3002,7 +3002,7 @@ if (st) { out.push({ c: c, a: st.a, stale: true, at: st.at }); render(out); }
 else { fails++; failed.push(c); }
 out.push({ c: c, a: null });
 render(out);
-setTimeout(next, 900);
+setTimeout(next, 1400);
 });
 }
 once(0);
@@ -3293,6 +3293,17 @@ box.scrollTop = box.scrollHeight;
 }
 function esc(t) {
 return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function basisLine(a) {
+var trend = a.price > a.ma20 && a.ma20 > a.ma50 ? "صاعد" : (a.price < a.ma20 && a.ma20 < a.ma50 ? "هابط" : "عرضي");
+var rsiWord = a.rsi >= 70 ? "تشبّع شرائي" : (a.rsi <= 30 ? "تشبّع بيعي" : (a.rsi >= 50 ? "فوق النص" : "تحت النص"));
+var macdTxt = a.macd ? ("MACD " + (a.macd.hist >= 0 ? "إيجابي" : "سلبي") + " (" + a.macd.line.toFixed(1) + " مقابل إشارة " + a.macd.signal.toFixed(1) + ")") : "";
+var bollTxt = a.boll ? ("بولينجر: السعر عند " + Math.round(a.boll.pctB * 100) + "% من النطاق (" + fmtUsd(a.boll.lo) + " – " + fmtUsd(a.boll.up) + ")") : "";
+var volTxt = a.vol7 != null ? ("تقلب 7 أيام ±" + a.vol7.toFixed(1) + "%") : "";
+return "الاتجاه " + trend + "؛ السعر " + (a.price > a.ma20 ? "فوق" : "تحت") + " متوسط 20 يوم (" + fmtUsd(a.ma20) + ") و" +
+(a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50 يوم (" + fmtUsd(a.ma50) + ")؛ RSI(14) " + a.rsi.toFixed(0) + " (" + rsiWord + ")؛ " +
+[macdTxt, bollTxt, volTxt].filter(Boolean).join("؛ ") + "؛ الزخم 30 يوم " +
+(a.mom == null ? "غير متاح" : (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%");
 }
 function hzWord(h) { return h === 1 ? "24 ساعة" : (h === 7 ? "7 أيام" : "30 يوم"); }
 function hzLine(x, fmt) {
