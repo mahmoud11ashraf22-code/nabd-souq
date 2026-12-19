@@ -2106,7 +2106,8 @@ window.MK = [
     var ar = newsLang === "إنجليزي" ? "" : colHTML(cols["عربي"], 12);
     var en = newsLang === "عربي" ? "" : colHTML(cols["إنجليزي"], 18);
     var empty = '<p class="note">مفيش عناوين في القسم ده الآن.</p>';
-    if (newsLang === "عربي") box.innerHTML = ar || empty;
+    if (newsSrc) box.innerHTML = colHTML(groups, 30) || empty;
+    else if (newsLang === "عربي") box.innerHTML = ar || empty;
     else if (newsLang === "إنجليزي") box.innerHTML = en || empty;
     else box.innerHTML = '<div class="newsgrid"><div>' + (ar || empty) + "</div><div>" + (en || empty) + "</div></div>";
     if (NEWS_FAIL.length) box.insertAdjacentHTML("beforeend", '<p class="note" style="margin-top:12px">مصادر مش راجعة دلوقتي: ' + esc(NEWS_FAIL.join("، ")) + ". العناوين اللي فوق من المصادر الباقية، ومفيش عناوين بديلة من عندنا.</p>");
