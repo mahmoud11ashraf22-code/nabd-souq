@@ -358,6 +358,7 @@ table.cov{width:100%;border-collapse:collapse;font-size:13.5px}
 .covlist .cl-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;font-weight:700}
 .covlist .cl-st{font-size:11px;font-weight:600;color:#9db2cf;text-align:left;white-space:nowrap}
 .covlist .cl-meta{font-size:11.5px;color:#8ba2c0;margin-top:3px;line-height:1.6}
+.back.on{border-color:rgba(52,211,153,.5);color:#a9f0d0;background:rgba(52,211,153,.10)}
 table.cov th,table.cov td{text-align:right;padding:8px 6px;border-bottom:1px solid rgba(120,190,255,.14)}
 table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
 @media (max-width:640px){
@@ -731,6 +732,7 @@ body{font-size:15px}
     <div class="mkt-tools">
       <input id="mktSearch" type="search" placeholder="ابحث باسم الدولة أو البورصة" aria-label="بحث في الأسواق">
       <div class="fchips" id="regionChips"></div>
+      <button class="back" id="pxToggle" type="button" aria-pressed="false" style="font-size:13px">بأسعار فقط (30)</button>
       <button class="back" id="refreshQuotes" type="button" style="font-size:13px">تحديث</button>
     </div>
 
@@ -1462,7 +1464,7 @@ window.MK = [
   var MK = window.MK || [];
   var REG = { me: "الشرق الأوسط وأفريقيا", eu: "أوروبا", as: "آسيا", am: "الأمريكتان", oc: "أوقيانوسيا" };
   var CURNAME = { EGP: "جنيه مصري", SAR: "ريال سعودي", AED: "درهم إماراتي", QAR: "ريال قطري", KWD: "دينار كويتي", OMR: "ريال عماني", MAD: "درهم مغربي", KES: "شلن كيني", TRY: "ليرة تركية", GBP: "جنيه إسترليني", EUR: "يورو", CHF: "فرنك سويسري", SEK: "كرونة سويدية", NOK: "كرونة نرويجية", DKK: "كرونة دنماركية", PLN: "زلوتي بولندي", RUB: "روبل روسي", JPY: "ين ياباني", CNY: "يوان صيني", HKD: "دولار هونغ كونغ", TWD: "دولار تايوان", KRW: "وون كوري", INR: "روبية هندية", PKR: "روبية باكستانية", SGD: "دولار سنغافوري", MYR: "رينغيت ماليزي", IDR: "روبية إندونيسية", THB: "بات تايلاندي", PHP: "بيسو فلبيني", VND: "دونغ فيتنامي", AUD: "دولار أسترالي", NZD: "دولار نيوزيلندي", CAD: "دولار كندي", BRL: "ريال برازيلي", ARS: "بيسو أرجنتيني", CLP: "بيسو تشيلي", COP: "بيسو كولومبي", ZAR: "راند جنوب أفريقي", ILS: "شيكل", RSD: "دينار صربي", USD: "دولار أمريكي" };
-  var Q = {}, QAT = null, QERR = false, state = { q: "", region: "all" };
+  var Q = {}, QAT = null, QERR = false, state = { q: "", region: "all", px: false };
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
   function flag(code) { try { return String.fromCodePoint.apply(null, code.toUpperCase().split("").map(function (ch) { return 0x1F1E6 + ch.charCodeAt(0) - 65; })); } catch (e) { return "🌐"; } }
@@ -1631,6 +1633,7 @@ window.MK = [
     });
   }
   function matches(m) {
+    if (state.px && m.qw === 0) return false;
     if (state.region !== "all" && m.r !== state.region) return false;
     var qq = state.q.trim().toLowerCase();
     if (!qq) return true;
@@ -1661,6 +1664,13 @@ window.MK = [
     });
   }
   $("mktSearch").addEventListener("input", function (e) { state.q = e.target.value; grid(); });
+  $("pxToggle").addEventListener("click", function () {
+    state.px = !state.px;
+    this.setAttribute("aria-pressed", state.px ? "true" : "false");
+    this.classList.toggle("on", state.px);
+    this.textContent = state.px ? "بأسعار فقط ✓ (30)" : "بأسعار فقط (30)";
+    grid();
+  });
 
   /* ---------- detail ---------- */
   var lastDetail = null;
