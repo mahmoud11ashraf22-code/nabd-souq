@@ -198,6 +198,12 @@
   .chart-box .facts{display:grid;gap:6px;font-size:12.5px;min-width:170px}
   .chart-box .facts div{display:flex;justify-content:space-between;gap:14px}
   .chart-box .facts b{font-weight:800;direction:ltr;unicode-bidi:isolate;display:inline-block}
+  @media(max-width:560px){
+    .chart-box{display:block;padding:14px}
+    .chart-box .bigchart{height:96px;margin:6px 0 10px}
+    .chart-box .facts{grid-template-columns:1fr 1fr;gap:6px 14px;min-width:0}
+    .chart-box .facts div{display:flex;flex-direction:column;gap:2px}
+  }
 
   /* mobile cards */
   .cards{display:none;gap:12px;grid-template-columns:1fr}
