@@ -3889,7 +3889,9 @@ log("العفو. تحت أمرك في أي سوق تاني — ولو عايز �
 suggest(["بيتكوين", "سولانا", "الدولار", "أقوى هابط"]);
 return;
 }
-var wantPrice = nq.indexOf("سعر") >= 0 || nq.indexOf("بكام") >= 0 || nq.indexOf("price") >= 0;
+var FILL = /سعر|السعر|أسعار|اسعار|بكام|كام|توقع|التوقع|توقعني|تحليل|رأيك|رايك|قولي|ايه|إيه|price|forecast|predict/gi;
+var qCore = String(q).replace(FILL, " ");
+var wantPrice = /سعر|السعر|بكام|price/i.test(String(q));
 if (nq.indexOf("ليه") === 0 || nq.indexOf("ليش") === 0 || nq.indexOf("لماذا") === 0 || nq.indexOf("why") === 0) {
 if (lastAns && lastAns.id && mem[lastAns.id]) {
 log("على أي أساس «" + coinName(lastAns.id) + "»: " + basisLine(mem[lastAns.id]) +
@@ -3941,7 +3943,8 @@ if (nq.indexOf("اقوي") >= 0 || nq.indexOf("افضل") >= 0 || nq.indexOf("ا
 if (nq.indexOf("هابط") >= 0 || nq.indexOf("نازل") >= 0) { log(rankReply("down"), "bot"); return; }
 log(rankReply("up"), "bot"); return;
 }
-var r = resolve(q);
+var r = resolve(qCore);
+if (r.type === "unknown") r = resolve(q);
 if (r.type === "coin") {
 var c = COINS[r.id];
 if (mem[r.id] === undefined && window.__fcCoinCache) { var cc = window.__fcCoinCache(r.id); if (cc !== undefined) mem[r.id] = cc; }
