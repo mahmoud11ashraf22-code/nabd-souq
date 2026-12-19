@@ -1537,6 +1537,7 @@ window.MK = [
     e.preventDefault(); e.stopPropagation();
     toggleFav(b.getAttribute("data-fav"));
   }, true);
+  updFavUI();
   function delayLabel(mode) {
     if (!mode) return "تأخير غير معلن";
     if (mode === "streaming") return "مباشر";
