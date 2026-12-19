@@ -540,6 +540,12 @@ body{font-size:15px}
   .tvfail-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:4px}
   .tvfail-actions button{font:inherit;font-size:12.5px;font-weight:700;color:#cfe6ff;background:rgba(127,227,240,.10);border:1px solid rgba(127,227,240,.4);border-radius:999px;padding:7px 14px;cursor:pointer}
   .tvfail-actions button:hover{background:rgba(127,227,240,.18)}
+  .fxstar{background:none;border:0;padding:0 4px 0 0;margin:0;font-size:15px;line-height:1;color:#ffcf5c;cursor:pointer;vertical-align:middle}
+  tr.fxsep td{background:rgba(127,227,240,.07);font-size:11.5px;font-weight:800;color:#9fe0ff;letter-spacing:.2px;padding:6px 10px}
+  .swapbtn{width:34px;height:34px;border-radius:10px;border:1px solid rgba(127,227,240,.35);background:rgba(127,227,240,.08);color:#cfe6ff;font-size:15px;font-weight:800;cursor:pointer;line-height:1}
+  .swapbtn:hover{background:rgba(127,227,240,.18)}
+  .copyres{margin-top:8px;font:inherit;font-size:12px;font-weight:700;color:#cfe6ff;background:rgba(127,227,240,.08);border:1px solid rgba(127,227,240,.3);border-radius:999px;padding:6px 12px;cursor:pointer}
+  .copyres:hover{background:rgba(127,227,240,.16)}
   .symlinks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
   .symlinks a{font-size:12px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:rgba(255,255,255,.03)}
   .symlinks a:hover{border-color:var(--brand);color:#7fe3f0}
@@ -857,10 +863,12 @@ body{font-size:15px}
       <div class="convrow">
         <input id="fxAmt" type="number" inputmode="decimal" value="100" min="0" step="any" aria-label="المبلغ">
         <select id="fxFrom" aria-label="من عملة"></select>
+        <button class="swapbtn" id="fxSwap" type="button" aria-label="اعكس العملتين" title="اعكس العملتين">⇄</button>
         <span class="convto">إلى</span>
         <select id="fxTo" aria-label="إلى عملة"></select>
       </div>
       <div class="convres" id="fxRes" aria-live="polite">—</div>
+      <button class="copyres" id="fxCopy" type="button">نسخ النتيجة</button>
       <div class="fchips" id="fxQuick" style="margin-top:8px">
         <button type="button" data-amt="100">100</button>
         <button type="button" data-amt="1000">1,000</button>
@@ -2280,15 +2288,51 @@ window.MK = [
     var a = Math.abs(v), d = a >= 100 ? 2 : (a >= 1 ? 4 : 6);
     return Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
   }
+  var FXFAV_KEY = "nabd.fxfav.v1";
+  function fxFavs() {
+    try { var v = JSON.parse(localStorage.getItem(FXFAV_KEY) || "[]"); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  }
+  function fxFavToggle(code) {
+    var list = fxFavs(), i = list.indexOf(code);
+    if (i >= 0) { list.splice(i, 1); say("اتشال من متابعتك"); }
+    else { list.push(code); say("اتضاف لمتابعتك"); }
+    try { localStorage.setItem(FXFAV_KEY, JSON.stringify(list)); } catch (e) {}
+    fxRender();
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest(".fxstar") : null;
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    fxFavToggle(b.getAttribute("data-fx"));
+  });
   function fxRender() {
     var box = $("fxBox"); if (!box) return;
     if (!FX || !FX.EGP) { box.innerHTML = '<p class="note">المصدر رجّع بيانات من غير سعر الجنيه المصري، فمفيش جدول معروض.</p>'; return; }
     var per = function (c) { return FX[c] ? FX.EGP / FX[c] : null; };
     var cross = function (a, b) { return (FX[a] && FX[b]) ? FX[b] / FX[a] : null; };
-    var t1 = FX_MAIN.map(function (x) {
-      return "<tr><td>" + esc(x[1]) + '</td><td class="ltrnum" style="font-size:12px;color:#9db2cf">' + x[0] +
+    var favOrder = fxFavs();
+    var ordered = FX_MAIN.slice().sort(function (a, b) {
+      var ia = favOrder.indexOf(a[0]), ib = favOrder.indexOf(b[0]);
+      if (ia < 0 && ib < 0) return 0;
+      if (ia < 0) return 1;
+      if (ib < 0) return -1;
+      return ia - ib;
+    });
+    var t1 = "";
+    var seenFav = false, seenRest = false;
+    ordered.forEach(function (x) {
+      var isF = favOrder.indexOf(x[0]) >= 0;
+      if (isF && !seenFav) { t1 += '<tr class="fxsep"><td colspan="3">متابعتي</td></tr>'; seenFav = true; }
+      if (!isF && !seenRest) {
+        if (seenFav) t1 += '<tr class="fxsep"><td colspan="3">باقي العملات</td></tr>';
+        seenRest = true;
+      }
+      t1 += "<tr><td>" + '<button class="fxstar" type="button" data-fx="' + x[0] + '" aria-pressed="' + (isF ? "true" : "false") +
+        '" aria-label="' + (isF ? "شيل من متابعتك" : "ضيف لمتابعتك") + '">' + (isF ? "\u2605" : "\u2606") + "</button> " + esc(x[1]) +
+        '</td><td class="ltrnum" style="font-size:12px;color:#9db2cf">' + x[0] +
         '</td><td class="ltrnum">' + fxNum(per(x[0])) + "</td></tr>";
-    }).join("");
+    });
     var t2 = FX_PAIRS.map(function (p) {
       return "<tr><td>" + esc(p[2]) + '</td><td class="ltrnum">' + fxNum(cross(p[0], p[1])) + "</td></tr>";
     }).join("");
@@ -2311,6 +2355,32 @@ window.MK = [
     ["fxAmt", "fxFrom", "fxTo"].forEach(function (id) {
       var el = $(id); if (el) el.addEventListener("input", fxConvert);
     });
+    var sw = $("fxSwap");
+    if (sw && !sw.__b) {
+      sw.__b = 1;
+      sw.addEventListener("click", function () {
+        var a = from.value, b = to.value;
+        from.value = b; to.value = a;
+        fxConvert();
+      });
+    }
+    var cp = $("fxCopy");
+    if (cp && !cp.__b) {
+      cp.__b = 1;
+      cp.addEventListener("click", function () {
+        var txt = ($("fxRes") || {}).textContent || "";
+        if (!txt || txt === "—") return;
+        var done = function () { say("النتيجة اتنسخت"); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(done, function () { say("مش قادر أنسخ من المتصفح ده"); });
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = txt; document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) { say("مش قادر أنسخ من المتصفح ده"); }
+          document.body.removeChild(ta);
+        }
+      });
+    }
   }
   function fxConvert() {
     var out = $("fxRes"); if (!out) return;
