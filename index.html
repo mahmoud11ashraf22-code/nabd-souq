@@ -2697,6 +2697,7 @@ var v = 0;
 for (j = 0; j < rets.length; j++) v += Math.pow(rets[j] - m, 2);
 return Math.sqrt(v / (rets.length - 1));
 }
+function fcNum(v) { if (v == null || isNaN(v)) return "—"; var a = Math.abs(v); return Number(v).toFixed(a >= 100 ? 1 : (a >= 1 ? 2 : 4)); }
 function fcEmaSeries(a, n) {
 var k = 2 / (n + 1), out = [], e = a[0];
 for (var i = 0; i < a.length; i++) { e = (i === 0) ? a[0] : a[i] * k + e * (1 - k); out.push(e); }
@@ -2806,7 +2807,7 @@ rate: hs[1].rate, bars: closes.length
 function basisText(a) {
 var trend = a.price > a.ma20 && a.ma20 > a.ma50 ? "صاعد" : (a.price < a.ma20 && a.ma20 < a.ma50 ? "هابط" : "عرضي");
 var rsiWord = a.rsi >= 70 ? "تشبّع شرائي" : (a.rsi <= 30 ? "تشبّع بيعي" : (a.rsi >= 50 ? "فوق النص" : "تحت النص"));
-var macdTxt = a.macd ? ("MACD " + (a.macd.hist >= 0 ? "فوق إشارته" : "تحت إشارته") + " (" + a.macd.line.toFixed(1) + " مقابل " + a.macd.signal.toFixed(1) + ")") : "MACD غير متاح";
+var macdTxt = a.macd ? ("MACD " + (a.macd.hist >= 0 ? "فوق إشارته" : "تحت إشارته") + " (" + fcNum(a.macd.line) + " مقابل " + fcNum(a.macd.signal) + ")") : "MACD غير متاح";
 var bollTxt = a.boll ? ("بولينجر: السعر عند " + Math.round(a.boll.pctB * 100) + "% من النطاق (" + fmtUsd(a.boll.lo) + " – " + fmtUsd(a.boll.up) + ")") : "بولينجر غير متاح";
 var volTxt = a.vol7 != null ? ("تقلب 7 أيام ±" + a.vol7.toFixed(1) + "%") : "التقلب غير متاح";
 var atrTxt = a.atr != null ? ("متوسط الحركة اليومية " + fmtUsd(a.atr)) : "";
@@ -2822,7 +2823,7 @@ return a.hs.map(function (x) {
 var lb = x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي");
 var cls = x.call === "up" ? "up" : (x.call === "down" ? "down" : "flat");
 var acc = x.rate != null
-? "دقة " + Math.round(x.rate * 100) + "% · " + x.n + " حالة"
+? "نجاح " + Math.round(x.rate * 100) + "% · " + x.n + " حالة" + (x.rate < 0.45 ? " ⚠ إشارة ضعيفة" : "")
 : "حالات قليلة (" + x.n + ") — مفيش نسبة";
 var rng = (x.lo != null && x.hi != null) ? fmtUsd(x.lo) + " – " + fmtUsd(x.hi) : "غير متاح";
 return '<div class="fc-hrow"><span class="hl">' + hzLabel(x.h) + '</span>' +
@@ -2842,13 +2843,13 @@ var cls = a.call === "up" ? "up" : (a.call === "down" ? "down" : "flat");
 var pct = (a.lo != null && a.hi != null && a.hi > a.lo)
 ? Math.max(2, Math.min(98, ((a.price - a.lo) / (a.hi - a.lo)) * 100)) : 50;
 var accTop = a.rate != null
-? "دقة تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة"
+? "نجاح " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (a.rate < 0.45 ? " ⚠" : "")
 : "حالات قليلة — مفيش نسبة موثوقة";
 var chips = [
 "RSI " + a.rsi.toFixed(0),
 (a.price > a.ma20 ? "فوق" : "تحت") + " متوسط 20",
 (a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50",
-a.macd ? "MACD " + (a.macd.hist >= 0 ? "+" : "") + a.macd.hist.toFixed(1) : null,
+a.macd ? "MACD " + (a.macd.hist >= 0 ? "+" : "") + fcNum(a.macd.hist) : null,
 a.boll ? "بولينجر " + Math.round(a.boll.pctB * 100) + "%" : null,
 a.vol7 != null ? "تقلب 7 أيام ±" + a.vol7.toFixed(1) + "%" : null,
 a.mom == null ? null : "زخم 30 يوم " + (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%"
@@ -3313,7 +3314,7 @@ return "الاتجاه " + trend + "؛ السعر " + (a.price > a.ma20 ? "فو�
 function hzWord(h) { return h === 1 ? "24 ساعة" : (h === 7 ? "7 أيام" : "30 يوم"); }
 function hzLine(x, fmt) {
 var lb = x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي");
-var acc = x.rate != null ? "دقة تاريخية " + Math.round(x.rate * 100) + "% (" + x.n + " حالة)" : "حالات قليلة (" + x.n + ") — مفيش نسبة موثوقة";
+var acc = x.rate != null ? ("نسبة نجاح " + Math.round(x.rate * 100) + "% (" + x.n + " حالة)" + (x.rate < 0.45 ? " — إشارة ضعيفة على السوق ده" : "")) : "حالات قليلة (" + x.n + ") — مفيش نسبة موثوقة";
 var rng = (x.lo != null && x.hi != null) ? (fmt(x.lo) + " – " + fmt(x.hi)) : "غير متاح";
 return "• " + hzWord(x.h) + ": <b>" + lb + "</b> — " + acc + " — المدى " + rng;
 }
