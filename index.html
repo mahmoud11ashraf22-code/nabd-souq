@@ -1798,8 +1798,10 @@ window.MK = [
         if (!r || r.v == null) return "";
         var k = "flat";
         if (w[2] === "%" && w[0] !== "CM.MKT.LCAP.GD.ZS") k = r.v > 0 ? "up" : "down";
-        var txt = Number(r.v).toLocaleString("en-US", { minimumFractionDigits: Math.abs(r.v) < 10 ? 2 : 1, maximumFractionDigits: Math.abs(r.v) < 10 ? 2 : 1 }) + (w[2] ? " " + w[2] : "");
-        return '<div class="mrow"><span class="k">' + w[1] + '</span><span class="v ' + k + '">' + txt + '<span class="y">' + esc(r.y) + "</span></span></div>";
+        var isPct = (w[2] || "").charAt(0) === "%";
+        var dg = isPct ? (Math.abs(r.v) < 10 ? 2 : 1) : 0;
+        var txt = Number(r.v).toLocaleString("en-US", { minimumFractionDigits: dg, maximumFractionDigits: dg }) + (w[2] ? " " + w[2] : "");
+        return '<div class="mrow"><span class="k">' + w[1] + '</span><span class="v ' + k + '">' + txt + '<span class="y">(' + esc(r.y) + ")</span></span></div>";
       }).join("");
       box.innerHTML = rows + (rows ? '<p class="note" style="margin-top:10px">المؤشرات اللي ملهاش رقم في البنك الدولي مش معروضة هنا بدل ما تتحط «غير متاح».</p>' : '<div class="mrow"><span class="k">بيانات البنك الدولي غير متاحة لهذا السوق الآن</span></div>');
     });
