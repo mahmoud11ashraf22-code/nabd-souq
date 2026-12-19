@@ -3714,6 +3714,11 @@ return '<svg class="cd-chart" viewBox="0 0 ' + W + " " + H + '" preserveAspectRa
 }
 function cdCell(k, v) { return '<div class="cd-cell"><div class="cd-k">' + k + '</div><div class="cd-v">' + v + "</div></div>"; }
 var cdBusy = {};
+function closeCoin() {
+var box = $("coinDet"); if (!box) return;
+box.hidden = true;
+document.body.style.overflow = "";
+}
 function cdShell(id, inner) {
 var c = null;
 COINS.forEach(function (z) { if (z[0] === id) c = z; });
