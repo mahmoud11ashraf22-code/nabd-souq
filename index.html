@@ -546,6 +546,14 @@ body{font-size:15px}
   .dirtoggle:hover{border-color:var(--brand)}
   .dirtoggle::after{content:"⌄";display:inline-block;margin-inline-start:8px;color:var(--muted);transition:transform .2s}
   .dirtoggle[aria-expanded="true"]::after{transform:rotate(180deg)}
+
+/* ===== share ===== */
+.shbtn{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:11px;cursor:pointer;font-family:inherit;font-weight:700;font-size:12.5px;color:#dff9fd;border:1px solid rgba(47,216,234,.42);background:rgba(47,216,234,.1);transition:.18s;white-space:nowrap;margin-inline-start:auto}
+.shbtn:hover{background:rgba(47,216,234,.2);border-color:#2fd8ea}
+.shbtn:active{transform:scale(.97)}
+.shbtn svg{flex:0 0 auto}
+.dnav .shbtn{margin-inline-start:0;font-size:12px;padding:7px 11px}
+@media (max-width:560px){.shbtn span{display:none}.dnav .shbtn span{display:inline}.dnav .shbtn{padding:7px 10px}}
 </style>
 </head>
 <body>
@@ -571,6 +579,10 @@ body{font-size:15px}
       <button role="tab" data-view="news" aria-selected="false" type="button"><span class="t">الأخبار</span><span class="s">عناوين</span></button>
       <button role="tab" data-view="about" aria-selected="false" type="button"><span class="t">المنهجية</span><span class="s">المصادر</span></button>
     </nav>
+    <button class="shbtn" id="shareTop" type="button" aria-label="شارك الصفحة الحالية">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg>
+      <span>شارك</span>
+    </button>
   </div>
 </header>
 
@@ -1697,6 +1709,9 @@ window.MK = [
       '<button class="back" type="button" data-goto="' + esc(prevM.c) + '" aria-label="السوق السابق: ' + esc(prevM.n) + '">‹ ' + esc(prevM.n) + "</button>" +
       '<button class="back" type="button" data-goto="' + esc(nextM.c) + '" aria-label="السوق التالي: ' + esc(nextM.n) + '">' + esc(nextM.n) + " ›</button>" +
       '<button class="back" id="backBtn" type="button">رجوع للأسواق</button>' +
+      '<button class="shbtn" type="button" data-share="' + esc(m.c) + '" aria-label="شارك صفحة ' + esc(m.n) + '">' +
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg>' +
+      "<span>شارك</span></button>" +
       "</div>";
     document.title = "نبض السوق — " + m.n;
 
@@ -2065,6 +2080,60 @@ window.MK = [
   });
 })();
 
+</script>
+
+<script>
+/* ================= share: Web Share API + نسخ اللينك ================= */
+(function () {
+  var tEl = document.getElementById("toast"), tId = null;
+  function say(msg) {
+    if (!tEl) return;
+    tEl.textContent = msg; tEl.classList.add("show");
+    clearTimeout(tId); tId = setTimeout(function () { tEl.classList.remove("show"); }, 3400);
+  }
+  function legacyCopy(text) {
+    try {
+      var a = document.createElement("textarea");
+      a.value = text; a.setAttribute("readonly", "");
+      a.style.position = "fixed"; a.style.top = "-1000px"; a.style.opacity = "0";
+      document.body.appendChild(a); a.select(); a.setSelectionRange(0, text.length);
+      var ok = document.execCommand("copy");
+      document.body.removeChild(a);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyLink(url) {
+    var ok = function () { say("اتنسخ لينك الصفحة — ابعته لأي حد"); };
+    var bad = function () { say("مقدرناش ننسخ تلقائيًا — انسخ اللينك من شريط العنوان فوق"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(ok, function () { legacyCopy(url) ? ok() : bad(); });
+      return;
+    }
+    legacyCopy(url) ? ok() : bad();
+  }
+  function shareNow(title) {
+    var url = location.href, t = title || document.title;
+    if (navigator.share) {
+      try {
+        navigator.share({ title: t, text: t, url: url }).catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          copyLink(url);
+        });
+        return;
+      } catch (e) { /* fall through */ }
+    }
+    copyLink(url);
+  }
+  window.__shareNow = shareNow;
+  var top = document.getElementById("shareTop");
+  if (top) top.addEventListener("click", function () { shareNow(); });
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("[data-share]") : null;
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    shareNow();
+  }, true);
+})();
 </script>
 </body>
 </html>
