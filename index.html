@@ -547,6 +547,12 @@ body{font-size:15px}
   .dirtoggle::after{content:"⌄";display:inline-block;margin-inline-start:8px;color:var(--muted);transition:transform .2s}
   .dirtoggle[aria-expanded="true"]::after{transform:rotate(180deg)}
 
+/* ===== favorites ===== */
+.mcard .fav{margin-inline-start:auto;background:none;border:0;color:#7f93b0;font-size:19px;line-height:1;cursor:pointer;padding:2px 5px;border-radius:8px;font-family:inherit}
+.mcard .fav[aria-pressed="true"]{color:#f2c86b}
+.mcard .fav:hover{color:#f2c86b;background:rgba(242,200,107,.12)}
+.favbtn[aria-pressed="true"]{border-color:rgba(242,200,107,.55);color:#f2c86b}
+#favToggle.on{border-color:rgba(242,200,107,.55);color:#f2c86b}
 /* ===== share ===== */
 .shbtn{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:11px;cursor:pointer;font-family:inherit;font-weight:700;font-size:12.5px;color:#dff9fd;border:1px solid rgba(47,216,234,.42);background:rgba(47,216,234,.1);transition:.18s;white-space:nowrap;margin-inline-start:auto}
 .shbtn:hover{background:rgba(47,216,234,.2);border-color:#2fd8ea}
@@ -745,6 +751,7 @@ body{font-size:15px}
     <div class="mkt-tools">
       <input id="mktSearch" type="search" placeholder="ابحث باسم الدولة أو البورصة" aria-label="بحث في الأسواق">
       <div class="fchips" id="regionChips"></div>
+      <button class="back" id="favToggle" type="button" aria-pressed="false" style="font-size:13px">متابعتي (0)</button>
       <button class="back" id="pxToggle" type="button" aria-pressed="false" style="font-size:13px">بأسعار فقط (30)</button>
       <button class="back" id="refreshQuotes" type="button" style="font-size:13px">تحديث</button>
     </div>
@@ -1477,7 +1484,8 @@ window.MK = [
   var MK = window.MK || [];
   var REG = { me: "الشرق الأوسط وأفريقيا", eu: "أوروبا", as: "آسيا", am: "الأمريكتان", oc: "أوقيانوسيا" };
   var CURNAME = { EGP: "جنيه مصري", SAR: "ريال سعودي", AED: "درهم إماراتي", QAR: "ريال قطري", KWD: "دينار كويتي", OMR: "ريال عماني", MAD: "درهم مغربي", KES: "شلن كيني", TRY: "ليرة تركية", GBP: "جنيه إسترليني", EUR: "يورو", CHF: "فرنك سويسري", SEK: "كرونة سويدية", NOK: "كرونة نرويجية", DKK: "كرونة دنماركية", PLN: "زلوتي بولندي", RUB: "روبل روسي", JPY: "ين ياباني", CNY: "يوان صيني", HKD: "دولار هونغ كونغ", TWD: "دولار تايوان", KRW: "وون كوري", INR: "روبية هندية", PKR: "روبية باكستانية", SGD: "دولار سنغافوري", MYR: "رينغيت ماليزي", IDR: "روبية إندونيسية", THB: "بات تايلاندي", PHP: "بيسو فلبيني", VND: "دونغ فيتنامي", AUD: "دولار أسترالي", NZD: "دولار نيوزيلندي", CAD: "دولار كندي", BRL: "ريال برازيلي", ARS: "بيسو أرجنتيني", CLP: "بيسو تشيلي", COP: "بيسو كولومبي", ZAR: "راند جنوب أفريقي", ILS: "شيكل", RSD: "دينار صربي", USD: "دولار أمريكي" };
-  var Q = {}, QAT = null, QERR = false, state = { q: "", region: "all", px: false };
+  var Q = {}, QAT = null, QERR = false, state = { q: "", region: "all", px: false, favOnly: false, fav: [] };
+  var FAVKEY = "nabd.fav.v1";
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
   function flag(code) { try { return String.fromCodePoint.apply(null, code.toUpperCase().split("").map(function (ch) { return 0x1F1E6 + ch.charCodeAt(0) - 65; })); } catch (e) { return "🌐"; } }
@@ -1488,6 +1496,47 @@ window.MK = [
   }
   function pct(v) { if (v == null || isNaN(v)) return "—"; return (v > 0 ? "+" : "") + Number(v).toFixed(2) + "%"; }
   function cls(v) { if (v == null || isNaN(v)) return "flat"; return v > 0 ? "up" : (v < 0 ? "down" : "flat"); }
+  function say(msg) {
+    var t = document.getElementById("toast"); if (!t) return;
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(say._t); say._t = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+  function loadFav() {
+    try { var a = JSON.parse(localStorage.getItem(FAVKEY) || "[]"); return Object.prototype.toString.call(a) === "[object Array]" ? a.filter(function (x) { return typeof x === "string"; }) : []; }
+    catch (e) { return []; }
+  }
+  function saveFav() { try { localStorage.setItem(FAVKEY, JSON.stringify(state.fav)); } catch (e) {} }
+  state.fav = loadFav();
+  function isFav(c) { return state.fav.indexOf(c) !== -1; }
+  function updFavUI() {
+    var bt = $("favToggle");
+    if (bt) {
+      bt.textContent = state.favOnly ? ("متابعتي \u2713 (" + state.fav.length + ")") : ("متابعتي (" + state.fav.length + ")");
+      bt.setAttribute("aria-pressed", state.favOnly ? "true" : "false");
+      if (state.favOnly) bt.classList.add("on"); else bt.classList.remove("on");
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("[data-fav]"), function (b) {
+      var on = isFav(b.getAttribute("data-fav"));
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.setAttribute("aria-label", on ? "شيل من متابعتك" : "ضيف لمتابعتك");
+      var ic = b.querySelector(".favic"); if (ic) ic.textContent = on ? "\u2605" : "\u2606";
+      var tx = b.querySelector(".favtxt"); if (tx) tx.textContent = on ? "متابَع" : "متابعة";
+    });
+  }
+  function toggleFav(c) {
+    var m = mkByCode(c); if (!m) return;
+    var i = state.fav.indexOf(c);
+    if (i === -1) { state.fav.push(c); say("«" + m.n + "» اتضاف لمتابعتك"); }
+    else { state.fav.splice(i, 1); say("«" + m.n + "» اتشال من متابعتك"); }
+    saveFav(); updFavUI();
+    if (state.favOnly) grid();
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("[data-fav]") : null;
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    toggleFav(b.getAttribute("data-fav"));
+  }, true);
   function delayLabel(mode) {
     if (!mode) return "تأخير غير معلن";
     if (mode === "streaming") return "مباشر";
@@ -1598,7 +1647,9 @@ window.MK = [
     }, hgt, { title: "جدول الأسعار مش ظاهر", body: "الجدول ده ويدجت من TradingView. لو شبكتك منعته، تقدر تفتح دليل الأسواق تحت وتوصل لصفحة البورصة الرسمية لكل سوق.", href: "https://www.tradingview.com/markets/", label: "TradingView" });
   }
   function buildWidgets() {
-    if (window.innerWidth >= 560) buildTape(); else { var t = $("tapeWrap"); if (t) t.innerHTML = ""; }
+    /* شريط التيكر اتشال: كان بيتقص عند الطرفين جوه ويدجت TradingView نفسه، ونفس الأسعار موجودة في الجدول تحته */
+    var t = $("tapeWrap");
+    if (t) { t.innerHTML = ""; t.hidden = true; t.style.display = "none"; }
     buildBoard();
   }
   var VIEW_TITLE = { markets: "أسعار أسواق العالم", fx: "أسعار العملات", crypto: "العملات الرقمية", news: "الأخبار الاقتصادية", about: "المنهجية والمصادر" };
@@ -1654,6 +1705,7 @@ window.MK = [
     });
   }
   function matches(m) {
+    if (state.favOnly && !isFav(m.c)) return false;
     if (state.px && m.qw === 0) return false;
     if (state.region !== "all" && m.r !== state.region) return false;
     var qq = state.q.trim().toLowerCase();
@@ -1664,11 +1716,18 @@ window.MK = [
   function grid() {
     if (!dirOpen) return;
     var list = MK.filter(matches);
-    if (!list.length) { $("mktGrid").innerHTML = '<p class="note">مفيش سوق مطابق للبحث.</p>'; return; }
+    if (!list.length) {
+      $("mktGrid").innerHTML = state.favOnly && !state.fav.length
+        ? '<p class="note">مفيش أسواق في متابعتك لسه. دوّر على السوق اللي يهمك ودوس النجمة \u2606 جنبه، وهتلاقيه هنا.</p>'
+        : '<p class="note">مفيش سوق مطابق للبحث.</p>';
+      updFavUI();
+      return;
+    }
     $("mktGrid").innerHTML = list.map(function (m) {
       var idx = (m.i || [])[0] || null;
       return '<div class="mcard" role="button" tabindex="0" data-c="' + m.c + '">' +
-        '<div class="row1"><span class="flag" aria-hidden="true">' + flag(m.c) + '</span><span class="cname">' + esc(m.n) + "</span></div>" +
+        '<div class="row1"><span class="flag" aria-hidden="true">' + flag(m.c) + '</span><span class="cname">' + esc(m.n) + "</span>" +
+        '<button class="fav" type="button" data-fav="' + esc(m.c) + '" aria-pressed="' + (isFav(m.c) ? "true" : "false") + '" aria-label="' + (isFav(m.c) ? "شيل من متابعتك" : "ضيف لمتابعتك") + '"><span class="favic">' + (isFav(m.c) ? "\u2605" : "\u2606") + "</span></button></div>" +
         '<div class="ex">' + esc(m.ex) + (idx ? " • " + esc(idx[1]) : "") + "</div>" +
         '<div class="meta"><span class="tag cur">' + esc(m.cur) + "</span>" +
         '<span class="tag idx">' + ((m.s || []).length ? (m.s.length + " سهم مسجّل") : "بدون أسهم مسجّلة") + "</span>" +
@@ -1679,12 +1738,22 @@ window.MK = [
     Array.prototype.forEach.call($("mktGrid").querySelectorAll(".mcard"), function (b) {
       b.addEventListener("click", function (e) {
         if (e.target && e.target.tagName === "A") return;
+        if (e.target && e.target.closest && e.target.closest("[data-fav]")) return;
         detail(b.getAttribute("data-c"));
       });
-      b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") detail(b.getAttribute("data-c")); });
+      b.addEventListener("keydown", function (e) {
+        if (e.target !== b) return;
+        if (e.key === "Enter" || e.key === " ") detail(b.getAttribute("data-c"));
+      });
     });
+    updFavUI();
   }
   $("mktSearch").addEventListener("input", function (e) { state.q = e.target.value; grid(); });
+  $("favToggle").addEventListener("click", function () {
+    state.favOnly = !state.favOnly;
+    updFavUI();
+    grid();
+  });
   $("pxToggle").addEventListener("click", function () {
     state.px = !state.px;
     this.setAttribute("aria-pressed", state.px ? "true" : "false");
@@ -1709,6 +1778,7 @@ window.MK = [
       '<button class="back" type="button" data-goto="' + esc(prevM.c) + '" aria-label="السوق السابق: ' + esc(prevM.n) + '">‹ ' + esc(prevM.n) + "</button>" +
       '<button class="back" type="button" data-goto="' + esc(nextM.c) + '" aria-label="السوق التالي: ' + esc(nextM.n) + '">' + esc(nextM.n) + " ›</button>" +
       '<button class="back" id="backBtn" type="button">رجوع للأسواق</button>' +
+      '<button class="back favbtn" type="button" data-fav="' + esc(m.c) + '" aria-pressed="' + (isFav(m.c) ? "true" : "false") + '"><span class="favic">' + (isFav(m.c) ? "\u2605" : "\u2606") + '</span> <span class="favtxt">' + (isFav(m.c) ? "متابَع" : "متابعة") + "</span></button>" +
       '<button class="shbtn" type="button" data-share="' + esc(m.c) + '" aria-label="شارك صفحة ' + esc(m.n) + '">' +
       '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg>' +
       "<span>شارك</span></button>" +
