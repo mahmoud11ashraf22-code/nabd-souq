@@ -6,6 +6,8 @@
 <link rel="preconnect" href="https://s3.tradingview.com" crossorigin>
 <link rel="preconnect" href="https://www.tradingview-widget.com" crossorigin>
 <link rel="dns-prefetch" href="https://api.rss2json.com">
+<link rel="preconnect" href="https://api.coingecko.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="https://api.coingecko.com">
 <link rel="dns-prefetch" href="https://open.er-api.com">
 <title>نبض السوق — أسعار أسواق العالم</title>
@@ -2941,6 +2943,12 @@ solana: ["Solana", "SOL", ["سولانا", "سول", "sol", "solana"]],
 ripple: ["XRP", "XRP", ["ريبل", "اكس ار بي", "xrp", "ripple"]],
 cardano: ["Cardano", "ADA", ["كاردانو", "كردانو", "ada", "cardano"]],
 dogecoin: ["Dogecoin", "DOGE", ["دوجكوين", "دوج", "doge", "dogecoin"]],
+chainlink: ["Chainlink", "LINK", ["تشين لينك", "تشاين لينك", "link", "chainlink"]],
+"avalanche-2": ["Avalanche", "AVAX", ["افالانش", "افالانشي", "avax", "avalanche"]],
+toncoin: ["Toncoin", "TON", ["تون", "تونكوين", "ton", "toncoin"]],
+litecoin: ["Litecoin", "LTC", ["لايتكوين", "لايت كوين", "ltc", "litecoin"]],
+polkadot: ["Polkadot", "DOT", ["بولكادوت", "بولكا", "dot", "polkadot"]],
+"shiba-inu": ["Shiba Inu", "SHIB", ["شيبا", "شيبا اينو", "shib", "shiba"]],
 tron: ["TRON", "TRX", ["ترون", "trx", "tron"]],
 "pax-gold": ["PAX Gold (الذهب)", "PAXG", ["ذهب", "دهب", "الذهب", "gold", "paxg"]]
 };
@@ -2961,7 +2969,7 @@ var NO_DATA = [
 ["DAX", ["dax", "داكس", "المانيا"]],
 ["نيكاي", ["نيكاي", "nikkei", "اليابان"]]
 ];
-var mem = {}, busy = {};
+var mem = {}, busy = {}, lastAns = null;
 var FXPAIRS = {
 "USDEGP": ["الدولار الأمريكي مقابل الجنيه المصري", "usd", "egp", "دولار"],
 "EUREGP": ["اليورو مقابل الجنيه المصري", "eur", "egp", "يورو"],
@@ -3193,12 +3201,13 @@ function askFx(pairKey, label) {
 var p = FXPAIRS[pairKey];
 var name = label || p[0];
 var cached = fxCacheGet(pairKey);
-if (cached !== undefined) { log(replyForFx(name, cached), "bot"); return; }
+if (cached !== undefined) { if (cached) lastAns = { fxName: name, fxA: cached }; log(replyForFx(name, cached), "bot"); return; }
 log("بجيب أسعار «" + name + "» اليومية (60 يوم) وأحسب…", "bot");
 fxSeries(p[1], p[2], 60).then(function (closes) {
 var a = analyze(closes);
 fxCacheSet(pairKey, a);
 var box = $("fcLog"); if (box && box.lastChild) box.removeChild(box.lastChild);
+if (a) lastAns = { fxName: name, fxA: a };
 log(replyForFx(name, a), "bot");
 });
 }
@@ -3207,6 +3216,28 @@ var q = String(raw || "").trim();
 if (!q) return;
 log(esc(q), "me");
 var nq = norm(q);
+if (nq.indexOf("ليه") === 0 || nq.indexOf("ليش") === 0 || nq.indexOf("لماذا") === 0 || nq.indexOf("why") === 0) {
+if (lastAns && lastAns.id && mem[lastAns.id]) {
+log("على أي أساس «" + coinName(lastAns.id) + "»: " + basisText(mem[lastAns.id]) +
+"<br><span class='fcnb'>نفس أرقام الرد اللي فوق. ده توقع مش ضمان ومش توصية.</span>", "bot");
+return;
+}
+if (lastAns && lastAns.fxName && lastAns.fxA) {
+log("على أي أساس «" + lastAns.fxName + "»: " + basisText(lastAns.fxA) +
+"<br><span class='fcnb'>محسوب من أسعار يومية حقيقية (currency-api عبر jsDelivr). ده توقع مش ضمان.</span>", "bot");
+return;
+}
+log("اسألني الأول عن سوق وأنا أقولك على أي أساس حسّبت التوقع، وبعدها «ليه؟» هيفصّلها تاني.", "bot");
+return;
+}
+if (nq.indexOf("بتعرف") >= 0 || nq.indexOf("تقدر") >= 0 || nq.indexOf("المتاح") >= 0 ||
+nq.indexOf("بتعمل ايه") >= 0 || nq.indexOf("مساعدة") >= 0 || nq.indexOf("اساعدني") >= 0) {
+log("بجاوب على:<br>• عملات رقمية: بيتكوين، إيثيريوم، BNB، سولانا، XRP، كاردانو، دوجكوين، ترون، تشين لينك، أفالانش، تون، لايتكوين، بولكادوت، شيبا — والدهب عبر توكن PAXG" +
+"<br>• عملات: الدولار واليورو والإسترليني والريال والدرهم مقابل الجنيه<br>• مقارنة سوقين في سؤال واحد، وأقوى صاعد / أقوى هابط<br>• كلمة «ليه؟» بتفصّل على أي أساس" +
+"<br><span class='fcnb'>المؤشرات (EGX 30، تاسي، S&amp;P 500) لسه مفيش بيانات تاريخية كفاية أتنبأ بيها، وبقولها صريحة بدل ما أخترع رقم.</span>", "bot");
+suggest(["بيتكوين", "الدولار", "أقوى صاعد", "قارن بيتكوين وإيثيريوم"]);
+return;
+}
 var cmpParts = String(q).split(/\s+و\s*|,|،|\bvs\b|ضد|مقابل/i).filter(function (x) { return x && x.trim(); });
 if (cmpParts.length >= 2) {
 var cids = [];
@@ -3238,7 +3269,7 @@ var r = resolve(q);
 if (r.type === "coin") {
 var c = COINS[r.id];
 if (mem[r.id] === undefined && window.__fcCoinCache) { var cc = window.__fcCoinCache(r.id); if (cc !== undefined) mem[r.id] = cc; }
-if (mem[r.id]) { log(replyForCoin(r.id, mem[r.id]), "bot"); return; }
+if (mem[r.id]) { lastAns = { id: r.id }; log(replyForCoin(r.id, mem[r.id]), "bot"); return; }
 if (busy[r.id]) { log("لحظة، بجيب بيانات «" + c[0] + "»…", "bot"); return; }
 busy[r.id] = true;
 log("بجيب بيانات «" + c[0] + "» وأحسب…", "bot");
@@ -3253,6 +3284,7 @@ mem[r.id] = analyze(closes);
 busy[r.id] = false;
 var box = $("fcLog");
 if (box && box.lastChild) box.removeChild(box.lastChild);
+if (mem[r.id]) lastAns = { id: r.id };
 log(replyForCoin(r.id, mem[r.id]), "bot");
 });
 return;
@@ -3304,7 +3336,7 @@ var send = $("fcSend"), input = $("fcAsk");
 if (send && input) {
 send.addEventListener("click", function () { ask(input.value); input.value = ""; });
 input.addEventListener("keydown", function (e) { if (e.key === "Enter") { ask(input.value); input.value = ""; } });
-suggest(["بيتكوين", "أقوى صاعد", "قارن بيتكوين وإيثريوم", "الدولار"]);
+suggest(["بيتكوين", "الدولار", "أقوى صاعد", "قارن بيتكوين وإيثريوم", "بتعرف إيه؟"]);
 var sb = $("fcSuggest");
 if (sb) sb.addEventListener("click", function (e) {
 var b = e.target && e.target.closest ? e.target.closest("[data-ask]") : null;
