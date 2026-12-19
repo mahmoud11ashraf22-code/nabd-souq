@@ -3371,7 +3371,7 @@ var cls = a.rate >= 0.55 ? "pos" : (a.rate >= 0.45 ? "neu" : "neg");
 return '<div class="mrow"><span class="k">' + hzLabel(h) +
 '<br><small style="color:#7f93b0;font-size:11.5px">' + a.markets + " سوق · " + a.n + " حالة</small></span>" +
 '<span class="v" style="text-align:start"><span class="sent ' + cls + '">نجاح ' + Math.round(a.rate * 100) + "%</span>" +
-'<br><small style="color:#7f93b0">أقوى: ' + esc(a.best.n) + " " + Math.round(a.best.r * 100) + "% · أضعف: " + esc(a.worst.n) + " " + Math.round(a.worst.r * 100) + "%</small></span></div>";
+'<br><small style="color:#7f93b0">أقوى: ' + a.best.n + " " + Math.round(a.best.r * 100) + "% · أضعف: " + a.worst.n + " " + Math.round(a.worst.r * 100) + "%</small></span></div>";
 }).join("");
 box.innerHTML = rows + '<p class="note" style="margin-top:10px">دي نسبة نجاح القاعدة نفسها على كل الأسواق اللي عندنا بياناتها، محسوبة بتقييم كل يوم على آخر سنة. مش مؤشر أداء استثماري، ومش وعد بنفس النتيجة في المستقبل.</p>';
 }
