@@ -2806,7 +2806,7 @@ rate: hs[1].rate, bars: closes.length
 function basisText(a) {
 var trend = a.price > a.ma20 && a.ma20 > a.ma50 ? "صاعد" : (a.price < a.ma20 && a.ma20 < a.ma50 ? "هابط" : "عرضي");
 var rsiWord = a.rsi >= 70 ? "تشبّع شرائي" : (a.rsi <= 30 ? "تشبّع بيعي" : (a.rsi >= 50 ? "فوق النص" : "تحت النص"));
-var macdTxt = a.macd ? ("MACD " + (a.macd.hist >= 0 ? "إيجابي" : "سلبي") + " (" + a.macd.line.toFixed(1) + " مقابل إشارة " + a.macd.signal.toFixed(1) + ")") : "MACD غير متاح";
+var macdTxt = a.macd ? ("MACD " + (a.macd.hist >= 0 ? "فوق إشارته" : "تحت إشارته") + " (" + a.macd.line.toFixed(1) + " مقابل " + a.macd.signal.toFixed(1) + ")") : "MACD غير متاح";
 var bollTxt = a.boll ? ("بولينجر: السعر عند " + Math.round(a.boll.pctB * 100) + "% من النطاق (" + fmtUsd(a.boll.lo) + " – " + fmtUsd(a.boll.up) + ")") : "بولينجر غير متاح";
 var volTxt = a.vol7 != null ? ("تقلب 7 أيام ±" + a.vol7.toFixed(1) + "%") : "التقلب غير متاح";
 var atrTxt = a.atr != null ? ("متوسط الحركة اليومية " + fmtUsd(a.atr)) : "";
@@ -3064,6 +3064,11 @@ chainlink: ["Chainlink", "LINK", ["تشين لينك", "تشاين لينك", "l
 litecoin: ["Litecoin", "LTC", ["لايتكوين", "لايت كوين", "ltc", "litecoin"]],
 polkadot: ["Polkadot", "DOT", ["بولكادوت", "بولكا", "dot", "polkadot"]],
 "shiba-inu": ["Shiba Inu", "SHIB", ["شيبا", "شيبا اينو", "shib", "shiba"]],
+near: ["NEAR Protocol", "NEAR", ["نير", "نير بروتوكول", "near"]],
+aptos: ["Aptos", "APT", ["ابتوس", "أبتوس", "apt", "aptos"]],
+arbitrum: ["Arbitrum", "ARB", ["اربيتروم", "أربيتروم", "arb", "arbitrum"]],
+monero: ["Monero", "XMR", ["مونيرو", "xmr", "monero"]],
+stellar: ["Stellar", "XLM", ["ستيلار", "ستيلر", "xlm", "stellar"]],
 tron: ["TRON", "TRX", ["ترون", "trx", "tron"]],
 "pax-gold": ["PAX Gold (الذهب)", "PAXG", ["ذهب", "دهب", "الذهب", "gold", "paxg"]]
 };
@@ -3297,7 +3302,7 @@ return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").r
 function basisLine(a) {
 var trend = a.price > a.ma20 && a.ma20 > a.ma50 ? "صاعد" : (a.price < a.ma20 && a.ma20 < a.ma50 ? "هابط" : "عرضي");
 var rsiWord = a.rsi >= 70 ? "تشبّع شرائي" : (a.rsi <= 30 ? "تشبّع بيعي" : (a.rsi >= 50 ? "فوق النص" : "تحت النص"));
-var macdTxt = a.macd ? ("MACD " + (a.macd.hist >= 0 ? "إيجابي" : "سلبي") + " (" + a.macd.line.toFixed(1) + " مقابل إشارة " + a.macd.signal.toFixed(1) + ")") : "";
+var macdTxt = a.macd ? ("MACD " + (a.macd.hist >= 0 ? "فوق إشارته" : "تحت إشارته") + " (" + a.macd.line.toFixed(1) + " مقابل " + a.macd.signal.toFixed(1) + ")") : "";
 var bollTxt = a.boll ? ("بولينجر: السعر عند " + Math.round(a.boll.pctB * 100) + "% من النطاق (" + fmtUsd(a.boll.lo) + " – " + fmtUsd(a.boll.up) + ")") : "";
 var volTxt = a.vol7 != null ? ("تقلب 7 أيام ±" + a.vol7.toFixed(1) + "%") : "";
 return "الاتجاه " + trend + "؛ السعر " + (a.price > a.ma20 ? "فوق" : "تحت") + " متوسط 20 يوم (" + fmtUsd(a.ma20) + ") و" +
