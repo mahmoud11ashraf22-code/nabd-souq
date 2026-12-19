@@ -1050,6 +1050,10 @@ details.panel[open]{padding-bottom:6px}
 <div class="fchero-chips" id="fcHeroChips"></div>
 <div class="fchero-note">قراءة احتمالية من أسعار يومية حقيقية — مش ضمان ومش توصية بشراء أو بيع.</div>
 </div>
+<div class="panel" id="fcBreadthPanel">
+<h3><span>ملخص السوق الآن</span><small id="fcBreadthStamp">بيتحسب من الكروت</small></h3>
+<div id="fcBreadth"><p class="note">بيتحسب لما الكروت تحمّل…</p></div>
+</div>
 <div class="panel" id="fcChatPanel">
 <h3><span>مساعد التنبؤ</span><small>اكتب اسم سوق وأنا أقولك التوقع</small></h3>
 <div id="fcLog" class="fclog" aria-live="polite">
@@ -3161,7 +3165,7 @@ var g = $("fcGrid"); if (!g) return;
 lastList = list || [];
 var map = {};
 list.forEach(function (x) { map[x.c[0]] = x; });
-setTimeout(function () { try { renderHero(); } catch (e) {} try { renderAcc(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
+setTimeout(function () { try { renderHero(); } catch (e) {} try { renderBreadth(); } catch (e) {} try { renderAcc(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
 var wl = watchGet();
 var order = COINS.slice();
 if (onlyWatched && wl.length) order = order.filter(function (c) { return wl.indexOf(c[0]) >= 0; });
@@ -3499,6 +3503,48 @@ return '<div class="mrow"><span class="k">' + hzLabel(h) +
 '<br><small style="color:#7f93b0">أقوى: ' + a.best.n + " " + Math.round(a.best.r * 100) + "% · أضعف: " + a.worst.n + " " + Math.round(a.worst.r * 100) + "%</small></span></div>";
 }).join("");
 box.innerHTML = rows + '<p class="note" style="margin-top:10px">دي نسبة نجاح القاعدة نفسها على كل الأسواق اللي عندنا بياناتها، محسوبة بتقييم كل يوم على آخر سنة. مش مؤشر أداء استثماري، ومش وعد بنفس النتيجة في المستقبل.</p>';
+}
+function renderBreadth() {
+var box = $("fcBreadth"); if (!box) return;
+var rows = [], id;
+COINS.forEach(function (c) {
+var v = coinCacheGet(c[0]);
+if (v) rows.push({ c: c, a: v });
+});
+if (!rows.length) { box.innerHTML = '<p class="note">بيتحسب لما الكروت تحمّل…</p>'; return; }
+var up = 0, down = 0, flat = 0, tSum = 0, tN = 0, wSum = 0, wN = 0, strong = 0;
+var best = null, worst = null;
+rows.forEach(function (r) {
+if (r.a.call === "up") up++; else if (r.a.call === "down") down++; else flat++;
+if (r.a.trend != null) { tSum += r.a.trend; tN++; if (!best || r.a.trend > best.a.trend) best = r; if (!worst || r.a.trend < worst.a.trend) worst = r; }
+var h7 = r.a.hs ? r.a.hs.filter(function (q) { return q.h === 7; })[0] : null;
+if (h7 && h7.rate != null && h7.n) { wSum += h7.w; wN += h7.n; if (h7.rate >= 0.6) strong++; }
+});
+var n = rows.length;
+var avgT = tN ? Math.round(tSum / tN) : null;
+var avgW = wN ? Math.round(wSum / wN * 100) : null;
+var tWord = avgT == null ? "—" : (avgT >= 65 ? "قوي" : (avgT >= 45 ? "متوسط" : "ضعيف"));
+var tCol = avgT == null ? "#8ba0bd" : (avgT >= 65 ? "#4be3a4" : (avgT >= 45 ? "#ffdd85" : "#ff9aa5"));
+function box3(label, val, col) {
+return '<div style="flex:1;min-width:88px;background:rgba(16,28,48,.75);border:1px solid rgba(47,216,234,.16);border-radius:12px;padding:10px 12px;text-align:center">' +
+'<div style="font-size:22px;font-weight:900;color:' + col + '">' + val + '</div>' +
+'<div style="font-size:11.5px;color:#8ba0bd;margin-top:2px">' + label + "</div></div>";
+}
+var pctUp = Math.round(up / n * 100), pctFlat = Math.round(flat / n * 100);
+box.innerHTML =
+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
+box3("صاعد خلال 7 أيام", up, "#4be3a4") + box3("عرضي", flat, "#ffdd85") + box3("هابط", down, "#ff9aa5") +
+'</div>' +
+'<div style="display:flex;height:9px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.06);margin-bottom:12px">' +
+'<i style="width:' + pctUp + '%;background:#4be3a4"></i><i style="width:' + pctFlat + '%;background:#ffdd85"></i><i style="width:' + Math.max(0, 100 - pctUp - pctFlat) + '%;background:#ff9aa5"></i></div>' +
+'<div class="mrow"><span class="k">متوسط قوة الاتجاه</span><span class="v"><span class="sent ' + (avgT != null && avgT >= 65 ? "pos" : (avgT != null && avgT >= 45 ? "neu" : "neg")) + '">' + (avgT == null ? "—" : avgT + "/100") + "</span> " + tWord + "</span></div>" +
+'<div class="mrow"><span class="k">متوسط نسبة نجاح قاعدة 7 أيام</span><span class="v">' + (avgW == null ? "—" : avgW + "%") + ' <small style="color:#7f93b0">(' + wN + ' حالة)</small></span></div>' +
+'<div class="mrow"><span class="k">أسواق بنسبة نجاح 60% أو أكتر</span><span class="v">' + strong + " من " + n + "</span></div>" +
+'<div class="mrow"><span class="k">أقوى اتجاه</span><span class="v">' + (best ? best.c[1] + " · " + best.a.trend + "/100" : "—") + "</span></div>" +
+'<div class="mrow"><span class="k">أضعف اتجاه</span><span class="v">' + (worst ? worst.c[1] + " · " + worst.a.trend + "/100" : "—") + "</span></div>" +
+'<p class="note" style="margin-top:10px">محسوب من ' + n + ' سوق من ' + COINS.length + ' اللي بياناتهم اتحملت لحد دلوقتي — بيتحدّث مع كل كارت بيوصل. التصنيف مبني على إشارة القاعدة نفسها (متوسطات + RSI + زخم)، مش على توصية من حد.</p>';
+var st = $("fcBreadthStamp");
+if (st) st.textContent = "آخر حساب: " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 function renderStats() {
 var all = {}, i, id;
