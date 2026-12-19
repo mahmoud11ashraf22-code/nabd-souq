@@ -359,6 +359,7 @@ table.cov{width:100%;border-collapse:collapse;font-size:13.5px}
 .covlist .cl-st{font-size:11px;font-weight:600;color:#9db2cf;text-align:left;white-space:nowrap}
 .covlist .cl-meta{font-size:11.5px;color:#8ba2c0;margin-top:3px;line-height:1.6}
 .back.on{border-color:rgba(52,211,153,.5);color:#a9f0d0;background:rgba(52,211,153,.10)}
+.dnav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 table.cov th,table.cov td{text-align:right;padding:8px 6px;border-bottom:1px solid rgba(120,190,255,.14)}
 table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
 @media (max-width:640px){
@@ -693,7 +694,7 @@ body{font-size:15px}
 
   <footer>
     <div class="rows">
-      <div>البيانات من <a id="sourceLink" href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> — مصدر عام مجاني. التحديث التلقائي كل 60 ثانية.</div>
+      <div>المصادر: <a id="sourceLink" href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> للعملات الرقمية (تحديث تلقائي كل 60 ثانية)، وويدجت TradingView للأسهم، وopen.er-api.com للعملات، وRSS للأخبار. كلها مصادر عامة، وكل رقم في الصفحة جنبه مصدره.</div>
       <div>تطوير: محمود أشرف</div>
     </div>
     <div class="notice">
@@ -820,7 +821,7 @@ body{font-size:15px}
   <div class="panel">
     <h3><span>عناوين الأخبار</span><small id="newsStamp">من مصادر إخبارية عامة</small></h3>
     <div class="fchips" id="newsChips" style="margin-bottom:10px"></div>
-    <div id="newsList"><p class="note">جارٍ تحميل العناوين…</p></div>
+    <div id="newsList" aria-live="polite"><p class="note">جارٍ تحميل العناوين…</p></div>
   </div>
   <p class="note">العناوين بتتحمّل من RSS الخاص بكل مصدر عبر rss2json، وكل عنوان بيفتح عند مصدره. دي أخبار عامة واقتصادية، مش إفصاحات بورصة، ومفيش تعديل على نصها.</p>
   <div class="panel">
@@ -1515,7 +1516,7 @@ window.MK = [
     c.appendChild(s);
     host.appendChild(c);
     var ld = document.createElement("div");
-    ld.className = "tvload";
+    ld.className = "tvload"; ld.setAttribute("role", "status"); ld.setAttribute("aria-live", "polite");
     ld.innerHTML = '<span class="sp" aria-hidden="true"></span><span>جارٍ تحميل الأسعار من TradingView…</span><small>لو الشبكة أو مانع الإعلانات منعها، هيظهر تنبيه وبديل.</small>';
     host.appendChild(ld);
     var tries = 0;
@@ -1588,8 +1589,10 @@ window.MK = [
     if (window.innerWidth >= 560) buildTape(); else { var t = $("tapeWrap"); if (t) t.innerHTML = ""; }
     buildBoard();
   }
+  var VIEW_TITLE = { markets: "أسعار أسواق العالم", fx: "أسعار العملات", crypto: "العملات الرقمية", news: "الأخبار الاقتصادية", about: "المنهجية والمصادر" };
   function show(v) {
     ["markets", "country", "crypto", "fx", "news", "about"].forEach(function (k) { var el = $("view-" + k); if (el) el.hidden = (k !== v); });
+    document.title = "نبض السوق — " + (VIEW_TITLE[v] || "أسعار أسواق العالم");
     var navKey = (v === "country") ? "markets" : v;
     Array.prototype.forEach.call(document.querySelectorAll("#mainNav button"), function (b) {
       b.setAttribute("aria-selected", b.getAttribute("data-view") === navKey ? "true" : "false");
@@ -1601,7 +1604,13 @@ window.MK = [
     if (v === "fx") fxLoad();
   }
   Array.prototype.forEach.call(document.querySelectorAll("#mainNav button"), function (b) {
-    b.addEventListener("click", function () { show(b.getAttribute("data-view")); });
+    var v0 = b.getAttribute("data-view");
+    b.setAttribute("aria-controls", "view-" + v0);
+    b.addEventListener("click", function () {
+      var v = b.getAttribute("data-view");
+      if (location.hash.replace("#", "") !== v) location.hash = v;
+      else show(v);
+    });
   });
 
   function counts() {
@@ -1678,11 +1687,18 @@ window.MK = [
     var m = MK.filter(function (x) { return x.c === code; })[0];
     if (!m) return;
     var idxList = m.i || [], stk = m.s || [];
+    var ci = MK.map(function (x) { return x.c; }).indexOf(m.c);
+    var prevM = MK[(ci - 1 + MK.length) % MK.length], nextM = MK[(ci + 1) % MK.length];
     $("dHead").innerHTML =
       '<div><h2><span aria-hidden="true">' + flag(m.c) + "</span> " + esc(m.n) + "</h2>" +
       '<div class="sub">' + esc(m.ex) + " • العملة: " + esc(m.cur) + " (" + esc(CURNAME[m.cur] || m.cur) + ")" +
       (idxList.length ? " • المؤشر: " + esc(idxList.map(function (x) { return x[1]; }).join(" / ")) : "") + "</div></div>" +
-      '<div><button class="back" id="backBtn" type="button">رجوع للأسواق</button></div>';
+      '<div class="dnav">' +
+      '<button class="back" type="button" data-goto="' + esc(prevM.c) + '" aria-label="السوق السابق: ' + esc(prevM.n) + '">‹ ' + esc(prevM.n) + "</button>" +
+      '<button class="back" type="button" data-goto="' + esc(nextM.c) + '" aria-label="السوق التالي: ' + esc(nextM.n) + '">' + esc(nextM.n) + " ›</button>" +
+      '<button class="back" id="backBtn" type="button">رجوع للأسواق</button>' +
+      "</div>";
+    document.title = "نبض السوق — " + m.n;
 
     if (m.qw === 0) {
       var stkLinks = (m.s || []).map(function (x) {
@@ -1743,6 +1759,9 @@ window.MK = [
     lastDetail = code;
     if (location.hash !== "#m/" + code) location.hash = "m/" + code;
     $("backBtn").addEventListener("click", function () { lastDetail = null; show("markets"); if (location.hash) location.hash = "markets"; });
+    Array.prototype.forEach.call($("dHead").querySelectorAll("[data-goto]"), function (b) {
+      b.addEventListener("click", function () { detail(b.getAttribute("data-goto")); });
+    });
     renderMacro(m);
   }
 
