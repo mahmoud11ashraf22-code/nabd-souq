@@ -3179,8 +3179,7 @@ function once(attempt) {
 fcFetchChart(c[0]).then(function (closes) {
 var a = analyze(closes);
 if (!a && attempt < 2) { setTimeout(function () { once(attempt + 1); }, 2500); return; }
-if (!a) { fails++; failed.push(c); }
-coinCacheSet(c[0], a);
+if (!a) { fails++; failed.push(c); } else { coinCacheSet(c[0], a); }
 out.push({ c: c, a: a });
 render(out);
 setTimeout(next, 4000);
