@@ -870,6 +870,11 @@ body{font-size:15px}
     <h1>المنهجية والتغطية</h1>
     <p>مصدر كل رقم على الموقع، وتأخيره، وإيه اللي مش موجود.</p>
   </div>
+  <div class="panel" id="healthPanel">
+    <h3><span>حالة المصادر الآن</span><small id="healthWhen">—</small></h3>
+    <div id="healthBox"></div>
+    <button class="back" id="healthRefresh" type="button" style="font-size:13px;margin-top:10px">اقرأ الحالة تاني</button>
+  </div>
   <div class="about-grid">
     <div class="panel">
       <h3><span>مصادر كل قسم</span></h3>
@@ -1698,6 +1703,7 @@ window.MK = [
   }
   var VIEW_TITLE = { markets: "أسعار أسواق العالم", fx: "أسعار العملات", crypto: "العملات الرقمية", news: "الأخبار الاقتصادية", about: "المنهجية والمصادر" };
   function show(v) {
+    if (v === "about") setTimeout(renderHealth, 60);
     ["markets", "country", "crypto", "fx", "news", "about"].forEach(function (k) { var el = $("view-" + k); if (el) el.hidden = (k !== v); });
     if (v !== "country") document.title = "نبض السوق — " + (VIEW_TITLE[v] || "أسعار أسواق العالم");
     var navKey = (v === "country") ? "markets" : v;
@@ -1760,6 +1766,12 @@ window.MK = [
   function grid() {
     if (!dirOpen) return;
     var list = MK.filter(matches);
+    if (!state.favOnly && state.fav.length) {
+      list = list.slice().sort(function (a, b) {
+        var fa = isFav(a.c) ? 0 : 1, fb = isFav(b.c) ? 0 : 1;
+        return fa - fb;
+      });
+    }
     if (!list.length) {
       $("mktGrid").innerHTML = state.favOnly && !state.fav.length
         ? '<p class="note">مفيش أسواق في متابعتك لسه. دوّر على السوق اللي يهمك ودوس النجمة \u2606 جنبه، وهتلاقيه هنا.</p>'
@@ -2050,6 +2062,32 @@ window.MK = [
   }
   var _nr = $("newsRefresh");
   if (_nr) _nr.addEventListener("click", newsRefreshClick);
+  function renderHealth() {
+    var box = $("healthBox"); if (!box) return;
+    var ifr = document.querySelector("#boardWrap iframe");
+    var stockTxt = ifr ? "ويدجت TradingView محمّل في الصفحة" : "مش محمّل دلوقتي — بيتحمّل لما تفتح تبويب الدول";
+    function txt(id) { var el = $(id); return el ? el.textContent.trim() : ""; }
+    var fx = txt("fxStamp");
+    if (!fx || fx === "جارٍ التحميل…") fx = "لسه ما اتحمّلتش — افتح تبويب العملات";
+    var news = txt("newsStamp");
+    if (!news || /جارٍ/.test(news)) news = "لسه ما اتحمّلتش — افتح تبويب الأخبار";
+    var crypto = txt("freshText");
+    if (!crypto || /جارٍ/.test(crypto)) crypto = "جارٍ التحميل…";
+    var rows = [
+      ["أسهم 30 سوقًا", "TradingView — ويدجت رسمي", stockTxt],
+      ["العملات", "open.er-api.com", fx],
+      ["العملات الرقمية", "CoinGecko", crypto],
+      ["الأخبار", "RSS عبر rss2json", news]
+    ];
+    box.innerHTML = rows.map(function (r) {
+      return '<div class="mrow"><span class="k">' + esc(r[0]) +
+        '<br><small style="color:#7f93b0;font-size:11.5px">' + esc(r[1]) + "</small></span>" +
+        '<span class="v" style="font-size:12.5px;max-width:60%">' + esc(r[2]) + "</span></div>";
+    }).join("") + '<p class="note" style="margin-top:8px">الحالة دي بتتقري من الصفحة نفسها لحظة العرض، مش من سجل عندنا. لو مصدر مش محمّل، السطر بيقول كده بدل ما يدّعي إنه شغال.</p>';
+    $("healthWhen").textContent = "اتقروت " + new Date().toLocaleTimeString("en-GB", { hour12: false });
+  }
+  var _hr = $("healthRefresh");
+  if (_hr) _hr.addEventListener("click", renderHealth);
   function renderCoverage() {
     var rows = MK.map(function (m) {
       var idx = (m.i || [])[0] || null;
