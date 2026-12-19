@@ -3569,7 +3569,7 @@ return;
 box.hidden = false;
 document.body.style.overflow = "hidden";
 box.scrollTop = 0;
-var chg = a.chg1 != null ? (a.chg1 >= 0 ? "+" : "") + a.chg1.toFixed(2) + "% آخر يوم" : "—";
+var chg = a.chg1 != null ? '<bdi dir="ltr">' + (a.chg1 >= 0 ? "+" : "") + a.chg1.toFixed(2) + "%</bdi> آخر يوم" : "—";
 var chgCls = a.chg1 != null && a.chg1 < 0 ? "down" : "up";
 function hiLo(arr) { return arr && arr.length ? [Math.max.apply(null, arr), Math.min.apply(null, arr)] : [null, null]; }
 var w7 = hiLo(coinCacheSeries(id, 7)), w30 = hiLo(coinCacheSeries(id, 30)), w365 = hiLo(coinCacheSeries(id, 365));
