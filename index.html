@@ -714,6 +714,7 @@ body{font-size:15px}
         <button class="chip" id="chipAll" type="button" aria-pressed="true">الكل</button>
         <button class="chip" id="chipGainers" type="button" aria-pressed="false">الأكثر ارتفاعًا</button>
         <button class="chip" id="chipLosers" type="button" aria-pressed="false">الأكثر انخفاضًا</button>
+        <button class="chip" id="chipW7" type="button" aria-pressed="false">أعلى 7 أيام</button>
         <button class="chip" id="chipFavs" type="button" aria-pressed="false">متابعتي (0)</button>
       </div>
     </div>
@@ -1151,6 +1152,7 @@ body{font-size:15px}
     if (state.filter === "gainers") list = list.filter(function(c){ return c.chg24 > 0; }).sort(function(a,b){ return b.chg24 - a.chg24; });
     else if (state.filter === "losers") list = list.filter(function(c){ return c.chg24 < 0; }).sort(function(a,b){ return a.chg24 - b.chg24; });
     else if (state.filter === "favs") list = list.filter(function(c){ return isCFav(c.id); });
+    else if (state.filter === "w7") list = list.slice().sort(function(a,b){ var av = a.chg7 == null ? -Infinity : a.chg7, bv = b.chg7 == null ? -Infinity : b.chg7; return bv - av; });
     else {
       var key = state.sort;
       list = list.slice().sort(function(a,b){
@@ -1226,7 +1228,7 @@ body{font-size:15px}
     list.forEach(function(c){
       ch += '<div class="card" data-id="' + esc(c.id) + '" tabindex="0">' +
         '<div class="card-top">' + coinCell(c) + '<span class="price">' + fmtPrice(c.price) + '</span></div>' +
-        '<div class="card-bottom"><span>قيمة سوقية ' + fmtMoney(c.mcap) + '</span><span class="chg ' + cls(c.chg24) + '">' + pct(c.chg24) + '</span></div>' +
+        '<div class="card-bottom"><span>قيمة سوقية ' + fmtMoney(c.mcap) + '</span><span><b class="chg ' + cls(c.chg24) + '" dir="ltr">' + pct(c.chg24) + '</b> <b class="chg7txt ' + cls(c.chg7) + '" dir="ltr" title="تغيّر 7 أيام">' + pct(c.chg7) + '</b></span></div>' +
         (state.open === c.id ? chartPanel(c) : "") +
       '</div>';
     });
@@ -1291,11 +1293,11 @@ body{font-size:15px}
   /* events */
   $("refreshBtn").addEventListener("click", function(){ load(); });
   $("searchInput").addEventListener("input", function(e){ state.query = e.target.value; render(); });
-  var CHIPS = ["All","Gainers","Losers","Favs"];
+  var CHIPS = ["All","Gainers","Losers","W7","Favs"];
   CHIPS.forEach(function(k){
     var el = $("chip" + k); if (!el) return;
     el.addEventListener("click", function(){
-      state.filter = k === "All" ? "all" : (k === "Gainers" ? "gainers" : (k === "Losers" ? "losers" : "favs"));
+      state.filter = k === "All" ? "all" : (k === "Gainers" ? "gainers" : (k === "Losers" ? "losers" : (k === "W7" ? "w7" : "favs")));
       CHIPS.forEach(function(x){ var b = $("chip" + x); if (b) b.setAttribute("aria-pressed", String(x === k)); });
       render();
     });
