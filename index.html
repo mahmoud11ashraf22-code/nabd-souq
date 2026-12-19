@@ -3188,7 +3188,7 @@ if (!a && attempt < 2) { setTimeout(function () { once(attempt + 1); }, 2500); r
 if (!a) { fails++; failed.push(c); } else { coinCacheSet(c[0], a); }
 out.push({ c: c, a: a });
 render(out);
-setTimeout(next, 4000);
+setTimeout(next, 1500);
 }).catch(function (e) {
 FC_PAUSE = Date.now() + 20000;
 var wait = /429/.test(String(e && e.message)) ? 9000 : 3500;
