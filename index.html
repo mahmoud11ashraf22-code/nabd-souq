@@ -3583,7 +3583,7 @@ var cc = up ? "#31d0a5" : "#ff6b81";
 var mnc = cs.length ? Math.min.apply(null, cs) : null, mxc = cs.length ? Math.max.apply(null, cs) : null;
 return cdChart(cs, 120) +
 '<div class="cd-legend"><span><i style="background:' + cc + '"></i>السعر</span><span><i style="background:#7fb3ff"></i>متوسط 20 يوم</span></div>' +
-'<div class="cd-legend" style="justify-content:space-between"><span>أدنى 120 يوم: <b style="color:#cfe0f5">' + (mnc != null ? fmtUsd(mnc) : "—") + '</b></span><span>أعلى 120 يوم: <b style="color:#cfe0f5">' + (mxc != null ? fmtUsd(mxc) : "—") + "</b></span></div>";
+'<div class="cd-legend" style="justify-content:space-between"><span>أدنى 120 يوم: <b dir="ltr" style="color:#cfe0f5;display:inline-block">' + (mnc != null ? fmtUsd(mnc) : "—") + '</b></span><span>أعلى 120 يوم: <b dir="ltr" style="color:#cfe0f5;display:inline-block">' + (mxc != null ? fmtUsd(mxc) : "—") + "</b></span></div>";
 })() +
 '<div class="cd-h">الأرقام</div>' +
 '<div class="cd-grid">' +
