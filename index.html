@@ -1706,7 +1706,7 @@ window.MK = [
     if (v === "about") {
       renderHealth();
       setTimeout(renderHealth, 3000);
-      try { loadNews(); fxLoad(false); } catch (e) {}
+      try { loadNews(); fxLoad(false); if (window.__cryptoStart) window.__cryptoStart(); } catch (e) {}
     }
     ["markets", "country", "crypto", "fx", "news", "about"].forEach(function (k) { var el = $("view-" + k); if (el) el.hidden = (k !== v); });
     if (v !== "country") document.title = "نبض السوق — " + (VIEW_TITLE[v] || "أسعار أسواق العالم");
