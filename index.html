@@ -537,6 +537,9 @@ body{font-size:15px}
   .tvfail strong{font-size:14px}
   .tvfail p{margin:0;font-size:12.5px;line-height:1.7;color:var(--muted);max-width:34em}
   .tvfail a{font-size:13px;font-weight:700;color:#7fe3f0;text-decoration:none}
+  .tvfail-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:4px}
+  .tvfail-actions button{font:inherit;font-size:12.5px;font-weight:700;color:#cfe6ff;background:rgba(127,227,240,.10);border:1px solid rgba(127,227,240,.4);border-radius:999px;padding:7px 14px;cursor:pointer}
+  .tvfail-actions button:hover{background:rgba(127,227,240,.18)}
   .symlinks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
   .symlinks a{font-size:12px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:rgba(255,255,255,.03)}
   .symlinks a:hover{border-color:var(--brand);color:#7fe3f0}
@@ -1694,14 +1697,29 @@ window.MK = [
   function mkByCode(c) { for (var i = 0; i < MK.length; i++) if (MK[i].c === c) return MK[i]; return null; }
   function tvFailHTML(f) {
     f = f || {};
-    return '<div class="tvfail"><strong>' + esc(f.title || "الويدجت مش ظاهر") + "</strong>" +
-      "<p>" + esc(f.body || "شبكتك أو مانع الإعلانات ممكن يكون مانع ويدجت TradingView. جرّب تحديث الصفحة أو افتح المصدر مباشرة.") + "</p>" +
-      (f.href ? '<a href="' + esc(f.href) + '" target="_blank" rel="noopener">' + esc(f.label || "افتح المصدر") + " ↗</a>" : "") +
-      "</div>";
+    var href = f.href || "https://www.tradingview.com/markets/";
+    var label = f.label || "TradingView";
+    return '<div class="tvfail"><strong>' + esc(f.title || "الأسعار مش متاحة دلوقتي") + "</strong>" +
+      "<p>" + esc(f.body || "ويدجت TradingView ما حمّلش في خلال 8 ثواني. غالبًا الشبكة أو مانع الإعلانات بيمنع سيرفرات TradingView، أو المصدر نفسه واقف مؤقتًا. مفيش أرقام بديلة معروضة هنا، فالأسعار مش متاحة لحد ما الويدجت يرجع.") + "</p>" +
+      '<div class="tvfail-actions">' +
+      '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + " ↗</a>" +
+      '<button type="button" data-tvretry>حاول تاني</button>' +
+      "</div></div>";
   }
   window.__tvFailHTML = tvFailHTML;
+  window.__tvWidget = function (h, w, c, ht, f) { return tvWidget(h, w, c, ht, f); };
   function tvWidget(host, widget, cfg, height, fallback) {
     if (!host) return;
+    host.__tvArgs = [host, widget, cfg, height, fallback];
+    if (!host.__tvBound) {
+      host.__tvBound = true;
+      host.addEventListener("click", function (e) {
+        var b = e.target && e.target.closest ? e.target.closest("[data-tvretry]") : null;
+        if (!b) return;
+        var a = host.__tvArgs;
+        if (a) tvWidget(a[0], a[1], a[2], a[3], a[4]);
+      });
+    }
     host.innerHTML = "";
     host.style.height = (height || 460) + "px";
     var c = document.createElement("div");
@@ -1717,20 +1735,20 @@ window.MK = [
     host.appendChild(c);
     var ld = document.createElement("div");
     ld.className = "tvload"; ld.setAttribute("role", "status"); ld.setAttribute("aria-live", "polite");
-    ld.innerHTML = '<span class="sp" aria-hidden="true"></span><span>جارٍ تحميل الأسعار من TradingView…</span><small>لو الشبكة أو مانع الإعلانات منعها، هيظهر تنبيه وبديل.</small>';
+    ld.innerHTML = '<span class="sp" aria-hidden="true"></span><span>جارٍ تحميل الأسعار من TradingView…</span><small>لو ما ظهرتش في 8 ثواني، هيظهر بلوك يقول إن الأسعار مش متاحة مع السبب وبديل.</small>';
     host.appendChild(ld);
-    var tries = 0;
+    var t0 = Date.now();
     var iv = setInterval(function () {
       if (host.querySelector("iframe")) {
         clearInterval(iv);
         if (ld.parentNode) ld.parentNode.removeChild(ld);
         return;
       }
-      if (++tries >= 30) {
+      if (Date.now() - t0 >= 8000) {
         clearInterval(iv);
         host.innerHTML = tvFailHTML(fallback);
       }
-    }, 400);
+    }, 300);
   }
   function symsOf(code, n) {
     var m = mkByCode(code); if (!m) return [];
@@ -2195,7 +2213,10 @@ window.MK = [
   function renderHealth() {
     var box = $("healthBox"); if (!box) return;
     var ifr = document.querySelector("#boardWrap iframe");
-    var stockTxt = ifr ? "ويدجت TradingView محمّل في الصفحة" : "مش محمّل دلوقتي — بيتحمّل لما تفتح تبويب الدول";
+    var failed = document.querySelector("#boardWrap .tvfail");
+    var stockTxt = ifr ? "ويدجت TradingView محمّل في الصفحة"
+      : (failed ? "مش ظاهر — الويدجت ما حمّلش في 8 ثواني (شبكة أو حجب)، وفيه بلوك بديل وزر محاولة تانية"
+                : "مش محمّل دلوقتي — بيتحمّل لما تفتح تبويب الدول");
     function txt(id) { var el = $(id); return el ? el.textContent.trim() : ""; }
     var fx = txt("fxStamp");
     if (!fx || fx === "جارٍ التحميل…") fx = "لسه ما اتحمّلتش — افتح تبويب العملات";
