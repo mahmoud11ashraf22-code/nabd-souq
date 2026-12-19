@@ -3169,13 +3169,8 @@ setTimeout(next, 200);
 return;
 }
 function once(attempt) {
-fetch(url).then(function (r) {
-if (!r.ok) throw new Error("http " + r.status);
-return r.json();
-}).then(function (j) {
-var closes = (j && j.prices ? j.prices : []).map(function (p) { return p[1]; });
+fcFetchChart(c[0]).then(function (closes) {
 var a = analyze(closes);
-if (closes.length > 60) serSet(c[0], closes);
 if (!a && attempt < 2) { setTimeout(function () { once(attempt + 1); }, 2500); return; }
 if (!a) { fails++; failed.push(c); }
 coinCacheSet(c[0], a);
@@ -3214,14 +3209,40 @@ return '<div class="symrow" style="cursor:default"><span class="symname">' + r[0
 }).join("");
 }
 var INFLIGHT = {}, FC_PAUSE = 0;
-function fcFetchChart(id) {
-if (INFLIGHT[id]) return INFLIGHT[id];
-var url = "https://api.coingecko.com/api/v3/coins/" + id + "/market_chart?vs_currency=usd&days=365&interval=daily";
-var pr = fetch(url).then(function (r) {
+var OKX_ID = {
+bitcoin: "BTC-USDT", ethereum: "ETH-USDT", binancecoin: "BNB-USDT", solana: "SOL-USDT",
+ripple: "XRP-USDT", cardano: "ADA-USDT", dogecoin: "DOGE-USDT", tron: "TRX-USDT",
+chainlink: "LINK-USDT", "avalanche-2": "AVAX-USDT", "the-open-network": "TON-USDT",
+litecoin: "LTC-USDT", polkadot: "DOT-USDT", "shiba-inu": "SHIB-USDT", near: "NEAR-USDT",
+aptos: "APT-USDT", arbitrum: "ARB-USDT", monero: "XMR-USDT", stellar: "XLM-USDT",
+"bitcoin-cash": "BCH-USDT", "ethereum-classic": "ETC-USDT", cosmos: "ATOM-USDT",
+algorand: "ALGO-USDT", filecoin: "FIL-USDT"
+};
+function okxCloses(id) {
+var sym = OKX_ID[id];
+if (!sym) return Promise.reject(new Error("no okx symbol"));
+var url = "https://www.okx.com/api/v5/market/history-candles?instId=" + sym + "&bar=1D&limit=300";
+return fetch(url).then(function (r) {
 if (!r.ok) throw new Error("http " + r.status);
 return r.json();
 }).then(function (j) {
-var cl = (j && j.prices ? j.prices : []).map(function (p) { return p[1]; });
+if (!j || j.code !== "0" || !j.data || j.data.length < 60) throw new Error("okx empty");
+var rows = j.data.slice().reverse();
+return rows.map(function (c) { return Number(c[4]); }).filter(function (v) { return v > 0; });
+});
+}
+function cgCloses(id) {
+var url = "https://api.coingecko.com/api/v3/coins/" + id + "/market_chart?vs_currency=usd&days=365&interval=daily";
+return fetch(url).then(function (r) {
+if (!r.ok) throw new Error("http " + r.status);
+return r.json();
+}).then(function (j) {
+return (j && j.prices ? j.prices : []).map(function (p) { return p[1]; });
+});
+}
+function fcFetchChart(id) {
+if (INFLIGHT[id]) return INFLIGHT[id];
+var pr = okxCloses(id).catch(function () { return cgCloses(id); }).then(function (cl) {
 if (cl.length > 60) serSet(id, cl);
 INFLIGHT[id] = null;
 return cl;
@@ -3321,6 +3342,7 @@ var rng = (x.lo != null && x.hi != null) ? fmtUsd(x.lo) + " – " + fmtUsd(x.hi)
 return '<div class="hzb"><div class="hzt">' + hzLabel(x.h) + '</div><div class="hzc ' + cls + '">' + l2 + '</div><div class="hzs">' + acc2 + '</div><div class="hzr">' + rng + "</div></div>";
 }).join("");
 }
+window.__fcChart = fcFetchChart;
 window.__fcHero = renderHero;
 function renderStats() {
 var all = {}, i, id;
@@ -3815,9 +3837,8 @@ if (!miss.length) { log(compareReply(cids[0], cids[1]), "bot"); return; }
 log("بجيب بيانات «" + miss.map(coinName).join("» و«") + "»…", "bot");
 var dn = 0;
 miss.forEach(function (id) {
-fetch("https://api.coingecko.com/api/v3/coins/" + id + "/market_chart?vs_currency=usd&days=365&interval=daily")
-.then(function (res) { return res.json(); })
-.then(function (j) { mem[id] = analyze((j && j.prices ? j.prices : []).map(function (pr) { return pr[1]; })); })
+(window.__fcChart ? window.__fcChart(id) : fetch("https://api.coingecko.com/api/v3/coins/" + id + "/market_chart?vs_currency=usd&days=365&interval=daily").then(function(r){return r.json();}).then(function(j){return (j&&j.prices?j.prices:[]).map(function(p){return p[1];});}))
+.then(function (closes) { mem[id] = analyze(closes); })
 .catch(function () { mem[id] = null; })
 .then(function () {
 if (++dn < miss.length) return;
@@ -3840,12 +3861,8 @@ if (mem[r.id]) { lastAns = { id: r.id }; log(replyForCoin(r.id, mem[r.id]), "bot
 if (busy[r.id]) { log("لحظة، بجيب بيانات «" + c[0] + "»…", "bot"); return; }
 busy[r.id] = true;
 log("بجيب بيانات «" + c[0] + "» وأحسب…", "bot");
-fetch("https://api.coingecko.com/api/v3/coins/" + r.id + "/market_chart?vs_currency=usd&days=365&interval=daily")
-.then(function (res) { return res.json(); })
-.then(function (j) {
-var closes = (j && j.prices ? j.prices : []).map(function (p) { return p[1]; });
-mem[r.id] = analyze(closes);
-})
+(window.__fcChart ? window.__fcChart(r.id) : fetch("https://api.coingecko.com/api/v3/coins/" + r.id + "/market_chart?vs_currency=usd&days=365&interval=daily").then(function(x){return x.json();}).then(function(j){return (j&&j.prices?j.prices:[]).map(function(p){return p[1];});}))
+.then(function (closes) { mem[r.id] = analyze(closes); })
 .catch(function () { mem[r.id] = null; })
 .then(function () {
 busy[r.id] = false;
@@ -3867,9 +3884,8 @@ if (!missing.length) { log(compareReply(ids[0], ids[1]), "bot"); return; }
 log("بجيب بيانات «" + missing.map(coinName).join("» و«") + "»…", "bot");
 var done = 0;
 missing.forEach(function (id) {
-fetch("https://api.coingecko.com/api/v3/coins/" + id + "/market_chart?vs_currency=usd&days=365&interval=daily")
-.then(function (res) { return res.json(); })
-.then(function (j) { mem[id] = analyze((j && j.prices ? j.prices : []).map(function (p) { return p[1]; })); })
+(window.__fcChart ? window.__fcChart(id) : fetch("https://api.coingecko.com/api/v3/coins/" + id + "/market_chart?vs_currency=usd&days=365&interval=daily").then(function(r){return r.json();}).then(function(j){return (j&&j.prices?j.prices:[]).map(function(p){return p[1];});}))
+.then(function (closes) { mem[id] = analyze(closes); })
 .catch(function () { mem[id] = null; })
 .then(function () {
 if (++done < missing.length) return;
