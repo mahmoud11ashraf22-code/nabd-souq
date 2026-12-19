@@ -555,6 +555,11 @@ body{font-size:15px}
 .favstrip .lbl{font-size:12px;color:#9db2cf;font-weight:700}
 .favstrip button{font-family:inherit;font-size:12.5px;font-weight:700;color:#f2c86b;background:rgba(242,200,107,.08);border:1px solid rgba(242,200,107,.35);border-radius:999px;padding:6px 11px;cursor:pointer}
 .favstrip button:hover{background:rgba(242,200,107,.16)}
+.favstrip.recent .lbl{color:#7f93b0}
+.favstrip.recent button{color:#bfe9f4;background:rgba(47,216,234,.07);border-color:rgba(47,216,234,.3)}
+.favstrip.recent button:hover{background:rgba(47,216,234,.16)}
+.favstrip .clr{color:#9db2cf!important;background:none!important;border-color:rgba(120,190,255,.2)!important;font-weight:600!important}
+@media (max-width:560px){.tools .chip{font-size:11.5px;padding:6px 9px}}
 /* ===== spacing: clearance under the sticky header ===== */
 #view-markets .sec-head{padding-top:16px}
 #toTop{position:fixed;bottom:22px;left:16px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(47,216,234,.45);background:rgba(12,24,44,.94);color:#dff9fd;font-size:17px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:55;box-shadow:0 8px 24px rgba(0,0,0,.35)}
@@ -750,6 +755,7 @@ body{font-size:15px}
     <div class="live ok" id="liveChip">ويدجت TradingView</div>
   </div>
   <div class="favstrip" id="favStrip" hidden></div>
+  <div class="favstrip recent" id="recentStrip" hidden></div>
 
   <div class="panel" id="stockPanel">
     <h3><span>أسهم</span><small>أسعار من ويدجت TradingView الرسمي</small></h3>
@@ -1573,6 +1579,28 @@ window.MK = [
       var tx = b.querySelector(".favtxt"); if (tx) tx.textContent = on ? "متابَع" : "متابعة";
     });
   }
+  var RKEY = "nabd.recent.v1";
+  function loadRecent() {
+    try { var a = JSON.parse(localStorage.getItem(RKEY) || "[]"); return Object.prototype.toString.call(a) === "[object Array]" ? a.filter(function (x) { return typeof x === "string"; }) : []; }
+    catch (e) { return []; }
+  }
+  function pushRecent(c) {
+    var a = loadRecent().filter(function (x) { return x !== c && mkByCode(x); });
+    a.unshift(c);
+    a = a.slice(0, 5);
+    try { localStorage.setItem(RKEY, JSON.stringify(a)); } catch (e) {}
+    renderRecentStrip();
+  }
+  function renderRecentStrip() {
+    var box = $("recentStrip"); if (!box) return;
+    var a = loadRecent().filter(function (x) { return mkByCode(x); });
+    if (!a.length) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    box.innerHTML = '<span class="lbl">آخر ما فتحت:</span>' + a.map(function (c) {
+      var m = mkByCode(c);
+      return '<button type="button" data-goto="' + esc(c) + '" aria-label="افتح سوق ' + esc(m.n) + '">' + flag(c) + " " + esc(m.n) + "</button>";
+    }).join("") + '<button type="button" class="clr" data-clearrecent="1">امسح</button>';
+  }
   function renderFavStrip() {
     var box = $("favStrip"); if (!box) return;
     if (!state.fav.length) { box.hidden = true; box.innerHTML = ""; return; }
@@ -1598,12 +1626,20 @@ window.MK = [
     toggleFav(b.getAttribute("data-fav"));
   }, true);
   document.addEventListener("click", function (e) {
-    var b = e.target && e.target.closest ? e.target.closest("#favStrip [data-goto]") : null;
+    var clr = e.target && e.target.closest ? e.target.closest("#recentStrip [data-clearrecent]") : null;
+    if (clr) {
+      e.preventDefault(); e.stopPropagation();
+      try { localStorage.removeItem(RKEY); } catch (er) {}
+      renderRecentStrip();
+      return;
+    }
+    var b = e.target && e.target.closest ? e.target.closest("#favStrip [data-goto], #recentStrip [data-goto]") : null;
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
     detail(b.getAttribute("data-goto"));
   }, true);
   updFavUI();
+  renderRecentStrip();
   function delayLabel(mode) {
     if (!mode) return "تأخير غير معلن";
     if (mode === "streaming") return "مباشر";
@@ -1856,6 +1892,7 @@ window.MK = [
   function detail(code) {
     var m = MK.filter(function (x) { return x.c === code; })[0];
     if (!m) return;
+    pushRecent(code);
     var idxList = m.i || [], stk = m.s || [];
     var ci = MK.map(function (x) { return x.c; }).indexOf(m.c);
     var prevM = MK[(ci - 1 + MK.length) % MK.length], nextM = MK[(ci + 1) % MK.length];
