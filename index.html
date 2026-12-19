@@ -1781,7 +1781,7 @@ window.MK = [
     if (h < 24) return "قبل " + h + " ساعة";
     return "قبل " + Math.round(h / 24) + " يوم";
   }
-  var NEWS = null, newsLang = "all", newsBusy = false;
+  var NEWS = null, NEWS_FAIL = [], newsLang = "all", newsBusy = false;
   function newsChips() {
     var box = $("newsChips"); if (!box) return;
     var opts = [["all", "الكل"], ["عربي", "عربي"], ["إنجليزي", "إنجليزي"]];
@@ -1827,6 +1827,7 @@ window.MK = [
     if (newsLang === "عربي") box.innerHTML = ar || empty;
     else if (newsLang === "إنجليزي") box.innerHTML = en || empty;
     else box.innerHTML = '<div class="newsgrid"><div>' + (ar || empty) + "</div><div>" + (en || empty) + "</div></div>";
+    if (NEWS_FAIL.length) box.insertAdjacentHTML("beforeend", '<p class="note" style="margin-top:12px">مصادر مش راجعة دلوقتي: ' + esc(NEWS_FAIL.join("، ")) + ". العناوين اللي فوق من المصادر الباقية، ومفيش عناوين بديلة من عندنا.</p>");
   }
   function loadNews() {
     var box = $("newsList");
@@ -1848,8 +1849,10 @@ window.MK = [
         return;
       }
       NEWS = ok;
+      NEWS_FAIL = groups.filter(function (g) { return !g.items.length; }).map(function (g) { return g.f.name; });
       renderNewsList();
-      $("newsStamp").textContent = "آخر تحميل " + new Date().toLocaleTimeString("en-GB", { hour12: false });
+      $("newsStamp").textContent = "آخر تحميل " + new Date().toLocaleTimeString("en-GB", { hour12: false }) +
+        " — " + ok.length + " من " + FEEDS.length + " مصادر";
     });
   }
   function renderNews() {
