@@ -2894,6 +2894,22 @@ if (Date.now() - o.at > TTL) return null;
 return o;
 } catch (e) { return null; }
 }
+var COIN_KEY = "nabd.fc.coin.v1";
+function coinCacheGet(id) {
+try {
+var o = JSON.parse(localStorage.getItem(COIN_KEY) || "{}");
+var e = o[id];
+if (!e || !e.at || Date.now() - e.at > TTL) return undefined;
+return e.a;
+} catch (err) { return undefined; }
+}
+function coinCacheSet(id, a) {
+try {
+var o = JSON.parse(localStorage.getItem(COIN_KEY) || "{}");
+o[id] = { at: Date.now(), a: a };
+localStorage.setItem(COIN_KEY, JSON.stringify(o));
+} catch (err) {}
+}
 function writeCache(list) {
 try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), list: list })); } catch (e) {}
 }
@@ -2927,18 +2943,36 @@ return;
 }
 var c = COINS[i++];
 var url = "https://api.coingecko.com/api/v3/coins/" + c[0] + "/market_chart?vs_currency=usd&days=90&interval=daily";
-fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+var cached = coinCacheGet(c[0]);
+if (cached !== undefined) {
+if (!cached) fails++;
+out.push({ c: c, a: cached });
+render(out);
+setTimeout(next, 120);
+return;
+}
+function once(attempt) {
+fetch(url).then(function (r) {
+if (!r.ok) throw new Error("http " + r.status);
+return r.json();
+}).then(function (j) {
 var closes = (j && j.prices ? j.prices : []).map(function (p) { return p[1]; });
 var a = analyze(closes);
+if (!a && attempt < 2) { setTimeout(function () { once(attempt + 1); }, 2500); return; }
 if (!a) fails++;
+coinCacheSet(c[0], a);
 out.push({ c: c, a: a });
+render(out);
+setTimeout(next, 900);
 }).catch(function () {
+if (attempt < 2) { setTimeout(function () { once(attempt + 1); }, 3000); return; }
 fails++;
 out.push({ c: c, a: null });
-}).then(function () {
 render(out);
-setTimeout(next, 250);
+setTimeout(next, 900);
 });
+}
+once(0);
 }
 next();
 }
