@@ -3105,7 +3105,7 @@ aliases = COINS[id][2];
 for (i = 0; i < aliases.length; i++) {
 k = norm(aliases[i]);
 if (!k) continue;
-if (q === k || q.indexOf(k) === 0 || k.indexOf(q) === 0) return { type: "coin", id: id };
+if (q === k || q.indexOf(k) === 0 || k.indexOf(q) === 0 || (k.length >= 4 && q.indexOf(k) >= 0)) return { type: "coin", id: id };
 var d = lev(q, k);
 if (d < bestD) { bestD = d; best = id; }
 }
@@ -3114,7 +3114,7 @@ for (i = 0; i < NO_DATA.length; i++) {
 var al = NO_DATA[i][1];
 for (k = 0; k < al.length; k++) {
 var nk = norm(al[k]);
-if (nk && (q === nk || q.indexOf(nk) === 0 || nk.indexOf(q) === 0 || lev(q, nk) <= 1)) {
+if (nk && (q === nk || q.indexOf(nk) === 0 || nk.indexOf(q) === 0 || (nk.length >= 4 && q.indexOf(nk) >= 0) || lev(q, nk) <= 1)) {
 return { type: "nodata", name: NO_DATA[i][0] };
 }
 }
