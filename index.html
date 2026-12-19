@@ -63,7 +63,6 @@ line-height:1.6;
 a{color:var(--cyan);text-decoration:none}
 a:hover{text-decoration:underline}
 .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
-
 /* ---------- top bar ---------- */
 .topbar{
 position:sticky;top:0;z-index:40;
@@ -99,7 +98,6 @@ transition:transform .15s ease, background .2s ease;
 .btn[disabled]{opacity:.55;cursor:progress}
 .btn.spin svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-
 /* ---------- hero ---------- */
 .hero{
 display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:center;
@@ -123,7 +121,6 @@ border:1px solid var(--line-strong);color:#cfe3ff;background:rgba(20,38,66,.6);
 .globe-dot{animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.globe-orbit,.globe-dot,.dot{animation:none}}
-
 /* ---------- stat cards ---------- */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:30px}
 .stat{
@@ -139,7 +136,6 @@ background:linear-gradient(90deg,var(--cyan),transparent);
 .stat .val{font-size:clamp(18px,2vw,23px);font-weight:900;letter-spacing:.2px}
 .stat .sub{font-size:12px;font-weight:700;margin-top:6px;display:flex;align-items:center;gap:6px}
 .up{color:var(--up)}.down{color:var(--down)}
-
 /* ---------- market ---------- */
 .section-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .section-head h2{margin:0;font-size:20px;font-weight:900}
@@ -159,7 +155,6 @@ border:1px solid var(--line-strong);background:rgba(14,27,49,.7);color:#cfe3ff;
 border-radius:999px;padding:8px 13px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
 }
 .chip[aria-pressed="true"]{background:rgba(47,216,234,.18);border-color:rgba(47,216,234,.6);color:#e6feff}
-
 .table-wrap{
 border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
 background:linear-gradient(180deg,rgba(13,26,47,.92),rgba(9,18,34,.96));
@@ -204,7 +199,6 @@ td{padding:12px 14px;vertical-align:middle}
 .chart-box .facts{grid-template-columns:1fr 1fr;gap:6px 14px;min-width:0}
 .chart-box .facts div{display:flex;flex-direction:column;gap:2px}
 }
-
 /* mobile cards */
 .cards{display:none;gap:12px;grid-template-columns:1fr}
 .card{
@@ -215,7 +209,6 @@ background:linear-gradient(180deg,rgba(16,32,58,.9),rgba(10,20,38,.95));
 .card-top .price{margin-inline-start:auto;font-size:15px}
 .card-bottom{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
 .card-bottom .chg{margin-inline-start:auto;font-size:13px}
-
 /* footer */
 footer{margin:38px 0 26px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
 footer .rows{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
@@ -238,7 +231,6 @@ padding:11px 16px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:v
 opacity:0;pointer-events:none;transition:opacity .25s ease;
 }
 .toast.show{opacity:1}
-
 @media (max-width:960px){
 .hero{grid-template-columns:1fr;padding-top:26px}
 .globe-box{min-height:190px;order:-1}
@@ -267,7 +259,6 @@ border:1px solid var(--line);border-radius:12px;padding:9px 14px;cursor:pointer;
 .nav button .s{display:block;font-size:10.5px;font-weight:600;opacity:.62;margin-top:1px;letter-spacing:0}
 .nav button[aria-selected="true"] .s{opacity:.75}
 .view[hidden]{display:none!important}
-
 /* hero */
 .mkt-hero{padding:6px 0 14px}
 .mkt-hero h1{font-size:clamp(26px,4.4vw,40px);margin:0 0 8px;letter-spacing:-.4px}
@@ -279,11 +270,9 @@ display:flex;flex-direction:column;gap:2px;min-width:118px;
 }
 .mkt-counts .b strong{font-size:22px;color:#eaf2ff;font-variant-numeric:tabular-nums}
 .mkt-counts .b span{font-size:12.5px;color:var(--muted)}
-
 /* tape */
 .tape{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(10,20,40,.6);margin:14px 0 6px;min-height:64px}
 .tape .tv-wrap{height:64px}
-
 /* filters */
 .mkt-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 14px}
 .mkt-tools input[type=search]{
@@ -298,7 +287,6 @@ font-family:inherit;font-size:13.5px;font-weight:600;color:#c8d8ef;background:rg
 border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer
 }
 .fchips button[aria-pressed="true"]{color:#04121c;background:#9be8f2;border-color:#9be8f2}
-
 /* country grid */
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:12px}
 .mcard{
@@ -318,7 +306,6 @@ border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;trans
 .tag.px{color:#8ef0c4;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.10)}
 .tag.lnk{color:#b9c6d8;border-color:rgba(185,198,216,.30);background:rgba(185,198,216,.07)}
 .mcard .codes{font-size:11.5px;color:#8ba2c0;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
-
 /* detail */
 .mdetail{margin-top:8px}
 .dhead{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;
@@ -334,7 +321,6 @@ border-radius:18px;padding:16px 18px;margin-bottom:14px}
 .tv-wrap{min-height:120px;position:relative}
 .tv-wrap .tv-fallback{display:none;padding:14px;font-size:13.5px;color:var(--muted);text-align:center}
 .tv-wrap.dead .tv-fallback{display:block}
-
 /* macro rows */
 .macro{display:flex;flex-direction:column;gap:9px}
 .mrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px dashed rgba(120,190,255,.14);padding-bottom:8px}
@@ -343,7 +329,6 @@ border-radius:18px;padding:16px 18px;margin-bottom:14px}
 .mrow .v{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
 .mrow .y{font-size:11.5px;color:#8ba2c0;margin-inline-start:6px;font-weight:600}
 .up{color:#34d399}.down{color:#ff7b8a}.flat{color:#c8d8ef}
-
 /* reading block */
 .read p{margin:0 0 9px;font-size:13.8px;color:#d5e3f7;line-height:1.75}
 .read ul{margin:0;padding-inline-start:18px;color:#d5e3f7;font-size:13.8px;line-height:1.8}
@@ -358,7 +343,6 @@ font-size:13px;color:#f7e3b6;line-height:1.7
 .srcrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
 .srcrow a{color:#7fe3f0}
 .srcrow a:hover{text-decoration:underline}
-
 /* about */
 .about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .about-grid .panel{margin:0}
@@ -394,7 +378,6 @@ table.cov th{font-size:11px}
 .nav{gap:4px}
 .nav button{padding:7px 8px;font-size:12px;border-radius:10px}
 }
-
 /* quote table */
 .qtab{width:100%;border-collapse:collapse;font-size:13.5px}
 .qtab th{color:#9db2cf;font-weight:700;font-size:12px;text-align:right;padding:6px 4px;border-bottom:1px solid rgba(120,190,255,.18)}
@@ -402,9 +385,7 @@ table.cov th{font-size:11px}
 .qtab tr:first-child td{font-weight:800}
 .mcard .exlink{display:inline-block;margin-top:6px;text-decoration:none}
 .mcard .exlink:hover{text-decoration:underline}
-
 .qtab td:nth-child(3),.qtab td:nth-child(4),.qtab th:nth-child(3),.qtab th:nth-child(4){direction:ltr;text-align:right}
-
 /* news list */
 .newsitem{padding:9px 0;border-bottom:1px solid rgba(120,190,255,.10)}
 .newsitem:last-child{border-bottom:0}
@@ -414,7 +395,6 @@ table.cov th{font-size:11px}
 .newscol h4{margin:6px 0 4px;font-size:13.5px;color:#9fe0ff}
 .newsgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:760px){.newsgrid{grid-template-columns:1fr}}
-
 /* stocks board + fx */
 .qwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .brow{cursor:pointer}
@@ -429,7 +409,6 @@ table.cov th{font-size:11px}
 #stockChips::-webkit-scrollbar{display:none}
 #stockChips button{white-space:nowrap}
 }
-
 /* movers */
 .movers{margin-top:14px;display:flex;flex-direction:column;gap:8px}
 .mvrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -437,13 +416,11 @@ table.cov th{font-size:11px}
 .mv{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12.5px}
 .mvn{color:#dbe7f8}
 .mvp{font-weight:800;direction:ltr}
-
 @media (max-width: 560px){
 .qtab{font-size:12.5px}
 .qtab th,.qtab td{padding:7px 3px}
 .qtab td:nth-child(2){white-space:nowrap}
 }
-
 /* clean section head + compact counters */
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:2px 0 12px;flex-wrap:wrap}
 .sec-head h1{font-size:clamp(22px,3.6vw,30px);margin:0;letter-spacing:-.3px}
@@ -467,7 +444,6 @@ table.cov th{font-size:11px}
 .sec-head .live{font-size:10.5px;padding:5px 9px}
 #stockPanel{padding:12px 10px 6px}
 }
-
 /* ===== v2 skin: calmer surface, clearer hierarchy ===== */
 main{padding-top:6px}
 body{font-size:15px}
@@ -508,7 +484,6 @@ body{font-size:15px}
 .convrow input{width:120px;direction:ltr;text-align:left}
 .convto{font-size:12px;color:#7f95b3}
 .convres{margin-top:10px;font-size:19px;font-weight:800;color:#8fe9f5;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
-
 /* ===== mobile nav: one row, no scroll, no clipping ===== */
 .nav{scrollbar-width:none;-ms-overflow-style:none}
 .nav::-webkit-scrollbar{display:none;height:0}
@@ -522,10 +497,8 @@ body{font-size:15px}
 @media (max-width:380px){
 .nav button{font-size:10.5px;padding:6px 4px}
 }
-
 :focus-visible{outline:2px solid #2fd8ea;outline-offset:2px;border-radius:6px}
 .mcard:focus-visible{outline-offset:3px}
-
 /* ===== crypto hero: match the calmer section scale ===== */
 .hero{padding:14px 0 18px;gap:18px;grid-template-columns:1.3fr .7fr}
 .hero h1{font-size:clamp(22px,3vw,30px);margin:0 0 8px;letter-spacing:-.3px}
@@ -578,6 +551,18 @@ tr.fxsep td{background:rgba(127,227,240,.07);font-size:11.5px;font-weight:800;co
 .fc-range{font-size:12.5px;color:#cfe6ff;margin-bottom:8px;direction:ltr;text-align:right}
 .fc-basis{font-size:12px;line-height:1.8;color:var(--muted);border-top:1px solid rgba(255,255,255,.07);padding-top:8px}
 .fc-note{font-size:11px;color:#7f93b0;margin-top:6px;line-height:1.7}
+.fc-sk{opacity:.72}
+.fc-pill{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:14px;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14)}
+.fc-pill.up{color:#0b1a12;background:linear-gradient(180deg,#4be3a4,#22b57e);border-color:transparent}
+.fc-pill.down{color:#2a0b10;background:linear-gradient(180deg,#ff9aa5,#ef5a6d);border-color:transparent}
+.fc-pill.flat{color:#2a2205;background:linear-gradient(180deg,#ffdd85,#f0b93c);border-color:transparent}
+.fc-prob{font-size:12px;font-weight:800;color:#cfe6ff;background:rgba(127,227,240,.10);border:1px solid rgba(127,227,240,.3);border-radius:999px;padding:4px 10px}
+.fc-bar{position:relative;height:8px;border-radius:999px;background:rgba(255,255,255,.10);margin:10px 0 6px;direction:ltr}
+.fc-bar i{position:absolute;top:-3px;width:3px;height:14px;border-radius:2px;background:#7fe3f0;box-shadow:0 0 8px rgba(127,227,240,.8);transform:translateX(-1.5px)}
+.fc-ends{display:flex;justify-content:space-between;font-size:11.5px;color:#9db2cf;direction:ltr;margin-bottom:8px}
+.fc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.fc-chip{font-size:11px;color:#cfe6ff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:3px 8px;direction:ltr}
+.fc-stale{font-size:11px;color:#ffcf5c;margin-top:4px}
 @media(max-width:560px){.fcgrid{grid-template-columns:1fr}}
 .fclog{max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 8px}
 .fcmsg{max-width:92%;font-size:13px;line-height:1.85;padding:10px 12px;border-radius:14px}
@@ -616,7 +601,6 @@ details.panel[open]{padding-bottom:6px}
 .dirtoggle:hover{border-color:var(--brand)}
 .dirtoggle::after{content:"⌄";display:inline-block;margin-inline-start:8px;color:var(--muted);transition:transform .2s}
 .dirtoggle[aria-expanded="true"]::after{transform:rotate(180deg)}
-
 /* ===== favorites strip ===== */
 .cfav{background:none;border:0;color:#7f93b0;font-size:15px;line-height:1;cursor:pointer;padding:2px 4px;border-radius:7px;font-family:inherit;flex:0 0 auto}
 .cfav[aria-pressed="true"]{color:#f2c86b}
@@ -664,7 +648,6 @@ details.panel[open]{padding-bottom:6px}
 </style>
 </head>
 <body>
-
 <header class="topbar">
 <div class="wrap topbar-in">
 <div class="brand">
@@ -692,13 +675,11 @@ details.panel[open]{padding-bottom:6px}
 </button>
 </div>
 </header>
-
 <main class="wrap view" id="view-crypto" hidden>
 <div id="demoBanner" role="alert">
 <span aria-hidden="true">⚠️</span>
 <span>وضع تجريبي: تعذّر الوصول إلى مصدر الأسعار الآن، والأرقام المعروضة ليست أسعارًا حقيقية.</span>
 </div>
-
 <div class="crypto-top" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 0 0">
 <span class="pill" id="freshness"><span class="dot" id="freshDot"></span><span id="freshText">جارٍ التحديث…</span></span>
 <button class="btn" id="refreshBtn" type="button" aria-label="تحديث أسعار العملات الآن">
@@ -706,7 +687,6 @@ details.panel[open]{padding-bottom:6px}
 تحديث
 </button>
 </div>
-
 <section class="hero">
 <div>
 <h1>العملات الرقمية</h1>
@@ -748,7 +728,6 @@ details.panel[open]{padding-bottom:6px}
 </svg>
 </div>
 </section>
-
 <section class="stats" aria-label="إحصاءات السوق">
 <div class="stat">
 <h3>القيمة السوقية الإجمالية</h3>
@@ -771,7 +750,6 @@ details.panel[open]{padding-bottom:6px}
 <div class="sub muted">على مستوى السوق كله</div>
 </div>
 </section>
-
 <section aria-label="جدول الأسعار">
 <div class="section-head">
 <h2>أكبر العملات</h2>
@@ -790,7 +768,6 @@ details.panel[open]{padding-bottom:6px}
 <button class="chip" id="chipFavs" type="button" aria-pressed="false">متابعتي (0)</button>
 </div>
 </div>
-
 <div class="table-wrap">
 <table id="marketTable">
 <thead>
@@ -809,10 +786,8 @@ details.panel[open]{padding-bottom:6px}
 </tbody>
 </table>
 </div>
-
 <div class="cards" id="cardList"></div>
 </section>
-
 <footer>
 <div class="rows">
 <div>المصادر: <a id="sourceLink" href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> للعملات الرقمية (تحديث تلقائي كل 60 ثانية)، وويدجت TradingView للأسهم، وopen.er-api.com للعملات، وRSS للأخبار. كلها مصادر عامة، وكل رقم في الصفحة جنبه مصدره.</div>
@@ -824,7 +799,6 @@ details.panel[open]{padding-bottom:6px}
 </div>
 </footer>
 </main>
-
 <!-- ===================== الأسهم (قسم الدول) ===================== -->
 <section class="view" id="view-markets">
 <div class="sec-head">
@@ -837,7 +811,6 @@ details.panel[open]{padding-bottom:6px}
 </div>
 <div class="favstrip" id="favStrip" hidden></div>
 <div class="favstrip recent" id="recentStrip" hidden></div>
-
 <div class="panel" id="stockPanel">
 <h3><span>أسهم</span><small>أسعار من ويدجت TradingView الرسمي</small></h3>
 <div class="fchips" id="stockChips" style="margin-bottom:10px"></div>
@@ -845,13 +818,10 @@ details.panel[open]{padding-bottom:6px}
 <div class="tvwrap" id="boardWrap" style="margin-top:10px"></div>
 <p class="note">الأرقام جوه ويدجت TradingView نفسه، وهي الطريقة المسموح بها لعرض بياناتهم في موقع عام. التغيير والتأخير زي ما المصدر بيعرضهم.</p>
 </div>
-
 <div class="mkt-counts" id="mktCounts"></div>
 <div id="movers" class="movers"></div>
-
 <div class="sec-sub">كل الأسواق <span>اضغط أي سوق تشوف أسهمه ومصدره الرسمي</span></div>
 <button class="dirtoggle" id="dirToggle" type="button" aria-expanded="false" aria-controls="dirBody">اعرض دليل الأسواق (52 سوق)</button>
-
 <div id="dirBody" hidden>
 <div class="mkt-tools">
 <input id="mktSearch" type="search" placeholder="ابحث باسم الدولة أو البورصة" aria-label="بحث في الأسواق">
@@ -860,12 +830,10 @@ details.panel[open]{padding-bottom:6px}
 <button class="back" id="pxToggle" type="button" aria-pressed="false" style="font-size:13px">بأسعار فقط (30)</button>
 <button class="back" id="refreshQuotes" type="button" style="font-size:13px">تحديث</button>
 </div>
-
 <div class="mgrid" id="mktGrid"></div>
 <p class="note" id="mktNote"></p>
 </div>
 </section>
-
 <!-- ===================== تفاصيل سوق ===================== -->
 <section class="view" id="view-country" hidden>
 <div class="dhead" id="dHead"></div>
@@ -908,7 +876,6 @@ details.panel[open]{padding-bottom:6px}
 <div class="fchips" id="sibChips"></div>
 </div>
 </section>
-
 <!-- ===================== العملات ===================== -->
 <section class="view" id="view-fx" hidden>
 <div class="mkt-hero">
@@ -954,7 +921,6 @@ details.panel[open]{padding-bottom:6px}
 </div>
 </div>
 </section>
-
 <!-- ===================== الأخبار ===================== -->
 <section class="view" id="view-news" hidden>
 <div class="mkt-hero">
@@ -979,7 +945,6 @@ details.panel[open]{padding-bottom:6px}
 <div id="newsOfficial"></div>
 </div>
 </section>
-
 <!-- ===================== المنهجية ===================== -->
 <!-- ===================== تنبؤ ===================== -->
 <section class="view" id="view-forecast" hidden>
@@ -1012,7 +977,6 @@ details.panel[open]{padding-bottom:6px}
 <p class="note" style="margin-top:10px">مفيش مصدر مجاني بدون مفتاح بيسمح للصفحة تقرا تاريخ مؤشرات البورصات (EGX 30، تاسي، S&amp;P 500…)، فمفيش توقع لهم هنا — وده بدل ما نطلع أرقام من غير بيانات. الأسعار اللحظية للمؤشرات موجودة في ويدجت TradingView في تبويب الدول، والمصدر الرسمي لكل بورصة في صفحتها.</p>
 </div>
 </section>
-
 <section class="view" id="view-about" hidden>
 <div class="mkt-hero">
 <h1>المنهجية والتغطية</h1>
@@ -1064,18 +1028,14 @@ details.panel[open]{padding-bottom:6px}
 </div>
 </div>
 </section>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
 <script>
 (function(){
 "use strict";
-
 var CG_MARKETS = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=24&page=1&sparkline=true&price_change_percentage=24h,7d";
 var CG_GLOBAL  = "https://api.coingecko.com/api/v3/global";
 var PAP_MARKETS = "https://api.coinpaprika.com/v1/tickers?limit=24";
 var PAP_GLOBAL  = "https://api.coinpaprika.com/v1/global";
-
 var REFRESH_MS = 60000;
 var CFKEY = "nabd.coinfav.v1";
 var state = { coins: [], global: null, sort: "mcap", dir: -1, query: "", filter: "all", open: null, source: "CoinGecko", sourceUrl: "https://www.coingecko.com", lastAt: null, demo: false, busy: false,
@@ -1093,9 +1053,7 @@ else { state.fav.splice(i, 1); cSay("اتشال من متابعتك"); }
 try { localStorage.setItem(CFKEY, JSON.stringify(state.fav)); } catch (e) {}
 render();
 }
-
 var $ = function(id){ return document.getElementById(id); };
-
 function fmtMoney(n){
 if (n === null || n === undefined || isNaN(n)) return "—";
 var a = Math.abs(n);
@@ -1118,7 +1076,6 @@ return (n > 0 ? "+" : "") + n.toFixed(2) + "%";
 }
 function cls(n){ return n > 0 ? "up" : (n < 0 ? "down" : "muted"); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
-
 function sparkSVG(points, w, h, positive){
 if (!points || points.length < 2) return '<span class="muted" style="font-size:11px">لا يوجد</span>';
 var min = Math.min.apply(null, points), max = Math.max.apply(null, points);
@@ -1137,7 +1094,6 @@ return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio
 '<path d="' + d + ' L' + w + ' ' + h + ' L0 ' + h + ' Z" fill="url(#' + id + ')"/>' +
 '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 }
-
 function setFreshness(kind, text){
 var dot = $("freshDot");
 dot.className = "dot" + (kind === "demo" ? " demo" : (kind === "stale" ? " stale" : ""));
@@ -1149,7 +1105,6 @@ t.textContent = msg; t.classList.add("show");
 clearTimeout(toast._t);
 toast._t = setTimeout(function(){ t.classList.remove("show"); }, 3200);
 }
-
 function fetchJSON(url, ms){
 var ctrl = new AbortController();
 var timer = setTimeout(function(){ ctrl.abort(); }, ms || 12000);
@@ -1157,7 +1112,6 @@ return fetch(url, {signal: ctrl.signal, headers: {"accept": "application/json"}}
 .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
 .finally(function(){ clearTimeout(timer); });
 }
-
 function fromCoinGecko(){
 return Promise.all([fetchJSON(CG_MARKETS), fetchJSON(CG_GLOBAL)]).then(function(res){
 var rows = res[0], g = res[1] && res[1].data;
@@ -1189,7 +1143,6 @@ updated: g.updated_at
 };
 });
 }
-
 function fromCoinPaprika(){
 return Promise.all([fetchJSON(PAP_MARKETS), fetchJSON(PAP_GLOBAL)]).then(function(res){
 var rows = res[0], g = res[1];
@@ -1213,7 +1166,6 @@ btcDom: g.bitcoin_dominance_percentage, active: g.cryptocurrencies_number, updat
 };
 });
 }
-
 /* clearly-labelled sample data: only used when both live sources fail */
 var DEMO = (function(){
 var base = [
@@ -1239,7 +1191,6 @@ return {id:b[0], name:b[1], symbol:b[2], rank:b[3], image:null, price:b[4], chg2
 global: {cap: 1655e9, capChg: 1.2, vol: 68e9, volChg: -4.0, btcDom: 53.7, active: 20737, updated: null}
 };
 })();
-
 function applyGlobal(g){
 if (!g) return;
 var hasVol = (g.vol != null && g.vol > 0);
@@ -1259,7 +1210,6 @@ volChg.innerHTML = (g.volChg > 0 ? "▲ " : "▼ ") + pct(Math.abs(g.volChg)) + 
 } else { volChg.className = "sub muted"; volChg.innerHTML = hasVol ? "&nbsp;" : '<span class="muted">المصدر مش راجع رقم الحجم دلوقتي</span>'; }
 $("statDomSub").textContent = "من إجمالي القيمة السوقية";
 }
-
 function visible(){
 var q = state.query.trim().toLowerCase();
 var list = state.coins.filter(function(c){
@@ -1280,7 +1230,6 @@ return (av - bv) * state.dir;
 }
 return list;
 }
-
 function coinCell(c){
 var img = c.image
 ? '<img src="' + esc(c.image) + '" alt="" loading="lazy" width="26" height="26">'
@@ -1288,7 +1237,6 @@ var img = c.image
 var star = '<button class="cfav" type="button" data-coinfav="' + esc(c.id) + '" aria-pressed="' + (isCFav(c.id) ? "true" : "false") + '" aria-label="' + (isCFav(c.id) ? "شيل من متابعتك" : "ضيف لمتابعتك") + '">' + (isCFav(c.id) ? "\u2605" : "\u2606") + "</button>";
 return '<div class="coin">' + star + img + '<div><div class="nm">' + esc(c.name) + '</div><div class="sym">' + esc(c.symbol) + '</div></div></div>';
 }
-
 function chartPanel(c){
 var pts = c.spark || [];
 var w = 620, h = 120, d = "";
@@ -1316,7 +1264,6 @@ return '<div class="chart-box"><div><h4>' + esc(c.name) + ' — آخر 7 أيا�
 '<div><span class="muted">آخر تحديث</span><b style="font-size:11.5px">' + (c.updated ? new Date(c.updated).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", hour12:false}) : "—") + '</b></div>' +
 '</div></div>';
 }
-
 function updateFavChip(){
 var fv = $("chipFavs"); if (!fv) return;
 var n = state.fav.length;
@@ -1324,19 +1271,16 @@ fv.textContent = window.innerWidth <= 430 ? "★ " + n : "متابعتي (" + n 
 fv.setAttribute("aria-label", "متابعتي (" + n + ")");
 }
 window.addEventListener("resize", function(){ updateFavChip(); });
-
 function render(){
 updateFavChip();
 var list = visible();
 var body = $("tableBody");
 var cards = $("cardList");
-
 if (!list.length){
 body.innerHTML = '<tr><td colspan="7" class="muted" style="padding:26px;text-align:center">لا توجد عملة مطابقة للبحث.</td></tr>';
 cards.innerHTML = '<div class="card muted">لا توجد عملة مطابقة للبحث.</div>';
 return;
 }
-
 var html = "";
 list.forEach(function(c){
 html += '<tr data-id="' + esc(c.id) + '" tabindex="0">' +
@@ -1353,7 +1297,6 @@ html += '<tr class="chart-row"><td colspan="7">' + chartPanel(c) + '</td></tr>';
 }
 });
 body.innerHTML = html;
-
 var ch = "";
 list.forEach(function(c){
 ch += '<div class="card" data-id="' + esc(c.id) + '" tabindex="0">' +
@@ -1364,18 +1307,15 @@ ch += '<div class="card" data-id="' + esc(c.id) + '" tabindex="0">' +
 });
 cards.innerHTML = ch;
 }
-
 function toggle(id){
 state.open = (state.open === id) ? null : id;
 render();
 }
-
 function markSource(){
 $("sourceBadge").textContent = "المصدر: " + state.source;
 $("sourceLink").textContent = state.source;
 $("sourceLink").href = state.sourceUrl || "https://www.coingecko.com";
 }
-
 var cryptoStarted = false;
 function load(opts){
 if (state.busy) return;
@@ -1383,7 +1323,6 @@ state.busy = true;
 var btn = $("refreshBtn");
 btn.disabled = true; btn.classList.add("spin");
 if (!opts || !opts.silent) setFreshness("live", "جارٍ التحديث…");
-
 fromCoinGecko().catch(function(){ return fromCoinPaprika(); }).then(function(data){
 state.coins = data.coins;
 state.global = data.global;
@@ -1419,7 +1358,6 @@ state.busy = false;
 btn.disabled = false; btn.classList.remove("spin");
 });
 }
-
 /* events */
 $("refreshBtn").addEventListener("click", function(){ load(); });
 $("searchInput").addEventListener("input", function(e){ state.query = e.target.value; render(); });
@@ -1462,7 +1400,6 @@ document.addEventListener("visibilitychange", function(){
 if (cryptoStarted && !document.hidden && state.lastAt && (Date.now() - state.lastAt > REFRESH_MS)) load({silent:true});
 });
 setInterval(function(){ if (cryptoStarted && !document.hidden && !state.demo) load({silent:true}); }, REFRESH_MS);
-
 function cryptoStart(){
 if (cryptoStarted) return;
 cryptoStarted = true;
@@ -1480,209 +1417,157 @@ window.MK = [
 {c:"EG",n:"مصر",r:"me",ex:"البورصة المصرية",cur:"EGP",wb:"EGY",o:"https://www.egx.com.eg",d:["https://www.egx.com.eg/en/prices.aspx","https://www.egx.com.eg/en/MarketSummry.aspx"],dn:["أسعار اليوم — مراقبة السوق","ملخص السوق اليومي"],
 i:[["EGX:EGX30","EGX 30"]],
 s:[["EGX:COMI","البنك التجاري الدولي"],["EGX:ETEL","المصرية للاتصالات"],["EGX:HRHO","إي إف جي القابضة"],["EGX:SWDY","السويدي إليكتريك"],["EGX:TMGH","طلعت مصطفى"],["EGX:ABUK","أبو قير للأسمدة"],["EGX:EAST","الشرقية إيسترن كومباني"],["EGX:ORAS","أوراسكوم للإنشاء"],["EGX:SKPC","سيدي كرير للبتروكيماويات"],["EGX:MFPC","موبكو للأسمدة"]]},
-
 {c:"SA",qw:0,n:"السعودية",r:"me",ex:"السوق المالية السعودية (تداول)",cur:"SAR",wb:"SAU",o:"https://www.saudiexchange.sa",d:["https://www.saudiexchange.sa/wps/portal/tadawul/market-prices/equities"],dn:["أسعار الأسهم — السوق الرسمي"],b:1,
 i:[["TADAWUL:TASI","تاسي"]],
 s:[["TADAWUL:2222","أرامكو السعودية"],["TADAWUL:1120","مصرف الراجحي"],["TADAWUL:2010","سابك"],["TADAWUL:7010","الاتصالات السعودية"],["TADAWUL:1180","البنك الأهلي السعودي"],["TADAWUL:2280","المراعي"],["TADAWUL:1211","معادن"],["TADAWUL:2082","أكوا باور"],["TADAWUL:1010","بنك الرياض"]]},
-
 {c:"US",wIdx:0,n:"الولايات المتحدة",r:"am",ex:"ناسداك ونيويورك",cur:"USD",wb:"USA",o:"https://www.nyse.com",d:["https://www.nasdaq.com/market-activity/stocks/aapl","https://www.sec.gov/edgar/search/"],dn:["صفحة سعر السهم على ناسداك","بحث الإفصاحات الرسمية SEC EDGAR"],
 i:[["SP:SPX","S&P 500"],["DJ:DJI","داو جونز"],["NASDAQ:NDX","ناسداك 100"]],
 s:[["NASDAQ:AAPL","أبل"],["NASDAQ:MSFT","مايكروسوفت"],["NASDAQ:NVDA","إنفيديا"],["NASDAQ:AMZN","أمازون"],["NASDAQ:GOOGL","ألفابت"],["NASDAQ:META","ميتا"],["NASDAQ:TSLA","تسلا"],["NASDAQ:AVGO","برودكوم"],["NYSE:JPM","جيه بي مورجان"],["NYSE:V","فيزا"]]},
-
 {c:"AE",qw:0,n:"الإمارات",r:"me",ex:"سوق دبي وسوق أبوظبي",cur:"AED",wb:"ARE",o:"https://www.dfm.ae",b:1,
 i:[["DFM:DFMGI","مؤشر سوق دبي"],["ADX:FADGI","مؤشر سوق أبوظبي"]],
 s:[["DFM:EMAAR","إعمار العقارية"],["DFM:EMIRATESNBD","بنك الإمارات دبي الوطني"],["DFM:DIB","بنك دبي الإسلامي"],["ADX:FAB","بنك أبوظبي الأول"],["ADX:EAND","إي آند"],["ADX:ADCB","بنك أبوظبي التجاري"],["ADX:IHC","القابضة الدولية"],["DFM:DEWA","ديوا (كهرباء ومياه دبي)"],["DFM:DU","دو (اتصالات الإمارات)"],["DFM:MASQ","بنك المشرق"]]},
-
 {c:"QA",qw:0,n:"قطر",r:"me",ex:"بورصة قطر",cur:"QAR",wb:"QAT",o:"https://www.qe.com.qa",
 i:[["QSE:GNRI","مؤشر بورصة قطر"]],
 s:[["QSE:QNBK","بنك قطر الوطني"],["QSE:IQCD","صناعات قطر"],["QSE:QEWS","الكهرباء والماء القطرية"],["QSE:CBQK","البنك التجاري القطري"],["QSE:QIBK","بنك قطر الإسلامي"],["QSE:ORDS","أوريدو"],["QSE:ERES","إزدان القابضة"],["QSE:QGTS","ناقلات"],["QSE:MARK","مصرف الريان"]]},
-
 {c:"KW",n:"الكويت",r:"me",ex:"بورصة الكويت",cur:"KWD",wb:"KWT",o:"https://www.boursakuwait.com.kw",b:1,
 i:[["KSE:BKP","مؤشر السوق الأول"]],
 s:[["KSE:NBK","بنك الكويت الوطني"],["KSE:ZAIN","زين"],["KSE:KFH","بيت التمويل الكويتي"],["KSE:BOUBYAN","بنك بوبيان"],["KSE:MABANEE","مباني"],["KSE:GBK","بنك الخليج"],["KSE:WARBABANK","بنك وربة"],["KSE:CBK","البنك التجاري الكويتي"]]},
-
 {c:"OM",qw:0,n:"عُمان",r:"me",ex:"بورصة مسقط",cur:"OMR",wb:"OMN",o:"https://www.msx.om",
 i:[["MSX:MSX30","مؤشر مسقط 30"]],
 s:[["MSX:BKMB","بنك مسقط"],["MSX:OQGN","أوكيو للغاز"],["MSX:OQEP","أوكيو للاستكشاف والإنتاج"],["MSX:BKSB","بنك صحار الدولي"],["MSX:OMIF","عمان الهند للأسمدة"],["MSX:ASCO","أسيد للشحن"],["MSX:OTEL","عمانتل"],["MSX:NBOB","بنك عمان الوطني"]]},
-
 {c:"MA",n:"المغرب",r:"me",ex:"الدار البيضاء",cur:"MAD",wb:"MAR",o:"https://www.casablanca-bourse.com",
 i:[["CSEMA:MASI","مازي"]],
 s:[["CSEMA:IAM","اتصالات المغرب"],["CSEMA:ATW","التجاري وفا بنك"],["CSEMA:BCP","البنك الشعبي"],["CSEMA:MNG","مناجم"],["CSEMA:MSA","مرسى المغرب"],["CSEMA:BOA","بنك أفريقيا"],["CSEMA:LHM","هولسيم المغرب"],["CSEMA:TQM","طاقة المغرب"]]},
-
 {c:"KE",qw:0,n:"كينيا",r:"me",ex:"بورصة نيروبي",cur:"KES",wb:"KEN",o:"https://www.nse.co.ke",
 i:[],
 s:[["NSEKE:SCOM","سافاري كوم"],["NSEKE:KCB","بنك كينيا التجاري"],["NSEKE:EQTY","إيكويتي جروب"],["NSEKE:EABL","شرق أفريقيا للجعة"],["NSEKE:COOP","بنك التعاون الكيني"],["NSEKE:KPC","خط أنابيب كينيا"],["NSEKE:ABSA","بنك أبسا كينيا"],["NSEKE:NCBA","مجموعة إن سي بي إيه"]]},
-
 {c:"TR",qw:0,n:"تركيا",r:"me",ex:"بورصة إسطنبول",cur:"TRY",wb:"TUR",o:"https://www.borsaistanbul.com",
 i:[["BIST:XU100","بيست 100"]],
 s:[["BIST:THYAO","الخطوط التركية"],["BIST:ASELS","أسلسان"],["BIST:GARAN","بنك غارانتي"],["BIST:BIMAS","بي إم"],["BIST:KCHOL","كوتش القابضة"],["BIST:EREGL","إردمير"],["BIST:SISE","شيشه جام"],["BIST:QNBTR","بنك قطر الوطني تركيا"],["BIST:TUPRS","تورباس"],["BIST:ENKAI","إنكا للإنشاء"]]},
-
 {c:"GB",qw:0,n:"بريطانيا",r:"eu",ex:"بورصة لندن",cur:"GBP",wb:"GBR",o:"https://www.londonstockexchange.com/indices/ftse-100",
 i:[["FTSE:UKX","فوتسي 100"]],
 s:[["LSE:SHEL","شل"],["LSE:AZN","أسترازينيكا"],["LSE:HSBA","إتش إس بي سي"],["LSE:ULVR","يونيليفر"],["LSE:RIO","ريو تينتو"],["LSE:GSK","جي إس كي"],["LSE:BATS","بريتيش أمريكان توباكو"],["LSE:BARC","باركليز"],["LSE:DGE","دياجيو"]]},
-
 {c:"DE",n:"ألمانيا",r:"eu",ex:"بورصة فرانكفورت (Xetra)",cur:"EUR",wb:"DEU",o:"https://www.xetra.com",
 i:[["XETR:DAX","داكس 40"]],
 s:[["XETR:SAP","ساب"],["XETR:SIE","سيمنز"],["XETR:ALV","أليانز"],["XETR:BMW","بي إم دبليو"],["XETR:VOW3","فولكس فاجن"],["XETR:DTE","دويتشه تيليكوم"],["XETR:BAS","باسف"],["XETR:MBG","مرسيدس بنز"],["XETR:DBK","دويتشه بنك"],["XETR:IFX","إنفينيون"]]},
-
 {c:"FR",n:"فرنسا",r:"eu",ex:"يورونكست باريس",cur:"EUR",wb:"FRA",o:"https://www.euronext.com",
 i:[["EURONEXT:PX1","كاك 40"]],
 s:[["EURONEXT:MC","إل في إم إتش"],["EURONEXT:TTE","توتال إنرجي"],["EURONEXT:SAN","سانوفي"],["EURONEXT:BNP","بي إن بي باريبا"],["EURONEXT:OR","لوريال"]]},
-
 {c:"NL",n:"هولندا",r:"eu",ex:"يورونكست أمستردام",cur:"EUR",wb:"NLD",o:"https://www.euronext.com",
 i:[["EURONEXT:AEX","إيه إي إكس"]],
 s:[["EURONEXT:ASML","إيه إس إم إل"],["EURONEXT:INGA","آي إن جي"],["EURONEXT:HEIA","هاينكن"],["EURONEXT:ADYEN","أدين"]]},
-
 {c:"ES",n:"إسبانيا",r:"eu",ex:"البورصة الإسبانية",cur:"EUR",wb:"ESP",o:"https://www.bolsasymercados.es",
 i:[["BME:IBC","إيبكس 35"]],
 s:[["BME:SAN","سانتاندير"],["BME:ITX","إنديتكس"],["BME:IBE","إيبيردرولا"],["BME:BBVA","بي بي في إيه"],["BME:CABK","كايكسا بنك"]]},
-
 {c:"IT",n:"إيطاليا",r:"eu",ex:"بورصة ميلانو",cur:"EUR",wb:"ITA",o:"https://www.borsaitaliana.it",
 i:[],
 s:[["MIL:ENI","إني"],["MIL:ISP","إنتيزا سان باولو"],["MIL:UCG","يونيكريديت"],["MIL:ENEL","إينيل"],["MIL:STLAM","ستيلانتس"],["MIL:G","جنرالي"],["MIL:RACE","فيراري"],["MIL:STMMI","إس تي ميكروإلكترونيكس"],["MIL:PST","البريد الإيطالي"]]},
-
 {c:"CH",n:"سويسرا",r:"eu",ex:"SIX السويسرية",cur:"CHF",wb:"CHE",o:"https://www.six-group.com",
 i:[["SIX:SMI","إس إم آي"]],
 s:[["SIX:NESN","نستله"],["SIX:NOVN","نوفارتس"],["SIX:UBSG","يو بي إس"],["SIX:ZURN","زيوريخ للتأمين"]]},
-
 {c:"SE",n:"السويد",r:"eu",ex:"ناسداك ستوكهولم",cur:"SEK",wb:"SWE",o:"https://www.nasdaqomxnordic.com",
 i:[["OMXSTO:OMXS30","أو إم إكس 30"]],
 s:[["OMXSTO:VOLV_B","فولفو"],["OMXSTO:ABB","إيه بي بي"],["OMXSTO:INVE_B","إنفستور ب"],["OMXSTO:INVE_A","إنفستور أ"],["OMXSTO:ATCO_B","أطلس كوبكو ب"]]},
-
 {c:"NO",n:"النرويج",r:"eu",ex:"أوسلو بورس",cur:"NOK",wb:"NOR",o:"https://www.euronext.com/en/markets/oslo",
 i:[["OSL:OSEBX","أوسيبكس"]],
 s:[["OSL:EQNR","إكوينور"],["OSL:DNB","دي إن بي"],["OSL:TEL","تيلينور"],["OSL:NHY","نورسك هيدرو"],["OSL:KOG","كونجسبرج جروب"],["OSL:AKRBP","أكر بي بي"],["OSL:GJF","جينسيديج فورسيكرينج"],["OSL:VAR","فار إنرجي"]]},
-
 {c:"DK",n:"الدنمارك",r:"eu",ex:"ناسداك كوبنهاجن",cur:"DKK",wb:"DNK",o:"https://www.nasdaqomxnordic.com",
 i:[["OMXCOP:OMXC25","أو إم إكس سي 25"]],
 s:[["OMXCOP:NOVO_B","نوفو نورديسك"],["OMXCOP:MAERSK_B","ميرسك"],["OMXCOP:DSV","دي إس في"],["OMXCOP:ORSTED","أورستد"],["OMXCOP:NDA_DK","بنك نورديا"],["OMXCOP:MAERSK_A","ميرسك أ"],["OMXCOP:DANSKE","دانسكه بنك"],["OMXCOP:GMAB","جينماب"],["OMXCOP:NSIS_B","نوفونيسيس ب"]]},
-
 {c:"FI",n:"فنلندا",r:"eu",ex:"ناسداك هلسنكي",cur:"EUR",wb:"FIN",o:"https://www.nasdaqomxnordic.com",
 i:[["OMXHEX:OMXH25","أو إم إكس إتش 25"]],
 s:[["OMXHEX:NOKIA","نوكيا"],["OMXHEX:NESTE","نيستي"],["OMXHEX:FORTUM","فورتوم"],["OMXHEX:UPM","يوبي إم"],["OMXHEX:NDA_FI","بنك نورديا"],["OMXHEX:ERIBR","إريكسون ب"],["OMXHEX:KNEBV","كوني"],["OMXHEX:SAMPO","سامبو"],["OMXHEX:TELIA1","تليا"]]},
-
 {c:"PL",n:"بولندا",r:"eu",ex:"بورصة وارسو",cur:"PLN",wb:"POL",o:"https://www.gpw.pl",
 i:[["GPW:WIG20","فيج 20"]],
 s:[["GPW:PKN","أورلن"],["GPW:PKO","بي كيه أو"],["GPW:PZU","بي زو يو"],["GPW:KGH","كيه جي إتش إم"],["GPW:DNP","دينو"]]},
-
 {c:"GR",n:"اليونان",r:"eu",ex:"بورصة أثينا",cur:"EUR",wb:"GRC",o:"https://www.athexgroup.gr",
 i:[["ATHEX:GD","مؤشر أثينا المركب"]],
 s:[["ATHEX:ETE","البنك الوطني اليوناني"],["ATHEX:OPAP","أوباب"],["ATHEX:PPC","شركة الكهرباء"],["ATHEX:ALPHA","ألفا بنك"],["ATHEX:EEE","كوكاكولا إتش بي سي"],["ATHEX:EUROB","يوروبانك"],["ATHEX:TPEIR","بنك بيرايوس"],["ATHEX:HTO","هيلينيك تيليكوم"],["ATHEX:ALWN","ألوين"]]},
-
 {c:"PT",n:"البرتغال",r:"eu",ex:"يورونكست لشبونة",cur:"EUR",wb:"PRT",o:"https://www.euronext.com",
 i:[["EURONEXT:PSI20","بي إس آي 20"]],
 s:[["EURONEXT:EDP","إي دي بي"],["EURONEXT:GALP","غالب إنرجيا"],["EURONEXT:JMT","جيرونيمو مارتينز"],["EURONEXT:SON","سوناي"]]},
-
 {c:"BE",n:"بلجيكا",r:"eu",ex:"يورونكست بروكسل",cur:"EUR",wb:"BEL",o:"https://www.euronext.com",
 i:[["EURONEXT:BEL20","بي إل 20"]],
 s:[["EURONEXT:ABI","إيه بي إنبيف"],["EURONEXT:KBC","كيه بي سي"],["EURONEXT:UCB","يو سي بي"],["EURONEXT:UMI","أوميكور"]]},
-
 {c:"AT",n:"النمسا",r:"eu",ex:"بورصة فيينا",cur:"EUR",wb:"AUT",o:"https://www.wienerborse.at",
 i:[["VIE:ATX","إيه تي إكس"]],
 s:[["VIE:EBS","إرستي"],["VIE:OMV","أو إم في"],["VIE:VOE","فوست ألبين"],["VIE:ANDR","أندريتز"]]},
-
 {c:"RU",n:"روسيا",r:"eu",ex:"بورصة موسكو",cur:"RUB",wb:"RUS",o:"https://www.moex.com",
 i:[["MOEX:IMOEX","مؤشر موسكو"]],
 s:[["MOEX:SBER","سبيربنك"],["MOEX:GAZP","جازبروم"],["MOEX:LKOH","لوك أويل"],["MOEX:ROSN","روسنفت"]]},
-
 {c:"JP",qw:0,n:"اليابان",r:"as",ex:"بورصة طوكيو",cur:"JPY",wb:"JPN",o:"https://www.jpx.co.jp/english/markets/indices/",
 i:[["TVC:NI225","نيكاي 225"]],
 s:[["TSE:7203","تويوتا"],["TSE:6758","سوني"],["TSE:9984","سوفت بانك"],["TSE:6861","كينس"],["TSE:8306","ميتسوبيشي يو إف جي"],["TSE:9432","إن تي تي"]]},
-
 {c:"CN",n:"الصين",r:"as",ex:"شنغهاي وشنتشن",cur:"CNY",wb:"CHN",o:"http://www.sse.com.cn",
 i:[["SSE:000001","شنغهاي المركب"],["SZSE:399001","شنتشن المركب"]],
 s:[["SSE:601398","آي سي بي سي"],["SSE:600519","موتاي"],["SSE:601318","بينج آن"],["SSE:600036","بنك ميرشانتس"],["SZSE:000858","ووليانجيه"],["SZSE:300750","كاتل"],["SSE:688825","سي إم إكس"],["SSE:601288","البنك الزراعي الصيني"],["SSE:601939","بنك التعمير الصيني"],["SSE:601857","بتروتشاينا"]]},
-
 {c:"HK",qw:0,n:"هونغ كونغ",r:"as",ex:"بورصة هونغ كونغ",cur:"HKD",wb:"HKG",o:"https://www.hkex.com.hk",
 i:[["TVC:HSI","هانغ سينغ"]],
 s:[["HKEX:700","تينسنت"],["HKEX:9988","علي بابا"],["HKEX:1299","إيه آي إيه"],["HKEX:3690","ميتوان"],["HKEX:5","إتش إس بي سي"],["HKEX:941","تشاينا موبايل"]]},
-
 {c:"TW",qw:0,n:"تايوان",r:"as",ex:"بورصة تايوان",cur:"TWD",wb:"TWN",o:"https://www.twse.com.tw",
 i:[],
 s:[["TWSE:2330","تي إس إم سي"],["TWSE:2317","هون هاي"],["TWSE:2412","تشونغهوا تيليكوم"],["TWSE:2454","ميدياتك"],["TWSE:2881","فوبون"],["TWSE:2308","دلتا إلكترونيكس"],["TWSE:3711","إيه إس إي تكنولوجي"],["TWSE:2882","كاثاي فاينانشال"],["TWSE:1301","فورموزا بلاستيكس"]]},
-
 {c:"KR",qw:0,n:"كوريا الجنوبية",r:"as",ex:"بورصة كوريا",cur:"KRW",wb:"KOR",o:"https://www.krx.co.kr",b:1,
 i:[["KRX:KOSPI","كوسبي"]],
 s:[["KRX:005930","سامسونج"],["KRX:000660","إس كي هاينكس"],["KRX:005380","هيونداي موتور"],["KRX:035420","نافير"],["KRX:051910","إل جي كيم"],["KRX:000270","كيا موتورز"],["KRX:402340","إس كي سكوير"],["KRX:373220","إل جي إنرجي سوليوشن"],["KRX:068270","سلتريون"],["KRX:009150","سامسونج إلكترو-ميكانيكس"]]},
-
 {c:"IN",n:"الهند",r:"as",ex:"بورصة الهند الوطنية",cur:"INR",wb:"IND",o:"https://www.nseindia.com",b:1,
 i:[["NSE:NIFTY","نيفتي 50"],["BSE:SENSEX","سينسكس"]],
 s:[["NSE:RELIANCE","ريلاينس"],["NSE:TCS","تي سي إس"],["NSE:HDFCBANK","بنك إتش دي إف سي"],["NSE:INFY","إنفوسيس"],["NSE:ICICIBANK","آي سي آي سي آي"],["NSE:SBIN","بنك الدولة الهندي"],["NSE:BHARTIARTL","بهارتي أيرتل"],["NSE:JPL","جيو بلاتفورمز"],["NSE:BAJFINANCE","باجاج فاينانس"],["NSE:LT","لارسن أند توبرو"]]},
-
 {c:"PK",qw:0,n:"باكستان",r:"as",ex:"بورصة كراتشي",cur:"PKR",wb:"PAK",o:"https://www.psx.com.pk",
 i:[["PSX:KSE100","كيه إس إي 100"]],
 s:[["PSX:OGDC","أو جي دي سي"],["PSX:LUCK","لاكي سمنت"],["PSX:MCB","إم سي بي بنك"],["PSX:MEBL","ميزان بنك"],["PSX:FFC","فوجي للأسمدة"],["PSX:MARI","ماري إنرجيز"],["PSX:UBL","بنك المتحدة"],["PSX:PPL","باكستان بتروليوم"]]},
-
 {c:"SG",qw:0,n:"سنغافورة",r:"as",ex:"بورصة سنغافورة",cur:"SGD",wb:"SGP",o:"https://www.sgx.com",
 i:[],
 s:[["SGX:D05","دي بي إس"],["SGX:O39","أو سي بي سي"],["SGX:U11","يونايتد أوفرسيز بنك"],["SGX:Z74","سينجتل"],["SGX:9CI","كابيتالاند للاستثمار"]]},
-
 {c:"MY",qw:0,n:"ماليزيا",r:"as",ex:"بورصة ماليزيا",cur:"MYR",wb:"MYS",o:"https://www.bursamalaysia.com",b:1,
 i:[["FTSEMYX:FBMKLCI","كيه إل سي آي"]],
 s:[["MYX:MAYBANK","مايبانك"],["MYX:PBBANK","بابليك بنك"],["MYX:TENAGA","تيناجا"],["MYX:CIMB","سي آي إم بي"],["MYX:IHH","آي إتش إتش"],["MYX:AXIATA","أكسياتا"],["MYX:PMETAL","بريس ميتال"],["MYX:HLBANK","هونج ليونج بنك"],["MYX:SDG","إس دي جوثري"]]},
-
 {c:"ID",n:"إندونيسيا",r:"as",ex:"بورصة إندونيسيا",cur:"IDR",wb:"IDN",o:"https://www.idx.co.id",b:1,
 i:[["IDX:COMPOSITE","المؤشر المركب"]],
 s:[["IDX:BBCA","بي سي إيه"],["IDX:BBRI","بي آر آي"],["IDX:TLKM","تيلكوم"],["IDX:ASII","أسترا"],["IDX:BMRI","مانديري"],["IDX:BREN","باريتو رينيوابلز"],["IDX:DCII","دي سي آي إندونيسيا"],["IDX:AMMN","أمان مينيرال"],["IDX:BYAN","بيان ريسورسز"]]},
-
 {c:"TH",qw:0,n:"تايلاند",r:"as",ex:"بورصة تايلاند",cur:"THB",wb:"THA",o:"https://www.set.or.th",
 i:[["SET:SET","مؤشر تايلاند"]],
 s:[["SET:PTT","بي تي تي"],["SET:AOT","مطارات تايلاند"],["SET:CPALL","سي بي آل"],["SET:KBANK","كيه بنك"],["SET:ADVANC","إيه آي إس"]]},
-
 {c:"PH",qw:0,n:"الفلبين",r:"as",ex:"بورصة الفلبين",cur:"PHP",wb:"PHL",o:"https://www.pse.com.ph",
 i:[["PSE:PSEI","بي إس إي آي"]],
 s:[["PSE:SM","إس إم"],["PSE:BDO","بي دي أو"],["PSE:ALI","أيالا"],["PSE:TEL","بي إل دي تي"],["PSE:JFC","جوليبي"],["PSE:AC","أيالا كورب"],["PSE:URC","يونيفرسال روبينا"],["PSE:ICT","المحطات الدولية للحاويات"],["PSE:BPI","بنك جزر الفلبين"],["PSE:GCASH","ماينت (جي كاش)"]]},
-
 {c:"VN",qw:0,n:"فيتنام",r:"as",ex:"بورصة هوشي منه",cur:"VND",wb:"VNM",o:"https://www.hsx.vn",
 i:[["HOSE:VNINDEX","في إن إندكس"]],
 s:[["HOSE:VCB","فيتكوم بنك"],["HOSE:VIC","فين جروب"],["HOSE:VNM","فيناميلك"],["HOSE:HPG","هوا فات"],["HOSE:FPT","إف بي تي"],["HOSE:VHM","فينهومز"],["HOSE:CTG","بنك فيتنام للصناعة والتجارة"],["HOSE:BID","بنك الاستثمار والتنمية"],["HOSE:TCB","بنك فيتنام التقني التجاري"],["HOSE:VPB","بنك فيتنام للازدهار"]]},
-
 {c:"AU",n:"أستراليا",r:"oc",ex:"البورصة الأسترالية",cur:"AUD",wb:"AUS",o:"https://www.asx.com.au",
 i:[["ASX:XJO","إس آند بي ASX 200"]],
 s:[["ASX:CBA","كومنولث بنك"],["ASX:BHP","بي إتش بي"],["ASX:CSL","سي إس إل"],["ASX:WBC","ويستباك"],["ASX:ANZ","مجموعة إيه إن زد"]]},
-
 {c:"NZ",qw:0,n:"نيوزيلندا",r:"oc",ex:"بورصة نيوزيلندا",cur:"NZD",wb:"NZL",o:"https://www.nzx.com",
 i:[],
 s:[["NZX:FPH","فيشر وبايكل"],["NZX:AIR","إير نيوزيلاند"],["NZX:SPK","سبارك"],["NZX:FBU","فليتشر"],["NZX:GMT","جودمان العقارية"],["NZX:SUM","سومرست"],["NZX:AIA","مطار أوكلاند الدولي"],["NZX:MEL","ميريديان إنرجي"],["NZX:FCT","إف آند سي للاستثمار"],["NZX:IFT","إنفراتيل"]]},
-
 {c:"CA",n:"كندا",r:"am",ex:"بورصة تورونتو",cur:"CAD",wb:"CAN",o:"https://www.tsx.com",
 i:[["TSX:TSX","إس آند بي TSX"]],
 s:[["TSX:RY","رويال بنك"],["TSX:TD","تي دي"],["TSX:ENB","إنبريدج"],["TSX:SHOP","شوبيفاي"],["TSX:CNQ","كنديان ناتشورال"],["TSX:BNS","بنك نوفا سكوشيا"]]},
-
 {c:"BR",n:"البرازيل",r:"am",ex:"بورصة B3",cur:"BRL",wb:"BRA",o:"https://www.b3.com.br",
 i:[["BMFBOVESPA:IBOV","بوفيسبا"]],
 s:[["BMFBOVESPA:VALE3","فالي"],["BMFBOVESPA:PETR4","بتروبراس"],["BMFBOVESPA:ITUB4","إيتاو"],["BMFBOVESPA:BBAS3","بنك البرازيل"],["BMFBOVESPA:ABEV3","أمبيف"]]},
-
 {c:"AR",n:"الأرجنتين",r:"am",ex:"بورصة بيونس آيرس",cur:"ARS",wb:"ARG",o:"https://www.byma.com.ar",
 i:[],
 s:[["BCBA:GGAL","جاليسيا"],["BCBA:YPFD","واي بي إف"],["BCBA:PAMP","بامبا للطاقة"],["BCBA:TXAR","تيرنيوم الأرجنتين"],["BCBA:BMA","بنك ماكرو"]]},
-
 {c:"CL",n:"تشيلي",r:"am",ex:"بورصة سانتياغو",cur:"CLP",wb:"CHL",o:"https://www.bolsadesantiago.com",
 i:[["BCS:MXIPSAGC","MSCI IPSA (مع التوزيعات)"]],
 s:[["BCS:SQM_B","إس كيو إم"],["BCS:CHILE","بنك تشيلي"],["BCS:CENCOSUD","سينكوسود"],["BCS:COPEC","إمبريساس كوبيك"],["BCS:FALABELLA","فالابيلا"]]},
-
 {c:"CO",n:"كولومبيا",r:"am",ex:"بورصة كولومبيا",cur:"COP",wb:"COL",o:"https://www.bvc.com.co",
 i:[["BVC:ICAP","كولكاب"]],
 s:[["BVC:ECOPETROL","إيكوبترول"],["BVC:PFBCOLOM","بانكولومبيا"],["BVC:NUTRESA","جروب نوترسا"],["BVC:GRUPOARGOS","جروب أرجوس"],["BVC:BCOLOMBIA","جروب سيبيست"]]},
-
 {c:"ZA",qw:0,n:"جنوب أفريقيا",r:"me",ex:"بورصة جوهانسبرغ",cur:"ZAR",wb:"ZAF",o:"https://www.jse.co.za",b:1,
 i:[],
 s:[["JSE:NPN","ناسبرز"],["JSE:FSR","فرست راند"],["JSE:SBK","ستاندرد بنك"],["JSE:MTN","إم تي إن"],["JSE:AGL","أنجلو أمريكان"],["JSE:BHG","مجموعة بي إتش بي"],["JSE:ANH","إيه بي إنبيف"],["JSE:BTI","بريتيش أمريكان توباكو"],["JSE:CFR","ريشمون"],["JSE:PRX","بروسوس"]]},
-
 {c:"IL",n:"إسرائيل",r:"me",ex:"بورصة تل أبيب",cur:"ILS",wb:"ISR",o:"https://www.tase.co.il",
 i:[["TASE:TA35","تا 35"]],
 s:[["TASE:TEVA","تيفا"],["TASE:POLI","بنك لئومي"],["TASE:LUMI","بنك مزراحي"],["TASE:NICE","نايس"],["TASE:DSCT","بنك ديسكونت"],["TASE:ESLT","إلبيت سيستمز"],["TASE:TSEM","تاور لأشباه الموصلات"],["TASE:MZTF","مزراحي تفاحوت"],["TASE:PHOE","فينيكس المالية"]]},
-
 {c:"SI",qw:0,n:"سلوفينيا",r:"eu",ex:"بورصة ليوبليانا",cur:"EUR",wb:"SVN",o:"https://www.ljse.si",
 i:[["LJSE:SBITOP","إس بي آي توب"]],s:[["LJSE:KRKG","كركا"],["LJSE:NLBR","نوفا ليوبليانسكا بنكا"],["LJSE:PETG","بترول ليوبليانا"],["LJSE:ZVTG","زافاروفالنيتسا تريجلاف"],["LJSE:LKPG","ميناء كوبر"],["LJSE:POSR","سافا ري"],["LJSE:TLSG","تليكوم سلوفينيا"],["LJSE:SALR","سالوس"]]},
-
 {c:"SK",qw:0,n:"سلوفاكيا",r:"eu",ex:"بورصة براتيسلافا",cur:"EUR",wb:"SVK",o:"https://www.bsse.sk",
 i:[["BSSE:SAX","إس إيه إكس"]],s:[["BSSE:1TAT01DE","تاترا بنكا"],["BSSE:1SLP401E","أليانز سلوفاكيا للتأمين"],["BSSE:1TMR001E","تاتري ماونتن ريزورتس"],["BSSE:1GVR001E","جيفوركيان"],["BSSE:1SKF401E","زنتيفا"],["BSSE:1BSL01AE","بيوتيكا"],["BSSE:1GRT002E","جارفين القابضة"],["BSSE:1TSR01AE","سيتنو"]]},
-
 {c:"RS",qw:0,n:"صربيا",r:"eu",ex:"بورصة بلغراد",cur:"RSD",wb:"SRB",o:"https://bgdx.rs",
 i:[["BELEX:BELEX15","بيليكس 15"]],s:[["BELEX:AERO","مطار نيكولا تيسلا"],["BELEX:DINN","فيليب موريس للعمليات"],["BELEX:DINNPB","فيليب موريس (أسهم ممتازة)"],["BELEX:TGAS","ميسر تكنوجاس"],["BELEX:DNOS","دوناف للتأمين"],["BELEX:FINT","فينتل إنرجيا"],["BELEX:MTLC","ميتالاك"],["BELEX:JESV","يدينستفو سيفوينا"]]}
 ];
-
 </script>
 <script>
 /* ================= نبض السوق — أسعار الأسواق (مصدر مجمِّع مع تأخير معلن) ================= */
@@ -1693,7 +1578,6 @@ var REG = { me: "الشرق الأوسط وأفريقيا", eu: "أوروبا", 
 var CURNAME = { EGP: "جنيه مصري", SAR: "ريال سعودي", AED: "درهم إماراتي", QAR: "ريال قطري", KWD: "دينار كويتي", OMR: "ريال عماني", MAD: "درهم مغربي", KES: "شلن كيني", TRY: "ليرة تركية", GBP: "جنيه إسترليني", EUR: "يورو", CHF: "فرنك سويسري", SEK: "كرونة سويدية", NOK: "كرونة نرويجية", DKK: "كرونة دنماركية", PLN: "زلوتي بولندي", RUB: "روبل روسي", JPY: "ين ياباني", CNY: "يوان صيني", HKD: "دولار هونغ كونغ", TWD: "دولار تايوان", KRW: "وون كوري", INR: "روبية هندية", PKR: "روبية باكستانية", SGD: "دولار سنغافوري", MYR: "رينغيت ماليزي", IDR: "روبية إندونيسية", THB: "بات تايلاندي", PHP: "بيسو فلبيني", VND: "دونغ فيتنامي", AUD: "دولار أسترالي", NZD: "دولار نيوزيلندي", CAD: "دولار كندي", BRL: "ريال برازيلي", ARS: "بيسو أرجنتيني", CLP: "بيسو تشيلي", COP: "بيسو كولومبي", ZAR: "راند جنوب أفريقي", ILS: "شيكل", RSD: "دينار صربي", USD: "دولار أمريكي" };
 var Q = {}, QAT = null, QERR = false, state = { q: "", region: "all", px: false, favOnly: false, fav: [] };
 var FAVKEY = "nabd.fav.v1";
-
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
 function flag(code) { try { return String.fromCodePoint.apply(null, code.toUpperCase().split("").map(function (ch) { return 0x1F1E6 + ch.charCodeAt(0) - 65; })); } catch (e) { return "🌐"; } }
 function px(v) {
@@ -1964,7 +1848,6 @@ if (location.hash.replace("#", "") !== v) location.hash = v;
 else show(v);
 });
 });
-
 function counts() {
 var withStock = 0, idxOnly = 0, none = 0;
 MK.forEach(function (m) {
@@ -2056,7 +1939,6 @@ this.classList.toggle("on", state.px);
 this.textContent = state.px ? "بأسعار فقط ✓ (30)" : "بأسعار فقط (30)";
 grid();
 });
-
 /* ---------- detail ---------- */
 var lastDetail = null;
 function detail(code) {
@@ -2080,7 +1962,6 @@ $("dHead").innerHTML =
 "<span>شارك</span></button>" +
 "</div>";
 document.title = "نبض السوق — " + m.n;
-
 if (m.qw === 0) {
 var stkLinks = (m.s || []).map(function (x) {
 return '<a href="https://www.tradingview.com/symbols/' + esc(x[0].replace(":", "-")) + '/" target="_blank" rel="noopener">' + esc(x[1]) + "</a>";
@@ -2111,7 +1992,6 @@ $("qNote").innerHTML = "الأرقام جوه ويدجت TradingView الرسم�
 ((m.s || []).length ? (m.s.length + " سهم مسجّل لهذا السوق في الويدجت") : "مفيش أسهم مسجّلة لهذا السوق") +
 ". السعر الرسمي والتنفيذ من البورصة عن طريق اللينك اللي جانبها.";
 }
-
 (function () {
 var box = $("symList"); if (!box) return;
 var rows = [];
@@ -2123,7 +2003,6 @@ return '<a class="symrow" href="' + esc(tvSymUrl(r.s)) + '" target="_blank" rel=
 '<span class="symcode" dir="ltr">' + esc(r.s) + " ↗</span></a>";
 }).join("") : '<p class="note">مفيش أسهم مسجّلة لهذا السوق. اللينك الرسمي للبورصة فوق.</p>';
 })();
-
 var sib = MK.filter(function (x) { return x.r === m.r && x.c !== m.c; }).slice(0, 8);
 var sc = $("sibChips"), sr = $("sibRegion");
 if (sc) {
@@ -2140,7 +2019,6 @@ return '<div class="mrow"><span class="k"><a href="' + esc(u) + '" target="_blan
 }).join("") + "</div>" : "") +
 '<p class="note" style="margin-top:10px">' + (m.b ? "ده النطاق الرسمي للبورصة، لكن الموقع رفض طلبنا الآلي وقت الفحص." : "اللينك فتحناه وقت النشر.") + "</p>"
 : '<p class="note">مفيش لينك رسمي متحقق لهذا السوق.</p>';
-
 $("readBox").innerHTML =
 "<p>القراءة دي تعليمية عشان تفهم السياق، مش عشان نقولك تشتري أو تبيع:</p>" +
 "<ul>" +
@@ -2151,11 +2029,9 @@ $("readBox").innerHTML =
 "<li><strong>السياق الاقتصادي:</strong> التضخم ونمو الناتج المحلي من البنك الدولي لأحدث سنة متاحة، أرقام سنوية مش لحظية.</li>" +
 "</ul>" +
 '<p class="note" style="margin-top:10px">مفيش سيناريوهات مرقّمة ولا نسب احتمال من عندنا.</p>';
-
 $("srcRow").innerHTML = '<span>الأسعار:</span> <a href="https://www.tradingview.com/" target="_blank" rel="noopener">ويدجت TradingView</a>' +
 (m.o ? '<span>• <a href="' + esc(m.o) + '" target="_blank" rel="noopener">البورصة الرسمية</a></span>' : "") +
 '<span>• الاقتصاد الكلي: البنك الدولي (' + esc(m.wb) + ")</span>";
-
 show("country");
 lastDetail = code;
 if (location.hash !== "#m/" + code) location.hash = "m/" + code;
@@ -2165,7 +2041,6 @@ b.addEventListener("click", function () { detail(b.getAttribute("data-goto")); }
 });
 renderMacro(m);
 }
-
 /* ---------- macro ---------- */
 var WB = [
 ["NY.GDP.MKTP.KD.ZG", "نمو الناتج المحلي (سنوي)", "%"],
@@ -2207,7 +2082,6 @@ return '<div class="mrow"><span class="k">' + w[1] + '</span><span class="v ' + 
 box.innerHTML = rows + (rows ? '<p class="note" style="margin-top:10px">المؤشرات اللي ملهاش رقم في البنك الدولي مش معروضة هنا بدل ما تتحط «غير متاح».</p>' : '<div class="mrow"><span class="k">بيانات البنك الدولي غير متاحة لهذا السوق الآن</span></div>');
 });
 }
-
 /* ---------- news + about ---------- */
 var FEEDS = [
 { g: "عربي", name: "BBC عربي (عام)", n: 5, url: "https://feeds.bbci.co.uk/arabic/rss.xml" },
@@ -2387,7 +2261,6 @@ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.wr
 else say("مقدرناش ننسخ اللينك");
 }, true);
 })();
-
 function loadNews() {
 var box = $("newsList");
 if (!box) return;
@@ -2648,7 +2521,6 @@ $("fxNote").textContent = "";
 box.innerHTML = '<p class="note">تعذّر تحميل أسعار العملات من المصدر الأساسي والاحتياطي. مش بنعرض رقم قديم مكانه — جرّب زرار التحديث بعد شوية.</p>';
 });
 }
-
 var rb = $("refreshQuotes");
 if (rb) rb.addEventListener("click", function () {
 rb.disabled = true; rb.textContent = "جارٍ التحديث…";
@@ -2690,7 +2562,6 @@ else if (vis === "markets") { target = $("mktSearch"); if (target && $("dirBody"
 if (target) { e.preventDefault(); target.focus(); target.select && target.select(); }
 }
 });
-
 window.addEventListener("hashchange", function () {
 var h = location.hash.replace("#", "");
 if (h.indexOf("m/") === 0) {
@@ -2702,9 +2573,7 @@ if (!h || h === "markets") { lastDetail = null; show("markets"); return; }
 if (["crypto", "fx", "news", "about"].indexOf(h) !== -1) { lastDetail = null; show(h); }
 });
 })();
-
 </script>
-
 <button id="toTop" type="button" aria-label="رجوع لأعلى الصفحة" title="رجوع لأعلى">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
 </button>
@@ -2783,7 +2652,6 @@ var COINS = [
 ["dogecoin", "Dogecoin", "DOGE"]
 ];
 var CACHE_KEY = "nabd.fc.v2", TTL = 30 * 60 * 1000, busy = false, loaded = false;
-
 function fmtUsd(v) {
 if (v == null || isNaN(v)) return "—";
 var a = Math.abs(v), d = a >= 1000 ? 0 : (a >= 1 ? 2 : 4);
@@ -2821,7 +2689,6 @@ var v = 0;
 for (j = 0; j < rets.length; j++) v += Math.pow(rets[j] - m, 2);
 return Math.sqrt(v / (rets.length - 1));
 }
-
 function analyze(closes) {
 if (!closes || closes.length < 51) return null;
 var price = closes[closes.length - 1];
@@ -2846,7 +2713,6 @@ var lo = wk != null ? price * Math.exp(-wk) : null;
 var hi = wk != null ? price * Math.exp(wk) : null;
 return { price: price, ma20: ma20, ma50: ma50, rsi: r, mom: mom, score: score, call: call, prob: prob, lo: lo, hi: hi };
 }
-
 function basisText(a) {
 var trend = a.price > a.ma20 && a.ma20 > a.ma50 ? "صاعد" : (a.price < a.ma20 && a.ma20 < a.ma50 ? "هابط" : "عرضي");
 var rsiWord = a.rsi >= 70 ? "تشبّع شرائي" : (a.rsi <= 30 ? "تشبّع بيعي" : (a.rsi >= 50 ? "فوق النص" : "تحت النص"));
@@ -2855,34 +2721,54 @@ return "الاتجاه " + trend + " — السعر " + (a.price > a.ma20 ? "ف�
 "RSI(14) " + a.rsi.toFixed(0) + " (" + rsiWord + ")؛ " +
 (a.mom == null ? "الزخم غير متاح" : "الزخم 30 يوم " + (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%") + ".";
 }
-
-function cardHTML(c, a) {
+function cardHTML(c, a, stale, at) {
 if (!a) {
 return '<article class="fc"><div class="fc-top"><span>' + c[1] + ' <span style="color:#7f93b0;font-size:11.5px">' + c[2] + "</span></span></div>" +
-'<div class="fc-call"><span class="flat">مفيش بيانات كافية للتنبؤ</span></div>' +
+'<div class="fc-call"><span class="fc-pill flat">مفيش بيانات كافية للتنبؤ</span></div>' +
 '<div class="fc-basis">المصدر مارجّعش سلسلة أسعار يومية كافية لهذه العملة دلوقتي، فمفيش توقع بدل ما نطلع رقم من غير بيانات.</div></article>';
 }
 var label = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
 var cls = a.call === "up" ? "up" : (a.call === "down" ? "down" : "flat");
-var range = (a.lo != null && a.hi != null) ? fmtUsd(a.lo) + " – " + fmtUsd(a.hi) : "غير متاح";
+var pct = (a.lo != null && a.hi != null && a.hi > a.lo)
+? Math.max(2, Math.min(98, ((a.price - a.lo) / (a.hi - a.lo)) * 100)) : 50;
+var chips = [
+"RSI " + a.rsi.toFixed(0),
+(a.price > a.ma20 ? "فوق" : "تحت") + " متوسط 20",
+(a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50",
+a.mom == null ? null : "زخم 30 يوم " + (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%"
+].filter(Boolean).map(function (t) { return '<span class="fc-chip">' + t + "</span>"; }).join("");
+var staleNote = stale && at
+? '<div class="fc-stale">بيانات محفوظة من ' + new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " — المصدر مش متاح دلوقتي</div>"
+: "";
 return '<article class="fc">' +
 '<div class="fc-top"><span>' + c[1] + ' <span style="color:#7f93b0;font-size:11.5px">' + c[2] + "</span></span>" +
 '<span class="fc-price">' + fmtUsd(a.price) + "</span></div>" +
-'<div class="fc-call"><span class="' + cls + '">' + label + "</span>" +
-"<b>احتمال " + Math.round(a.prob / 5) * 5 + "%</b><b>خلال 7 أيام</b></div>" +
-'<div class="fc-range">المدى المتوقع: ' + range + "</div>" +
+'<div class="fc-call"><span class="fc-pill ' + cls + '">' + label + '</span>' +
+'<span class="fc-prob">احتمال ' + Math.round(a.prob / 5) * 5 + "% · خلال 7 أيام</span></div>" +
+'<div class="fc-bar"><i style="left:' + pct.toFixed(1) + '%"></i></div>' +
+'<div class="fc-ends"><span>' + fmtUsd(a.lo) + "</span><span>" + fmtUsd(a.hi) + "</span></div>" +
+'<div class="fc-chips">' + chips + "</div>" +
 '<div class="fc-basis">على أي أساس: ' + basisText(a) + "</div>" +
+staleNote +
 '<div class="fc-note">قراءة احتمالية من أسعار يومية حقيقية (CoinGecko، 90 يومًا). مش ضمان ومش توصية بشراء أو بيع.</div>' +
 "</article>";
 }
-
 function render(list) {
 var g = $("fcGrid"); if (!g) return;
-g.innerHTML = list.map(function (x) { return cardHTML(x.c, x.a); }).join("");
+var map = {};
+list.forEach(function (x) { map[x.c[0]] = x; });
+g.innerHTML = COINS.map(function (c) {
+var x = map[c[0]];
+if (!x) {
+return '<article class="fc fc-sk"><div class="fc-top"><span>' + c[1] +
+' <span style="color:#7f93b0;font-size:11.5px">' + c[2] + '</span></span>' +
+'<span class="fc-price">…</span></div>' +
+'<div class="fc-call"><span class="flat">جارٍ الحساب…</span></div></article>';
 }
-
+return cardHTML(x.c, x.a, x.stale, x.at);
+}).join("");
+}
 function stamp(txt) { var s = $("fcStamp"); if (s) s.textContent = txt; }
-
 function readCache() {
 try {
 var raw = localStorage.getItem(CACHE_KEY);
@@ -2909,10 +2795,18 @@ o[id] = { at: Date.now(), a: a };
 localStorage.setItem(COIN_KEY, JSON.stringify(o));
 } catch (err) {}
 }
+function coinCacheStale(id) {
+try {
+var o = JSON.parse(localStorage.getItem(COIN_KEY) || "{}");
+var e = o[id];
+if (!e || !e.at) return null;
+if (!e.a) return null;
+return { a: e.a, at: e.at };
+} catch (err) { return null; }
+}
 function writeCache(list) {
 try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), list: list })); } catch (e) {}
 }
-
 function load(force) {
 if (busy) return;
 var g = $("fcGrid");
@@ -2927,7 +2821,7 @@ stamp("آخر حساب: " + d.toLocaleTimeString("en-GB", { hour: "2-digit", min
 return;
 }
 busy = true;
-g.innerHTML = '<p class="note">جارٍ تحميل البيانات التاريخية وحساب التوقعات…</p>';
+render([]);
 stamp("جارٍ التحميل…");
 var out = [], fails = 0;
 var i = 0;
@@ -2983,10 +2877,12 @@ coinCacheSet(c[0], a);
 out.push({ c: c, a: a });
 render(out);
 setTimeout(next, 900);
-}).catch(function () {
-if (attempt < 2) { setTimeout(function () { once(attempt + 1); }, 3000); return; }
-fails++;
-failed.push(c);
+}).catch(function (e) {
+var wait = /429/.test(String(e && e.message)) ? 9000 : 3500;
+if (attempt < 2) { setTimeout(function () { once(attempt + 1); }, wait); return; }
+var st = coinCacheStale(c[0]);
+if (st) { out.push({ c: c, a: st.a, stale: true, at: st.at }); render(out); }
+else { fails++; failed.push(c); }
 out.push({ c: c, a: null });
 render(out);
 setTimeout(next, 900);
@@ -2996,7 +2892,6 @@ once(0);
 }
 next();
 }
-
 function idxHTML() {
 var rows = [
 ["EGX 30 — مصر", "https://www.egx.com.eg/"],
@@ -3012,11 +2907,15 @@ return '<div class="symrow" style="cursor:default"><span class="symname">' + r[0
 '<a href="' + r[1] + '" target="_blank" rel="noopener" class="symcode">المصدر الرسمي ↗</a></span></div>';
 }).join("");
 }
-
 var grid = $("fcGrid");
 if (grid) {
 var b = $("fcRefresh");
-if (b) b.addEventListener("click", function () { load(true); });
+var lastForce = 0;
+if (b) b.addEventListener("click", function () {
+if (Date.now() - lastForce < 60000) { stamp("التحديث اليدوي مرة كل دقيقة — البيانات محدّثة بالفعل"); return; }
+lastForce = Date.now();
+load(true);
+});
 var ix = $("fcIdx"); if (ix) ix.innerHTML = idxHTML();
 window.__fcStart = function () { load(false); };
 window.__fcCoinCache = function (id) { return coinCacheGet(id); };
@@ -3073,7 +2972,6 @@ var FXPAIRS = {
 "EURUSD": ["اليورو مقابل الدولار", "eur", "usd", "يورو دولار"]
 };
 var FX_KEY = "nabd.fc.fx.v1", FX_TTL = 6 * 60 * 60 * 1000;
-
 function norm(t) {
 return String(t || "").toLowerCase()
 .replace(/[\u064B-\u0652\u0670]/g, "")
@@ -3122,7 +3020,6 @@ return { type: "nodata", name: NO_DATA[i][0] };
 if (best && bestD <= 2) return { type: "coin", id: best };
 return { type: "unknown" };
 }
-
 function fmtUsd(v) {
 if (v == null || isNaN(v)) return "—";
 var a = Math.abs(v), d = a >= 1000 ? 0 : (a >= 1 ? 2 : 4);
@@ -3179,7 +3076,6 @@ lo: wk != null ? price * Math.exp(-wk) : null,
 hi: wk != null ? price * Math.exp(wk) : null
 };
 }
-
 function log(html, who) {
 var box = $("fcLog"); if (!box) return;
 var d = document.createElement("div");
@@ -3191,7 +3087,6 @@ box.scrollTop = box.scrollHeight;
 function esc(t) {
 return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
-
 function replyForCoin(id, a) {
 var c = COINS[id];
 var goldNote = id === "pax-gold" ? "<br><span class='fcnb'>القراءة دي على توكن PAXG المدعوم بالذهب: سعر السوق للتوكن، مش سعر الأونصة الرسمي، وبيتبع الذهب لكن مش مطابق له بالجنيه.</span>" : "";
@@ -3211,7 +3106,6 @@ goldNote +
 "<br><span class='fcnb'>ده توقع محسوب من أسعار يومية حقيقية (CoinGecko)، مش ضمان ومش توصية بشراء أو بيع. " +
 "<a href='https://www.coingecko.com/en/coins/" + id + "' target='_blank' rel='noopener' style='color:#7fe3f0'>صفحة العملة ↗</a></span>";
 }
-
 function coinName(id) { return COINS[id] ? COINS[id][0] : id; }
 function shortReply(id, a) {
 var label = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
@@ -3308,7 +3202,6 @@ var box = $("fcLog"); if (box && box.lastChild) box.removeChild(box.lastChild);
 log(replyForFx(name, a), "bot");
 });
 }
-
 function ask(raw) {
 var q = String(raw || "").trim();
 if (!q) return;
@@ -3403,12 +3296,10 @@ return;
 log("مش لاقي السوق ده. تقصد أنهي واحد؟ جرّب: <b>بيتكوين</b>، <b>إيثيريوم</b>، أو <b>سولانا</b>.", "bot");
 suggest(["بيتكوين", "إيثيريوم", "سولانا"]);
 }
-
 function suggest(items) {
 var box = $("fcSuggest"); if (!box) return;
 box.innerHTML = items.map(function (t) { return '<button type="button" data-ask="' + esc(t) + '">' + esc(t) + "</button>"; }).join("");
 }
-
 var send = $("fcSend"), input = $("fcAsk");
 if (send && input) {
 send.addEventListener("click", function () { ask(input.value); input.value = ""; });
@@ -3430,4 +3321,3 @@ if (v && !v.hidden) { try { window.__fcStart && window.__fcStart(); } catch (e) 
 </script>
 </body>
 </html>
-
