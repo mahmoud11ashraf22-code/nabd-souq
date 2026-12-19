@@ -699,6 +699,18 @@ details.panel[open]{padding-bottom:6px}
 }
 .card-chg{display:inline-flex;align-items:center;gap:4px}
 .card-chg .lbl{font-size:10.5px;font-style:normal;color:#8fa6c4;font-weight:600}
+/* تنبيهات السعر */
+.cd-alert{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.cd-alert input{flex:1;min-width:120px;background:rgba(12,24,44,.9);border:1px solid rgba(47,216,234,.3);color:#e6f1ff;border-radius:10px;padding:9px 11px;font-size:14px;font-family:inherit}
+.cd-alert button{border:1px solid rgba(47,216,234,.4);background:rgba(12,24,44,.9);color:#cfe0f5;border-radius:10px;padding:9px 12px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.cd-alert button.up{border-color:rgba(75,227,164,.55);color:#9df0cd}
+.cd-alert button.down{border-color:rgba(255,154,165,.55);color:#ffc3ca}
+.cd-alist{display:flex;flex-direction:column;gap:7px}
+.cd-arow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(16,28,48,.75);border:1px solid rgba(47,216,234,.16);border-radius:11px;padding:8px 11px;font-size:12.5px;color:#cfe0f5}
+.cd-arow button{background:none;border:0;color:#ff9aa5;cursor:pointer;font-size:15px;line-height:1;font-family:inherit}
+#fcAlertBanner{position:fixed;inset-inline:12px;bottom:14px;z-index:80;background:#0f2a3a;border:1px solid rgba(47,216,234,.6);border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:13px;color:#dff9fd}
+#fcAlertBanner[hidden]{display:none}
+#fcAlertBanner button{background:rgba(47,216,234,.18);border:1px solid rgba(47,216,234,.5);color:#dff9fd;border-radius:9px;padding:6px 11px;font-size:12px;cursor:pointer;font-family:inherit}
 /* متابعتي */
 .fc-star{background:none;border:0;color:#f5c451;font-size:17px;line-height:1;cursor:pointer;padding:0 3px;font-family:inherit}
 .fc-star[aria-pressed="false"]{color:#3f5573}
@@ -3083,7 +3095,75 @@ return '<div class="fc-hrow"><span class="hl">' + hzLabel(x.h) + '</span>' +
 '<span class="hr">' + rng + '</span></div>';
 }).join("");
 }
-var WATCH_KEY = "nabd.watch.v1", onlyWatched = false, lastList = [];
+var WATCH_KEY = "nabd.watch.v1", ALERT_KEY = "nabd.alerts.v1", onlyWatched = false, lastList = [];
+function alertsGet() {
+try { var a = JSON.parse(localStorage.getItem(ALERT_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function alertsSet(a) { try { localStorage.setItem(ALERT_KEY, JSON.stringify(a)); } catch (e) {} }
+function alertAdd(coin, dir, price) {
+var a = alertsGet();
+a.push({ id: "al" + Date.now() + Math.floor(Math.random() * 999), coin: coin, dir: dir, price: price, at: Date.now() });
+alertsSet(a);
+}
+function alertRemove(id) {
+alertsSet(alertsGet().filter(function (x) { return x.id !== id; }));
+}
+function fmtNum(v) { return Number(v).toLocaleString("en-US", { maximumFractionDigits: 6 }); }
+function showAlertBanner(html) {
+var b = document.getElementById("fcAlertBanner");
+if (!b) {
+b = document.createElement("div");
+b.id = "fcAlertBanner";
+b.setAttribute("role", "status");
+document.body.appendChild(b);
+}
+b.innerHTML = '<span>' + html + '</span><button type="button" id="fcAlertClose">تمام</button>';
+b.hidden = false;
+var c = document.getElementById("fcAlertClose");
+if (c) c.addEventListener("click", function () { b.hidden = true; });
+}
+function checkAlerts() {
+var list = alertsGet();
+if (!list.length) return;
+var fired = [], keep = [];
+list.forEach(function (al) {
+var a = coinCacheGet(al.coin);
+if (!a || a.price == null) { keep.push(al); return; }
+var hit = al.dir === "above" ? a.price >= al.price : a.price <= al.price;
+if (hit) fired.push({ al: al, now: a.price }); else keep.push(al);
+});
+if (!fired.length) return;
+alertsSet(keep);
+var msg = fired.map(function (f) {
+var nm = f.al.coin;
+COINS.forEach(function (c) { if (c[0] === f.al.coin) nm = c[1]; });
+return nm + " وصل " + fmtUsd(f.now) + " (" + (f.al.dir === "above" ? "فوق" : "تحت") + " " + fmtNum(f.al.price) + ")";
+}).join(" · ");
+showAlertBanner("🔔 تنبيه السعر: " + msg);
+try {
+if (window.Notification && Notification.permission === "granted") {
+new Notification("نبض السوق — تنبيه سعر", { body: msg });
+}
+} catch (e) {}
+try { renderAlertList && renderAlertList(); } catch (e) {}
+}
+function renderAlertList() {
+var box = document.getElementById("cdAlertList");
+if (!box) return;
+var cur = document.getElementById("coinDet");
+var coin = box.getAttribute("data-coin");
+var list = alertsGet().filter(function (x) { return x.coin === coin; });
+if (!list.length) { box.innerHTML = '<p class="note" style="margin:6px 0 0">مفيش تنبيهات على العملة دي.</p>'; return; }
+box.innerHTML = list.map(function (al) {
+return '<div class="cd-arow"><span>' + (al.dir === "above" ? "فوق" : "تحت") + " " + fmtNum(al.price) + '</span><button type="button" data-adel="' + al.id + '" aria-label="امسح التنبيه">✕</button></div>';
+}).join("");
+Array.prototype.forEach.call(box.querySelectorAll("[data-adel]"), function (b) {
+b.addEventListener("click", function () {
+alertRemove(b.getAttribute("data-adel"));
+renderAlertList();
+});
+});
+}
 function watchGet() {
 try { var a = JSON.parse(localStorage.getItem(WATCH_KEY) || "[]"); return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }) : []; } catch (e) { return []; }
 }
@@ -3165,7 +3245,7 @@ var g = $("fcGrid"); if (!g) return;
 lastList = list || [];
 var map = {};
 list.forEach(function (x) { map[x.c[0]] = x; });
-setTimeout(function () { try { renderHero(); } catch (e) {} try { renderBreadth(); } catch (e) {} try { renderAcc(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
+setTimeout(function () { try { checkAlerts(); } catch (e) {} try { renderHero(); } catch (e) {} try { renderBreadth(); } catch (e) {} try { renderAcc(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
 var wl = watchGet();
 var order = COINS.slice();
 if (onlyWatched && wl.length) order = order.filter(function (c) { return wl.indexOf(c[0]) >= 0; });
@@ -3606,6 +3686,7 @@ load(true);
 });
 var ix = $("fcIdx"); if (ix) ix.innerHTML = idxHTML();
 renderWatchBar();
+setInterval(function () { try { checkAlerts(); } catch (e) {} }, 60000);
 
 function cdChart(closes, days) {
 var s2 = closes.slice(-days);
@@ -3697,10 +3778,36 @@ cdCell("متوسط الحركة اليومية", a.atr != null ? fmtUsd(a.atr) :
 "</div>" +
 '<div class="cd-h">التوقع (' + lb + ' خلال 7 أيام)</div>' +
 hzRows(a) +
+'<div class="cd-h">تنبيه سعري</div>' +
+'<div class="cd-alert">' +
+'<input id="cdAlertPrice" type="text" inputmode="decimal" placeholder="السعر اللي عايزه (' + fmtUsd(a.price) + ')' + '" aria-label="سعر التنبيه">' +
+'<button type="button" class="up" id="cdAlertUp">نبّهني لو طلع فوقه</button>' +
+'<button type="button" class="down" id="cdAlertDown">نبّهني لو نزل تحته</button>' +
+'</div>' +
+'<div class="cd-alist" id="cdAlertList" data-coin="' + id + '"></div>' +
+'<p class="note" style="margin:8px 0 0">التنبيه بيتحقق كل دقيقة طول ما الصفحة مفتوحة، وبيوصلك إشعار في المتصفح لو وافقت على الإشعارات. مفيش سيرفر بيبعتلك وانت قافل الموقع، فمتعتبرهوش منبه موبايل.</p>' +
 '<div style="margin-top:12px"><button class="fc-star" type="button" id="cdStar" data-star="' + id + '" aria-pressed="' + (onW2 ? "true" : "false") + '" style="font-size:15px">' + (onW2 ? "★" : "☆") + '</button> <span style="font-size:12.5px;color:#8ba0bd">' + (onW2 ? "في متابعتي" : "ضيف لمتابعتي") + "</span></div>" +
 '<div class="fc-basis" style="margin-top:12px">على أي أساس: ' + basisText(a) + "</div>" +
 '<div class="fc-note" style="margin-top:10px">الأعلى والأدنى محسوبين من إغلاقات الشموع اليومية (' + (a.bars || "—") + ' شمعة من OKX)، مش أعلى وأدنى لحظي جوه اليوم. الشارت لآخر 120 يوم. قراءة احتمالية مش ضمان ومش توصية بشراء أو بيع.</div>');
 var cl3 = $("cdClose"); if (cl3) cl3.addEventListener("click", closeCoin);
+renderAlertList();
+function bindAlert(dir) {
+var inp = $("cdAlertPrice");
+if (!inp) return;
+var v = parseFloat(String(inp.value).replace(/,/g, "").trim());
+if (!isFinite(v) || v <= 0) { inp.focus(); inp.style.borderColor = "rgba(255,154,165,.8)"; return; }
+inp.style.borderColor = "";
+if (dir === "above" && v <= a.price) { showAlertBanner("السعر الحالي " + fmtUsd(a.price) + " — التنبيه «فوق» لازم يكون أعلى من كده."); return; }
+if (dir === "below" && v >= a.price) { showAlertBanner("السعر الحالي " + fmtUsd(a.price) + " — التنبيه «تحت» لازم يكون أقل من كده."); return; }
+alertAdd(id, dir, v);
+try { if (window.Notification && Notification.permission === "default") Notification.requestPermission(); } catch (e) {}
+inp.value = "";
+renderAlertList();
+showAlertBanner("تم حفظ التنبيه: " + (dir === "above" ? "فوق " : "تحت ") + fmtNum(v));
+}
+var bu = $("cdAlertUp"), bd = $("cdAlertDown");
+if (bu) bu.addEventListener("click", function () { bindAlert("above"); });
+if (bd) bd.addEventListener("click", function () { bindAlert("below"); });
 var st3 = $("cdStar");
 if (st3) st3.addEventListener("click", function () {
 var on3 = watchToggle(id);
