@@ -3529,9 +3529,43 @@ var FXPAIRS = {
 "SAREGP": ["الريال السعودي مقابل الجنيه المصري", "sar", "egp", "ريال"],
 "AEDEGP": ["الدرهم الإماراتي مقابل الجنيه المصري", "aed", "egp", "درهم"],
 "USDSAR": ["الدولار مقابل الريال السعودي", "usd", "sar", "دولار ريال"],
-"EURUSD": ["اليورو مقابل الدولار", "eur", "usd", "يورو دولار"]
+"EURUSD": ["اليورو مقابل الدولار", "eur", "usd", "يورو دولار"],
+"USDAED": ["الدولار مقابل الدرهم الإماراتي", "usd", "aed", "دولار درهم"],
+"USDJPY": ["الدولار مقابل الين الياباني", "usd", "jpy", "دولار ين"],
+"USDCHF": ["الدولار مقابل الفرنك السويسري", "usd", "chf", "دولار فرنك"],
+"USDCNY": ["الدولار مقابل اليوان الصيني", "usd", "cny", "دولار يوان"],
+"USDTRY": ["الدولار مقابل الليرة التركية", "usd", "try", "دولار ليرة"]
 };
 var FX_KEY = "nabd.fc.fx.v3", FX_TTL = 6 * 60 * 60 * 1000;
+var CUR_WORDS = [["استرليني", "gbp"], ["يورو", "eur"], ["دولار", "usd"], ["ريال", "sar"], ["درهم", "aed"],
+["جنيه", "egp"], ["ين", "jpy"], ["فرنك", "chf"], ["يوان", "cny"], ["ليره", "try"], ["ليرة", "try"]];
+var CUR_NAMES = { usd: "الدولار", eur: "اليورو", gbp: "الإسترليني", sar: "الريال السعودي", aed: "الدرهم الإماراتي",
+egp: "الجنيه المصري", jpy: "الين الياباني", chf: "الفرنك السويسري", cny: "اليوان الصيني", try: "الليرة التركية" };
+function fxPairFromQuery(q) {
+var t = norm(q), hits = [], i;
+for (i = 0; i < CUR_WORDS.length; i++) {
+var w = CUR_WORDS[i][0], code = CUR_WORDS[i][1];
+var at = t.indexOf(w);
+if (at < 0) continue;
+var dup = false;
+for (var k = 0; k < hits.length; k++) if (hits[k].code === code) dup = true;
+if (!dup) hits.push({ at: at, code: code });
+}
+if (hits.length < 2) return null;
+var hasGbp = hits.some(function (h) { return h.code === "gbp"; });
+if (hasGbp) hits = hits.filter(function (h) { return h.code !== "egp"; });
+if (hits.length < 2) return null;
+hits.sort(function (a, b) { return a.at - b.at; });
+var base = hits[0].code, quote = hits[1].code;
+var key = base.toUpperCase() + quote.toUpperCase();
+if (FXPAIRS[key]) return { key: key, label: FXPAIRS[key][0] };
+var rev = quote.toUpperCase() + base.toUpperCase();
+if (FXPAIRS[rev]) return { key: rev, label: FXPAIRS[rev][0], swapped: true };
+return { missing: (CUR_NAMES[base] || base) + " مقابل " + (CUR_NAMES[quote] || quote) };
+}
+function fxPairList() {
+return Object.keys(FXPAIRS).map(function (k) { return "«" + FXPAIRS[k][0] + "»"; }).join("، ");
+}
 function norm(t) {
 return String(t || "").toLowerCase()
 .replace(/[\u064B-\u0652\u0670]/g, "")
@@ -3910,11 +3944,20 @@ if (nq.indexOf("بتعرف") >= 0 || nq.indexOf("تقدر") >= 0 || nq.indexOf("
 nq.indexOf("بتعمل ايه") >= 0 || nq.indexOf("مساعدة") >= 0 || nq.indexOf("اساعدني") >= 0) {
 var nCoins = Object.keys(COINS).length;
 log("بجاوب على:<br>• " + nCoins + " عملة رقمية (بيتكوين، إيثيريوم، سولانا، XRP، كاردانو، دوجكوين، ترون، تشين لينك، أفالانش، تون، لايتكوين، بولكادوت، شيبا، نير، أبتوس، أربيتروم، مونيرو، ستيلار، بيتكوين كاش، إيثيريوم كلاسيك، كوزموس، الجوراند، فايلكوين، بيبي، سوي، AAVE، BNB) والذهب عبر توكن PAXG" +
-"<br>• ٧ أزواج عملات: الدولار واليورو والإسترليني والريال والدرهم مقابل الجنيه، والدولار/ريال، واليورو/دولار" +
+"<br>• " + Object.keys(FXPAIRS).length + " زوج عملات: الدولار واليورو والإسترليني والريال والدرهم مقابل الجنيه، والدولار مقابل الريال والدرهم والين والفرنك واليوان والليرة، واليورو/دولار" +
 "<br>• لكل سوق: توقع ٢٤ ساعة و٧ أيام و٣٠ يوم، مع نسبة نجاح تاريخية وعدد الحالات والمدى السعري وأساس الحساب" +
 "<br>• سعر لحظي بسؤال زي «سعر BTC»، ومقارنة سوقين في سؤال واحد، وأقوى صاعد / أقوى هابط، وكلمة «ليه؟» بتفصّل الأساس" +
 "<br><span class='fcnb'>المؤشرات (EGX 30، تاسي، S&amp;P 500) لسه مفيش بيانات تاريخية كفاية أتنبأ بيها، وبقولها صريحة بدل ما أخترع رقم.</span>", "bot");
 suggest(["بيتكوين", "الدولار", "أقوى صاعد", "قارن بيتكوين وإيثريوم"]);
+return;
+}
+var pairHit = fxPairFromQuery(qCore);
+if (pairHit) {
+if (pairHit.missing) {
+log("مفيش عندي بيانات تاريخية لزوج " + pairHit.missing + "، فمش هطلع رقم من غير بيانات. الأزواج المتاحة: " + fxPairList() + ".", "bot");
+return;
+}
+askFx(pairHit.key, pairHit.label);
 return;
 }
 var cmpParts = String(q).split(/\s+و\s*|,|،|\bvs\b|ضد|مقابل/i).filter(function (x) { return x && x.trim(); });
@@ -3989,6 +4032,7 @@ return;
 }
 if (r.type === "nodata") {
 var nm = norm(r.name);
+if (nm.indexOf("استرليني") >= 0) { askFx("GBPEGP"); return; }
 if (nm.indexOf("دولار") >= 0) { askFx("USDEGP"); return; }
 if (nm.indexOf("يورو") >= 0) { askFx("EUREGP"); return; }
 if (nm.indexOf("استرليني") >= 0) { askFx("GBPEGP"); return; }
