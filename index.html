@@ -565,6 +565,12 @@ tr.fxsep td{background:rgba(127,227,240,.07);font-size:11.5px;font-weight:800;co
 .fc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .fc-chip{font-size:11px;color:#cfe6ff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:3px 8px;direction:ltr}
 .fc-stale{font-size:11px;color:#ffcf5c;margin-top:4px}
+.fc-hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;padding:6px 0;border-top:1px dashed rgba(255,255,255,.08)}
+.fc-hrow .hl{color:#9db2cf;min-width:52px}
+.fc-hrow .hc{font-weight:800}
+.fc-hrow .hc.up{color:#4be3a4}.fc-hrow .hc.down{color:#ff9aa5}.fc-hrow .hc.flat{color:#ffdd85}
+.fc-hrow .ha{color:#cfe6ff;font-size:11.5px;direction:ltr}
+.fc-hrow .hr{color:#9db2cf;font-size:11.5px;direction:ltr}
 @media(max-width:560px){.fcgrid{grid-template-columns:1fr}}
 .fclog{max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 8px}
 .fcmsg{max-width:92%;font-size:13px;line-height:1.85;padding:10px 12px;border-radius:14px}
@@ -952,7 +958,7 @@ details.panel[open]{padding-bottom:6px}
 <section class="view" id="view-forecast" hidden>
 <div class="mkt-hero">
 <h1>تنبؤ 7 أيام</h1>
-<p>لكل عملة رقمية كبيرة: التوقّع (صاعد / هابط / عرضي) لمدة 7 أيام، بنسبة احتمالية ومدى سعري متوقع، محسوبين من بيانات تاريخية حقيقية من CoinGecko (أسعار يومية لـ90 يومًا). تحت كل توقّع سطر «على أي أساس» فيه الأرقام اللي اتبنى عليها: الاتجاه، متوسط 20 و50 يوم، RSI، والزخم.</p>
+<p>لكل عملة رقمية كبيرة: التوقّع (صاعد / هابط / عرضي) لمدة 7 أيام، بنسبة احتمالية ومدى سعري متوقع، محسوبين من بيانات تاريخية حقيقية من CoinGecko (أسعار يومية لـ365 يومًا). تحت كل توقّع سطر «على أي أساس» فيه الأرقام اللي اتبنى عليها: الاتجاه، متوسط 20 و50 يوم، RSI، والزخم.</p>
 <div class="badges"><span class="badge">قراءة احتمالية — مش ضمان ومش توصية بشراء أو بيع</span><span class="badge">المصدر: CoinGecko — أسعار تاريخية يومية</span></div>
 </div>
 <div class="panel" id="fcChatPanel">
@@ -2653,7 +2659,7 @@ var COINS = [
 ["cardano", "Cardano", "ADA"],
 ["dogecoin", "Dogecoin", "DOGE"]
 ];
-var CACHE_KEY = "nabd.fc.v2", TTL = 30 * 60 * 1000, busy = false, loaded = false;
+var CACHE_KEY = "nabd.fc.v3", TTL = 30 * 60 * 1000, busy = false, loaded = false;
 function fmtUsd(v) {
 if (v == null || isNaN(v)) return "—";
 var a = Math.abs(v), d = a >= 1000 ? 0 : (a >= 1 ? 2 : 4);
@@ -2691,37 +2697,139 @@ var v = 0;
 for (j = 0; j < rets.length; j++) v += Math.pow(rets[j] - m, 2);
 return Math.sqrt(v / (rets.length - 1));
 }
-function analyze(closes) {
-if (!closes || closes.length < 51) return null;
-var price = closes[closes.length - 1];
-var ma20 = sma(closes, 20), ma50 = sma(closes, 50);
-var r = rsi14(closes);
-var mom = closes.length > 30 && closes[closes.length - 31] > 0
-? (price / closes[closes.length - 31] - 1) * 100 : null;
-if (ma20 == null || ma50 == null || r == null) return null;
+function fcEmaSeries(a, n) {
+var k = 2 / (n + 1), out = [], e = a[0];
+for (var i = 0; i < a.length; i++) { e = (i === 0) ? a[0] : a[i] * k + e * (1 - k); out.push(e); }
+return out;
+}
+function fcSma(a, n) { if (a.length < n) return null; var s = 0; for (var i = a.length - n; i < a.length; i++) s += a[i]; return s / n; }
+function fcRsi(a, n) {
+n = n || 14;
+if (a.length < n + 1) return null;
+var g = 0, l = 0;
+for (var i = a.length - n; i < a.length; i++) { var d = a[i] - a[i - 1]; if (d >= 0) g += d; else l -= d; }
+if (l === 0) return 100;
+return 100 - 100 / (1 + (g / n) / (l / n));
+}
+function fcSd(a, n) {
+if (a.length < n + 1) return null;
+var r = [], i;
+for (i = a.length - n; i < a.length; i++) if (a[i - 1] > 0) r.push(Math.log(a[i] / a[i - 1]));
+if (r.length < 5) return null;
+var m = 0, j; for (j = 0; j < r.length; j++) m += r[j]; m /= r.length;
+var v = 0; for (j = 0; j < r.length; j++) v += Math.pow(r[j] - m, 2);
+return Math.sqrt(v / (r.length - 1));
+}
+function fcMacd(a) {
+if (a.length < 40) return null;
+var e12 = fcEmaSeries(a, 12), e26 = fcEmaSeries(a, 26), line = [], i;
+for (i = 0; i < a.length; i++) line.push(e12[i] - e26[i]);
+var sig = fcEmaSeries(line.slice(26), 9);
+var last = line[line.length - 1], sg = sig[sig.length - 1];
+return { line: last, signal: sg, hist: last - sg };
+}
+function fcBoll(a, n) {
+n = n || 20;
+if (a.length < n) return null;
+var m = fcSma(a, n), v = 0, i;
+for (i = a.length - n; i < a.length; i++) v += Math.pow(a[i] - m, 2);
+var sd = Math.sqrt(v / n), up = m + 2 * sd, lo = m - 2 * sd;
+var pb = (up - lo) > 0 ? (a[a.length - 1] - lo) / (up - lo) : 0.5;
+return { mid: m, up: up, lo: lo, pctB: pb, width: m > 0 ? (up - lo) / m * 100 : null };
+}
+function fcAtr(a, n) {
+n = n || 14;
+if (a.length < n + 1) return null;
+var s = 0;
+for (var i = a.length - n; i < a.length; i++) s += Math.abs(a[i] - a[i - 1]);
+return s / n;
+}
+function fcSignal(a) {
+var price = a[a.length - 1];
+var ma20 = fcSma(a, 20), ma50 = fcSma(a, 50);
+if (ma20 == null || ma50 == null) return null;
+var r = fcRsi(a, 14); if (r == null) return null;
+var mom = a.length > 30 ? (price / a[a.length - 31] - 1) * 100 : null;
 var score = 0;
 if (price > ma20) score++;
 if (ma20 > ma50) score++;
 if (r > 50) score++;
 if (mom != null && mom > 0) score++;
-var call, prob;
-if (score >= 3) { call = "up"; prob = 50 + (score - 2) * 8; }
-else if (score <= 1) { call = "down"; prob = 50 + (2 - score) * 8; }
-else { call = "flat"; prob = 50; }
-if (prob > 70) prob = 70;
-var sd = sigmaDaily(closes, 30);
-var wk = sd != null ? sd * Math.sqrt(7) : null;
-var lo = wk != null ? price * Math.exp(-wk) : null;
-var hi = wk != null ? price * Math.exp(wk) : null;
-return { price: price, ma20: ma20, ma50: ma50, rsi: r, mom: mom, score: score, call: call, prob: prob, lo: lo, hi: hi };
+return score >= 3 ? "up" : (score <= 1 ? "down" : "flat");
+}
+function fcBacktest(a, horizon) {
+horizon = horizon || 7;
+var res = { up: { w: 0, n: 0 }, down: { w: 0, n: 0 }, flat: { w: 0, n: 0 } };
+var start = Math.max(60, a.length - 365);
+for (var t = start; t <= a.length - 1 - horizon; t++) {
+var sig = fcSignal(a.slice(Math.max(0, t - 130), t + 1));
+if (!sig) continue;
+var now = a[t], later = a[t + horizon];
+if (!(now > 0)) continue;
+var ch = later / now - 1;
+var ok = sig === "up" ? ch > 0 : (sig === "down" ? ch < 0 : Math.abs(ch) <= 0.02);
+res[sig].n++;
+if (ok) res[sig].w++;
+}
+return res;
+}
+function fcHorizon(a, h) {
+var call = fcSignal(a) || "flat";
+var bt = fcBacktest(a, h);
+var mine = bt[call] || { w: 0, n: 0 };
+var price = a[a.length - 1], sd = fcSd(a, 30);
+var w = sd != null ? sd * Math.sqrt(h) : null;
+return {
+h: h, call: call, n: mine.n, w: mine.w,
+rate: mine.n >= 15 ? mine.w / mine.n : null,
+lo: w != null ? price * Math.exp(-w) : null,
+hi: w != null ? price * Math.exp(w) : null
+};
+}
+function analyze(closes) {
+if (!closes || closes.length < 55) return null;
+var price = closes[closes.length - 1];
+var ma20 = fcSma(closes, 20), ma50 = fcSma(closes, 50);
+var r = fcRsi(closes, 14);
+if (ma20 == null || ma50 == null || r == null) return null;
+var mom = closes.length > 30 ? (price / closes[closes.length - 31] - 1) * 100 : null;
+var hs = [fcHorizon(closes, 1), fcHorizon(closes, 7), fcHorizon(closes, 30)];
+return {
+price: price, ma20: ma20, ma50: ma50, rsi: r, mom: mom,
+macd: fcMacd(closes), boll: fcBoll(closes), atr: fcAtr(closes),
+vol7: (fcSd(closes, 30) != null ? fcSd(closes, 30) * Math.sqrt(7) * 100 : null),
+hs: hs, call: hs[1].call, lo: hs[1].lo, hi: hs[1].hi,
+prob: hs[1].rate != null ? Math.round(hs[1].rate * 100) : null,
+rate: hs[1].rate, bars: closes.length
+};
 }
 function basisText(a) {
 var trend = a.price > a.ma20 && a.ma20 > a.ma50 ? "صاعد" : (a.price < a.ma20 && a.ma20 < a.ma50 ? "هابط" : "عرضي");
 var rsiWord = a.rsi >= 70 ? "تشبّع شرائي" : (a.rsi <= 30 ? "تشبّع بيعي" : (a.rsi >= 50 ? "فوق النص" : "تحت النص"));
-return "الاتجاه " + trend + " — السعر " + (a.price > a.ma20 ? "فوق" : "تحت") + " متوسط 20 يوم (" + fmtUsd(a.ma20) + ")" +
-(a.ma20 > a.ma50 ? " وفوق" : " وتحت") + " متوسط 50 يوم (" + fmtUsd(a.ma50) + ")؛ " +
-"RSI(14) " + a.rsi.toFixed(0) + " (" + rsiWord + ")؛ " +
+var macdTxt = a.macd ? ("MACD " + (a.macd.hist >= 0 ? "إيجابي" : "سلبي") + " (" + a.macd.line.toFixed(1) + " مقابل إشارة " + a.macd.signal.toFixed(1) + ")") : "MACD غير متاح";
+var bollTxt = a.boll ? ("بولينجر: السعر عند " + Math.round(a.boll.pctB * 100) + "% من النطاق (" + fmtUsd(a.boll.lo) + " – " + fmtUsd(a.boll.up) + ")") : "بولينجر غير متاح";
+var volTxt = a.vol7 != null ? ("تقلب 7 أيام ±" + a.vol7.toFixed(1) + "%") : "التقلب غير متاح";
+var atrTxt = a.atr != null ? ("متوسط الحركة اليومية " + fmtUsd(a.atr)) : "";
+return "الاتجاه " + trend + "؛ السعر " + (a.price > a.ma20 ? "فوق" : "تحت") + " متوسط 20 يوم (" + fmtUsd(a.ma20) + ") و" +
+(a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50 يوم (" + fmtUsd(a.ma50) + ")؛ " +
+"RSI(14) " + a.rsi.toFixed(0) + " (" + rsiWord + ")؛ " + macdTxt + "؛ " + bollTxt + "؛ " + volTxt +
+(atrTxt ? "؛ " + atrTxt : "") + "؛ " +
 (a.mom == null ? "الزخم غير متاح" : "الزخم 30 يوم " + (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%") + ".";
+}
+function hzLabel(h) { return h === 1 ? "24 ساعة" : (h === 7 ? "7 أيام" : "30 يوم"); }
+function hzRows(a) {
+return a.hs.map(function (x) {
+var lb = x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي");
+var cls = x.call === "up" ? "up" : (x.call === "down" ? "down" : "flat");
+var acc = x.rate != null
+? "دقة " + Math.round(x.rate * 100) + "% · " + x.n + " حالة"
+: "حالات قليلة (" + x.n + ") — مفيش نسبة";
+var rng = (x.lo != null && x.hi != null) ? fmtUsd(x.lo) + " – " + fmtUsd(x.hi) : "غير متاح";
+return '<div class="fc-hrow"><span class="hl">' + hzLabel(x.h) + '</span>' +
+'<span class="hc ' + cls + '">' + lb + '</span>' +
+'<span class="ha">' + acc + '</span>' +
+'<span class="hr">' + rng + '</span></div>';
+}).join("");
 }
 function cardHTML(c, a, stale, at) {
 if (!a) {
@@ -2733,10 +2841,16 @@ var label = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "ع
 var cls = a.call === "up" ? "up" : (a.call === "down" ? "down" : "flat");
 var pct = (a.lo != null && a.hi != null && a.hi > a.lo)
 ? Math.max(2, Math.min(98, ((a.price - a.lo) / (a.hi - a.lo)) * 100)) : 50;
+var accTop = a.rate != null
+? "دقة تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة"
+: "حالات قليلة — مفيش نسبة موثوقة";
 var chips = [
 "RSI " + a.rsi.toFixed(0),
 (a.price > a.ma20 ? "فوق" : "تحت") + " متوسط 20",
 (a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50",
+a.macd ? "MACD " + (a.macd.hist >= 0 ? "+" : "") + a.macd.hist.toFixed(1) : null,
+a.boll ? "بولينجر " + Math.round(a.boll.pctB * 100) + "%" : null,
+a.vol7 != null ? "تقلب 7 أيام ±" + a.vol7.toFixed(1) + "%" : null,
 a.mom == null ? null : "زخم 30 يوم " + (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%"
 ].filter(Boolean).map(function (t) { return '<span class="fc-chip">' + t + "</span>"; }).join("");
 var staleNote = stale && at
@@ -2745,14 +2859,15 @@ var staleNote = stale && at
 return '<article class="fc">' +
 '<div class="fc-top"><span>' + c[1] + ' <span style="color:#7f93b0;font-size:11.5px">' + c[2] + "</span></span>" +
 '<span class="fc-price">' + fmtUsd(a.price) + "</span></div>" +
-'<div class="fc-call"><span class="fc-pill ' + cls + '">' + label + '</span>' +
-'<span class="fc-prob">احتمال ' + Math.round(a.prob / 5) * 5 + "% · خلال 7 أيام</span></div>" +
+'<div class="fc-call"><span class="fc-pill ' + cls + '">' + label + " · 7 أيام</span>" +
+'<span class="fc-prob">' + accTop + "</span></div>" +
+hzRows(a) +
 '<div class="fc-bar"><i style="left:' + pct.toFixed(1) + '%"></i></div>' +
 '<div class="fc-ends"><span>' + fmtUsd(a.lo) + "</span><span>" + fmtUsd(a.hi) + "</span></div>" +
 '<div class="fc-chips">' + chips + "</div>" +
 '<div class="fc-basis">على أي أساس: ' + basisText(a) + "</div>" +
 staleNote +
-'<div class="fc-note">قراءة احتمالية من أسعار يومية حقيقية (CoinGecko، 90 يومًا). مش ضمان ومش توصية بشراء أو بيع.</div>' +
+'<div class="fc-note">دقة تاريخية = نسبة نجاح نفس القاعدة على أسعار آخر سنة (CoinGecko، ' + (a.bars || "—") + ' يوم متاح)، محسوبة بتقييم كل يوم (حالات متداخلة). قراءة احتمالية، مش ضمان ومش توصية بشراء أو بيع.</div>' +
 "</article>";
 }
 function render(list) {
@@ -2781,7 +2896,7 @@ if (Date.now() - o.at > TTL) return null;
 return o;
 } catch (e) { return null; }
 }
-var COIN_KEY = "nabd.fc.coin.v1";
+var COIN_KEY = "nabd.fc.coin.v2";
 function coinCacheGet(id) {
 try {
 var o = JSON.parse(localStorage.getItem(COIN_KEY) || "{}");
@@ -2831,7 +2946,7 @@ var failed = [];
 function retryPass() {
 if (!failed.length) return;
 var f = failed.shift();
-fetch("https://api.coingecko.com/api/v3/coins/" + f[0] + "/market_chart?vs_currency=usd&days=90&interval=daily")
+fetch("https://api.coingecko.com/api/v3/coins/" + f[0] + "/market_chart?vs_currency=usd&days=365&interval=daily")
 .then(function (r) { return r.json(); })
 .then(function (j) {
 var closes = (j && j.prices ? j.prices : []).map(function (p) { return p[1]; });
@@ -2857,7 +2972,7 @@ if (!fails) writeCache(out);
 return;
 }
 var c = COINS[i++];
-var url = "https://api.coingecko.com/api/v3/coins/" + c[0] + "/market_chart?vs_currency=usd&days=90&interval=daily";
+var url = "https://api.coingecko.com/api/v3/coins/" + c[0] + "/market_chart?vs_currency=usd&days=365&interval=daily";
 var cached = coinCacheGet(c[0]);
 if (cached !== undefined) {
 if (!cached) fails++;
@@ -2979,7 +3094,7 @@ var FXPAIRS = {
 "USDSAR": ["الدولار مقابل الريال السعودي", "usd", "sar", "دولار ريال"],
 "EURUSD": ["اليورو مقابل الدولار", "eur", "usd", "يورو دولار"]
 };
-var FX_KEY = "nabd.fc.fx.v1", FX_TTL = 6 * 60 * 60 * 1000;
+var FX_KEY = "nabd.fc.fx.v2", FX_TTL = 6 * 60 * 60 * 1000;
 function norm(t) {
 return String(t || "").toLowerCase()
 .replace(/[\u064B-\u0652\u0670]/g, "")
@@ -3062,26 +3177,110 @@ var v = 0;
 for (i = 0; i < rets.length; i++) v += Math.pow(rets[i] - m, 2);
 return Math.sqrt(v / (rets.length - 1));
 }
-function analyze(closes) {
-if (!closes || closes.length < 51) return null;
-var price = closes[closes.length - 1], ma20 = sma(closes, 20), ma50 = sma(closes, 50), r = rsi14(closes);
-if (ma20 == null || ma50 == null || r == null) return null;
-var mom = closes.length > 30 && closes[closes.length - 31] > 0 ? (price / closes[closes.length - 31] - 1) * 100 : null;
+function fcEmaSeries(a, n) {
+var k = 2 / (n + 1), out = [], e = a[0];
+for (var i = 0; i < a.length; i++) { e = (i === 0) ? a[0] : a[i] * k + e * (1 - k); out.push(e); }
+return out;
+}
+function fcSma(a, n) { if (a.length < n) return null; var s = 0; for (var i = a.length - n; i < a.length; i++) s += a[i]; return s / n; }
+function fcRsi(a, n) {
+n = n || 14;
+if (a.length < n + 1) return null;
+var g = 0, l = 0;
+for (var i = a.length - n; i < a.length; i++) { var d = a[i] - a[i - 1]; if (d >= 0) g += d; else l -= d; }
+if (l === 0) return 100;
+return 100 - 100 / (1 + (g / n) / (l / n));
+}
+function fcSd(a, n) {
+if (a.length < n + 1) return null;
+var r = [], i;
+for (i = a.length - n; i < a.length; i++) if (a[i - 1] > 0) r.push(Math.log(a[i] / a[i - 1]));
+if (r.length < 5) return null;
+var m = 0, j; for (j = 0; j < r.length; j++) m += r[j]; m /= r.length;
+var v = 0; for (j = 0; j < r.length; j++) v += Math.pow(r[j] - m, 2);
+return Math.sqrt(v / (r.length - 1));
+}
+function fcMacd(a) {
+if (a.length < 40) return null;
+var e12 = fcEmaSeries(a, 12), e26 = fcEmaSeries(a, 26), line = [], i;
+for (i = 0; i < a.length; i++) line.push(e12[i] - e26[i]);
+var sig = fcEmaSeries(line.slice(26), 9);
+var last = line[line.length - 1], sg = sig[sig.length - 1];
+return { line: last, signal: sg, hist: last - sg };
+}
+function fcBoll(a, n) {
+n = n || 20;
+if (a.length < n) return null;
+var m = fcSma(a, n), v = 0, i;
+for (i = a.length - n; i < a.length; i++) v += Math.pow(a[i] - m, 2);
+var sd = Math.sqrt(v / n), up = m + 2 * sd, lo = m - 2 * sd;
+var pb = (up - lo) > 0 ? (a[a.length - 1] - lo) / (up - lo) : 0.5;
+return { mid: m, up: up, lo: lo, pctB: pb, width: m > 0 ? (up - lo) / m * 100 : null };
+}
+function fcAtr(a, n) {
+n = n || 14;
+if (a.length < n + 1) return null;
+var s = 0;
+for (var i = a.length - n; i < a.length; i++) s += Math.abs(a[i] - a[i - 1]);
+return s / n;
+}
+function fcSignal(a) {
+var price = a[a.length - 1];
+var ma20 = fcSma(a, 20), ma50 = fcSma(a, 50);
+if (ma20 == null || ma50 == null) return null;
+var r = fcRsi(a, 14); if (r == null) return null;
+var mom = a.length > 30 ? (price / a[a.length - 31] - 1) * 100 : null;
 var score = 0;
 if (price > ma20) score++;
 if (ma20 > ma50) score++;
 if (r > 50) score++;
 if (mom != null && mom > 0) score++;
-var call, prob;
-if (score >= 3) { call = "up"; prob = 50 + (score - 2) * 8; }
-else if (score <= 1) { call = "down"; prob = 50 + (2 - score) * 8; }
-else { call = "flat"; prob = 50; }
-if (prob > 70) prob = 70;
-var sd = sigmaDaily(closes, 30), wk = sd != null ? sd * Math.sqrt(7) : null;
+return score >= 3 ? "up" : (score <= 1 ? "down" : "flat");
+}
+function fcBacktest(a, horizon) {
+horizon = horizon || 7;
+var res = { up: { w: 0, n: 0 }, down: { w: 0, n: 0 }, flat: { w: 0, n: 0 } };
+var start = Math.max(60, a.length - 365);
+for (var t = start; t <= a.length - 1 - horizon; t++) {
+var sig = fcSignal(a.slice(Math.max(0, t - 130), t + 1));
+if (!sig) continue;
+var now = a[t], later = a[t + horizon];
+if (!(now > 0)) continue;
+var ch = later / now - 1;
+var ok = sig === "up" ? ch > 0 : (sig === "down" ? ch < 0 : Math.abs(ch) <= 0.02);
+res[sig].n++;
+if (ok) res[sig].w++;
+}
+return res;
+}
+function fcHorizon(a, h) {
+var call = fcSignal(a) || "flat";
+var bt = fcBacktest(a, h);
+var mine = bt[call] || { w: 0, n: 0 };
+var price = a[a.length - 1], sd = fcSd(a, 30);
+var w = sd != null ? sd * Math.sqrt(h) : null;
 return {
-price: price, ma20: ma20, ma50: ma50, rsi: r, mom: mom, score: score, call: call, prob: prob,
-lo: wk != null ? price * Math.exp(-wk) : null,
-hi: wk != null ? price * Math.exp(wk) : null
+h: h, call: call, n: mine.n, w: mine.w,
+rate: mine.n >= 15 ? mine.w / mine.n : null,
+lo: w != null ? price * Math.exp(-w) : null,
+hi: w != null ? price * Math.exp(w) : null
+};
+}
+function analyze(closes) {
+if (!closes || closes.length < 55) return null;
+var price = closes[closes.length - 1];
+var ma20 = fcSma(closes, 20), ma50 = fcSma(closes, 50);
+var r = fcRsi(closes, 14);
+if (ma20 == null || ma50 == null || r == null) return null;
+var mom = closes.length > 30 ? (price / closes[closes.length - 31] - 1) * 100 : null;
+var hs = [fcHorizon(closes, 1), fcHorizon(closes, 7), fcHorizon(closes, 30)];
+return {
+price: price, ma20: ma20, ma50: ma50, rsi: r, mom: mom,
+macd: fcMacd(closes), boll: fcBoll(closes), atr: fcAtr(closes),
+vol7: (fcSd(closes, 30) != null ? fcSd(closes, 30) * Math.sqrt(7) * 100 : null),
+hs: hs, call: hs[1].call, lo: hs[1].lo, hi: hs[1].hi,
+prob: hs[1].rate != null ? Math.round(hs[1].rate * 100) : null,
+rate: hs[1].rate, bars: closes.length
 };
 }
 function log(html, who) {
@@ -3095,45 +3294,39 @@ box.scrollTop = box.scrollHeight;
 function esc(t) {
 return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
+function hzWord(h) { return h === 1 ? "24 ساعة" : (h === 7 ? "7 أيام" : "30 يوم"); }
+function hzLine(x, fmt) {
+var lb = x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي");
+var acc = x.rate != null ? "دقة تاريخية " + Math.round(x.rate * 100) + "% (" + x.n + " حالة)" : "حالات قليلة (" + x.n + ") — مفيش نسبة موثوقة";
+var rng = (x.lo != null && x.hi != null) ? (fmt(x.lo) + " – " + fmt(x.hi)) : "غير متاح";
+return "• " + hzWord(x.h) + ": <b>" + lb + "</b> — " + acc + " — المدى " + rng;
+}
 function replyForCoin(id, a) {
 var c = COINS[id];
 var goldNote = id === "pax-gold" ? "<br><span class='fcnb'>القراءة دي على توكن PAXG المدعوم بالذهب: سعر السوق للتوكن، مش سعر الأونصة الرسمي، وبيتبع الذهب لكن مش مطابق له بالجنيه.</span>" : "";
 if (!a) {
 return "«" + c[0] + "»: مفيش بيانات كافية للتنبؤ. المصدر مارجّعش سلسلة أسعار يومية كفاية دلوقتي، فمفيش توقع بدل ما أطلع رقم من غير بيانات.";
 }
-var label = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
-var range = (a.lo != null && a.hi != null) ? fmtUsd(a.lo) + " – " + fmtUsd(a.hi) : "غير متاح";
-var rsiWord = a.rsi >= 70 ? "تشبّع شرائي" : (a.rsi <= 30 ? "تشبّع بيعي" : (a.rsi >= 50 ? "فوق النص" : "تحت النص"));
-var trend = a.price > a.ma20 && a.ma20 > a.ma50 ? "صاعد" : (a.price < a.ma20 && a.ma20 < a.ma50 ? "هابط" : "عرضي");
-return "«" + c[0] + "» (" + c[1] + "): التوقع <b>" + label + "</b> خلال 7 أيام — احتمال " + Math.round(a.prob / 5) * 5 + "%." +
-"<br>السعر الآن " + fmtUsd(a.price) + "، والمدى المتوقع " + range + "." +
-"<br><span class='fcbs'>على أي أساس: الاتجاه " + trend + "؛ السعر " + (a.price > a.ma20 ? "فوق" : "تحت") +
-" متوسط 20 يوم (" + fmtUsd(a.ma20) + ") و" + (a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50 يوم (" + fmtUsd(a.ma50) +
-")؛ RSI(14) " + a.rsi.toFixed(0) + " (" + rsiWord + ")؛ الزخم 30 يوم " + (a.mom == null ? "غير متاح" : (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%") + ".</span>" +
+var t = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+return "«" + c[0] + "» (" + c[1] + ") — السعر الآن " + fmtUsd(a.price) + ":" +
+"<br>" + a.hs.map(function (x) { return hzLine(x, fmtUsd); }).join("<br>") +
+"<br><span class='fcbs'>على أي أساس: " + basisLine(a) + ".</span>" +
 goldNote +
-"<br><span class='fcnb'>ده توقع محسوب من أسعار يومية حقيقية (CoinGecko)، مش ضمان ومش توصية بشراء أو بيع. " +
-"<a href='https://www.coingecko.com/en/coins/" + id + "' target='_blank' rel='noopener' style='color:#7fe3f0'>صفحة العملة ↗</a></span>";
-}
-function basisLine(a) {
-var trend = a.price > a.ma20 && a.ma20 > a.ma50 ? "صاعد" : (a.price < a.ma20 && a.ma20 < a.ma50 ? "هابط" : "عرضي");
-var rsiWord = a.rsi >= 70 ? "تشبّع شرائي" : (a.rsi <= 30 ? "تشبّع بيعي" : (a.rsi >= 50 ? "فوق النص" : "تحت النص"));
-return "الاتجاه " + trend + "؛ السعر " + (a.price > a.ma20 ? "فوق" : "تحت") + " متوسط 20 يوم (" + fmtUsd(a.ma20) + ") و" +
-(a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50 يوم (" + fmtUsd(a.ma50) + ")؛ RSI(14) " + a.rsi.toFixed(0) + " (" + rsiWord + ")؛ الزخم 30 يوم " +
-(a.mom == null ? "غير متاح" : (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%");
+"<br><span class='fcnb'>الدقة التاريخية = نسبة نجاح نفس القاعدة على أسعار آخر سنة من CoinGecko (" + (a.bars || "—") + " يوم متاح)، محسوبة بتقييم كل يوم. المصدر CoinGecko — آخر حساب " + t + ". ده توقع احتمالي مش ضمان ومش توصية بشراء أو بيع.</span>";
 }
 function coinName(id) { return COINS[id] ? COINS[id][0] : id; }
 function shortReply(id, a) {
 var label = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
-return coinName(id) + ": " + label + " — احتمال " + Math.round(a.prob / 5) * 5 + "% خلال 7 أيام" +
-" (المدى " + fmtUsd(a.lo) + " – " + fmtUsd(a.hi) + ")";
+var acc = a.rate != null ? "دقة " + Math.round(a.rate * 100) + "%" : "حالات قليلة";
+return coinName(id) + ": " + label + " — " + acc + " خلال 7 أيام (المدى " + fmtUsd(a.lo) + " – " + fmtUsd(a.hi) + ")";
 }
 function rankReply(kind) {
 var all = window.__fcAll ? window.__fcAll() : {};
 var rows = [];
 for (var id in all) if (all[id]) rows.push({ id: id, a: all[id] });
 if (!rows.length) return "لسه مفيش بيانات محسوبة. افتح تبويب «تنبؤ» واستنى الكروت تحمّل ثانية، وبعدها اسألني تاني.";
-if (kind === "down") rows.sort(function (x, y) { return (x.a.call === "down" ? 0 : 1) - (y.a.call === "down" ? 0 : 1) || x.a.prob - y.a.prob; });
-else rows.sort(function (x, y) { return (y.a.call === "up" ? 0 : 1) - (x.a.call === "up" ? 0 : 1) || y.a.prob - x.a.prob; });
+if (kind === "down") rows.sort(function (x, y) { return (x.a.call === "down" ? 0 : 1) - (y.a.call === "down" ? 0 : 1) || (x.a.rate == null ? 0.5 : x.a.rate) - (y.a.rate == null ? 0.5 : y.a.rate); });
+else rows.sort(function (x, y) { return (y.a.call === "up" ? 0 : 1) - (x.a.call === "up" ? 0 : 1) || (y.a.rate == null ? 0.5 : y.a.rate) - (x.a.rate == null ? 0.5 : x.a.rate); });
 var match = rows.filter(function (r) { return r.a.call === kind; });
 if (!match.length) {
 var other = kind === "up" ? "هابط" : "صاعد";
@@ -3193,16 +3386,13 @@ function replyForFx(name, a, note) {
 if (!a) {
 return "«" + name + "»: مفيش بيانات كافية للتنبؤ دلوقتي. المصدر المجاني مارجّعش سلسلة يومية كفاية، فمفيش توقع بدل ما أطلع رقم من غير بيانات.";
 }
-var label = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
-var trend = a.price > a.ma20 && a.ma20 > a.ma50 ? "صاعد" : (a.price < a.ma20 && a.ma20 < a.ma50 ? "هابط" : "عرضي");
-var rsiWord = a.rsi >= 70 ? "تشبّع شرائي" : (a.rsi <= 30 ? "تشبّع بيعي" : (a.rsi >= 50 ? "فوق النص" : "تحت النص"));
-return "«" + name + "»: التوقع <b>" + label + "</b> خلال 7 أيام — احتمال " + Math.round(a.prob / 5) * 5 + "%." +
-"<br>السعر الآن " + a.price.toFixed(4) + "، والمدى المتوقع " + a.lo.toFixed(4) + " – " + a.hi.toFixed(4) + "." +
-"<br><span class='fcbs'>على أي أساس: الاتجاه " + trend + "؛ السعر " + (a.price > a.ma20 ? "فوق" : "تحت") +
-" متوسط 20 يوم (" + a.ma20.toFixed(4) + ") و" + (a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50 يوم (" + a.ma50.toFixed(4) +
-")؛ RSI(14) " + a.rsi.toFixed(0) + " (" + rsiWord + ")؛ الزخم 30 يوم " + (a.mom == null ? "غير متاح" : (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%") + ".</span>" +
+var t = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+function f4(v) { return v == null ? "—" : v.toFixed(4); }
+return "«" + name + "» — السعر الآن " + a.price.toFixed(4) + ":" +
+"<br>" + a.hs.map(function (x) { return hzLine(x, f4); }).join("<br>") +
+"<br><span class='fcbs'>على أي أساس: " + basisLine(a) + ".</span>" +
 (note ? "<br><span class='fcnb'>" + note + "</span>" : "") +
-"<br><span class='fcnb'>ده توقع محسوب من أسعار يومية حقيقية (currency-api عبر jsDelivr)، مش ضمان ومش توصية بشراء أو بيع.</span>";
+"<br><span class='fcnb'>الدقة التاريخية محسوبة على أسعار يومية حقيقية (currency-api عبر jsDelivr، 60 يوم متاح) بتقييم كل يوم — الفترة أقصر من العملات الرقمية، فخد النسبة بحذر. آخر حساب " + t + ". ده توقع احتمالي مش ضمان ومش توصية.</span>";
 }
 function askFx(pairKey, label) {
 var p = FXPAIRS[pairKey];
@@ -3255,7 +3445,7 @@ if (!miss.length) { log(compareReply(cids[0], cids[1]), "bot"); return; }
 log("بجيب بيانات «" + miss.map(coinName).join("» و«") + "»…", "bot");
 var dn = 0;
 miss.forEach(function (id) {
-fetch("https://api.coingecko.com/api/v3/coins/" + id + "/market_chart?vs_currency=usd&days=90&interval=daily")
+fetch("https://api.coingecko.com/api/v3/coins/" + id + "/market_chart?vs_currency=usd&days=365&interval=daily")
 .then(function (res) { return res.json(); })
 .then(function (j) { mem[id] = analyze((j && j.prices ? j.prices : []).map(function (pr) { return pr[1]; })); })
 .catch(function () { mem[id] = null; })
@@ -3280,7 +3470,7 @@ if (mem[r.id]) { lastAns = { id: r.id }; log(replyForCoin(r.id, mem[r.id]), "bot
 if (busy[r.id]) { log("لحظة، بجيب بيانات «" + c[0] + "»…", "bot"); return; }
 busy[r.id] = true;
 log("بجيب بيانات «" + c[0] + "» وأحسب…", "bot");
-fetch("https://api.coingecko.com/api/v3/coins/" + r.id + "/market_chart?vs_currency=usd&days=90&interval=daily")
+fetch("https://api.coingecko.com/api/v3/coins/" + r.id + "/market_chart?vs_currency=usd&days=365&interval=daily")
 .then(function (res) { return res.json(); })
 .then(function (j) {
 var closes = (j && j.prices ? j.prices : []).map(function (p) { return p[1]; });
@@ -3307,7 +3497,7 @@ if (!missing.length) { log(compareReply(ids[0], ids[1]), "bot"); return; }
 log("بجيب بيانات «" + missing.map(coinName).join("» و«") + "»…", "bot");
 var done = 0;
 missing.forEach(function (id) {
-fetch("https://api.coingecko.com/api/v3/coins/" + id + "/market_chart?vs_currency=usd&days=90&interval=daily")
+fetch("https://api.coingecko.com/api/v3/coins/" + id + "/market_chart?vs_currency=usd&days=365&interval=daily")
 .then(function (res) { return res.json(); })
 .then(function (j) { mem[id] = analyze((j && j.prices ? j.prices : []).map(function (p) { return p[1]; })); })
 .catch(function () { mem[id] = null; })
