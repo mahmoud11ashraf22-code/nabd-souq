@@ -1047,6 +1047,10 @@ details.panel[open]{padding-bottom:6px}
 <h3><span>مؤشر تقلبات السوق</span><small id="fcVolStamp">بيتحسب من الكروت</small></h3>
 <div id="fcVol"></div>
 </div>
+<div class="panel" id="fcAccPanel">
+<h3><span>دقة القواعد على كل الأسواق</span><small>آخر سنة — محسوبة لكل سوق لوحده</small></h3>
+<div id="fcAcc"></div>
+</div>
 <div class="panel" id="fcCorrPanel">
 <h3><span>ارتباط الأسواق</span><small>بيرسون من نفس السلاسل اليومية</small></h3>
 <div id="fcCorr"></div>
@@ -3059,7 +3063,7 @@ function render(list) {
 var g = $("fcGrid"); if (!g) return;
 var map = {};
 list.forEach(function (x) { map[x.c[0]] = x; });
-setTimeout(function () { try { renderHero(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
+setTimeout(function () { try { renderHero(); } catch (e) {} try { renderAcc(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
 g.innerHTML = COINS.map(function (c) {
 var x = map[c[0]];
 if (!x) {
@@ -3344,6 +3348,33 @@ return '<div class="hzb"><div class="hzt">' + hzLabel(x.h) + '</div><div class="
 }
 window.__fcChart = fcFetchChart;
 window.__fcHero = renderHero;
+function renderAcc() {
+var box = $("fcAcc"); if (!box) return;
+var all = [];
+COINS.forEach(function (c) { var v = coinCacheGet(c[0]); if (v) all.push({ c: c, a: v }); });
+if (!all.length) { box.innerHTML = '<p class="note">بيتحسب لما الكروت تحمّل.</p>'; return; }
+function agg(h) {
+var w = 0, n = 0, best = null, worst = null;
+all.forEach(function (x) {
+var hz = x.a.hs ? x.a.hs.filter(function (z) { return z.h === h; })[0] : null;
+if (!hz || hz.rate == null) return;
+w += hz.w; n += hz.n;
+if (!best || hz.rate > best.r) best = { r: hz.rate, n: x.c[1] };
+if (!worst || hz.rate < worst.r) worst = { r: hz.rate, n: x.c[1] };
+});
+return { rate: n ? w / n : null, n: n, markets: all.filter(function (x) { return x.a.hs && x.a.hs.filter(function (z) { return z.h === h && z.rate != null; }).length; }).length, best: best, worst: worst };
+}
+var rows = [1, 7, 30].map(function (h) {
+var a = agg(h);
+if (a.rate == null) return '<div class="mrow"><span class="k">' + hzLabel(h) + '</span><span class="v">مفيش حالات كفاية</span></div>';
+var cls = a.rate >= 0.55 ? "pos" : (a.rate >= 0.45 ? "neu" : "neg");
+return '<div class="mrow"><span class="k">' + hzLabel(h) +
+'<br><small style="color:#7f93b0;font-size:11.5px">' + a.markets + " سوق · " + a.n + " حالة</small></span>" +
+'<span class="v" style="text-align:start"><span class="sent ' + cls + '">نجاح ' + Math.round(a.rate * 100) + "%</span>" +
+'<br><small style="color:#7f93b0">أقوى: ' + esc(a.best.n) + " " + Math.round(a.best.r * 100) + "% · أضعف: " + esc(a.worst.n) + " " + Math.round(a.worst.r * 100) + "%</small></span></div>";
+}).join("");
+box.innerHTML = rows + '<p class="note" style="margin-top:10px">دي نسبة نجاح القاعدة نفسها على كل الأسواق اللي عندنا بياناتها، محسوبة بتقييم كل يوم على آخر سنة. مش مؤشر أداء استثماري، ومش وعد بنفس النتيجة في المستقبل.</p>';
+}
 function renderStats() {
 var all = {}, i, id;
 COINS.forEach(function (c) { var v = coinCacheGet(c[0]); if (v) all[c[0]] = v; });
@@ -3707,7 +3738,7 @@ goldNote +
 function coinName(id) { return COINS[id] ? COINS[id][0] : id; }
 function shortReply(id, a) {
 var label = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
-var acc = a.rate != null ? "دقة " + Math.round(a.rate * 100) + "%" : "حالات قليلة";
+var acc = a.rate != null ? "نجاح " + Math.round(a.rate * 100) + "%" : "حالات قليلة";
 return coinName(id) + ": " + label + " — " + acc + " خلال 7 أيام (المدى " + fmtUsd(a.lo) + " – " + fmtUsd(a.hi) + ")";
 }
 function rankReply(kind) {
