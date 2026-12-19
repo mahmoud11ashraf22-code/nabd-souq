@@ -2230,7 +2230,10 @@ window.MK = [
     if (newsSrc) { var one = cols["عربي"].concat(cols["إنجليزي"]); box.innerHTML = (one.length ? colHTML(one, 30) : "") || empty; }
     else if (newsLang === "عربي") box.innerHTML = ar || empty;
     else if (newsLang === "إنجليزي") box.innerHTML = en || empty;
-    else box.innerHTML = '<div class="newsgrid"><div>' + (ar || empty) + "</div><div>" + (en || empty) + "</div></div>";
+    else {
+      var colEmpty = normAr(newsQ) ? '<p class="note">مفيش عنوان مطابق في القسم ده.</p>' : empty;
+      box.innerHTML = '<div class="newsgrid"><div>' + (ar || colEmpty) + "</div><div>" + (en || colEmpty) + "</div></div>";
+    }
     if (NEWS_FAIL.length) box.insertAdjacentHTML("beforeend", '<p class="note" style="margin-top:12px">مصادر مش راجعة دلوقتي: ' + esc(NEWS_FAIL.join("، ")) + ". العناوين اللي فوق من المصادر الباقية، ومفيش عناوين بديلة من عندنا.</p>");
   }
   (function () {
