@@ -3303,7 +3303,7 @@ return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").r
 function basisLine(a) {
 var trend = a.price > a.ma20 && a.ma20 > a.ma50 ? "صاعد" : (a.price < a.ma20 && a.ma20 < a.ma50 ? "هابط" : "عرضي");
 var rsiWord = a.rsi >= 70 ? "تشبّع شرائي" : (a.rsi <= 30 ? "تشبّع بيعي" : (a.rsi >= 50 ? "فوق النص" : "تحت النص"));
-var macdTxt = a.macd ? ("MACD " + (a.macd.hist >= 0 ? "فوق إشارته" : "تحت إشارته") + " (" + a.macd.line.toFixed(1) + " مقابل " + a.macd.signal.toFixed(1) + ")") : "";
+var macdTxt = a.macd ? ("MACD " + (a.macd.hist >= 0 ? "فوق إشارته" : "تحت إشارته") + " (" + (Math.abs(a.macd.line) >= 1 ? a.macd.line.toFixed(2) : a.macd.line.toFixed(4)) + " مقابل " + (Math.abs(a.macd.signal) >= 1 ? a.macd.signal.toFixed(2) : a.macd.signal.toFixed(4)) + ")") : "";
 var bollTxt = a.boll ? ("بولينجر: السعر عند " + Math.round(a.boll.pctB * 100) + "% من النطاق (" + fmtUsd(a.boll.lo) + " – " + fmtUsd(a.boll.up) + ")") : "";
 var volTxt = a.vol7 != null ? ("تقلب 7 أيام ±" + a.vol7.toFixed(1) + "%") : "";
 return "الاتجاه " + trend + "؛ السعر " + (a.price > a.ma20 ? "فوق" : "تحت") + " متوسط 20 يوم (" + fmtUsd(a.ma20) + ") و" +
