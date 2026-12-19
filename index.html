@@ -3576,8 +3576,15 @@ var w7 = hiLo(coinCacheSeries(id, 7)), w30 = hiLo(coinCacheSeries(id, 30)), w365
 var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
 box.innerHTML = cdShell(id,
 '<div class="cd-line"><span class="cd-price">' + fmtUsd(a.price) + '</span><span class="cd-chg ' + chgCls + '">' + chg + "</span></div>" +
-cdChart(coinCacheSeries(id, 120), 120) +
-'<div class="cd-legend"><span><i style="background:#31d0a5"></i>السعر</span><span><i style="background:#7fb3ff"></i>متوسط 20 يوم</span></div>' +
+(function () {
+var cs = coinCacheSeries(id, 120);
+var up = cs.length > 1 && cs[cs.length - 1] >= cs[0];
+var cc = up ? "#31d0a5" : "#ff6b81";
+var mnc = cs.length ? Math.min.apply(null, cs) : null, mxc = cs.length ? Math.max.apply(null, cs) : null;
+return cdChart(cs, 120) +
+'<div class="cd-legend"><span><i style="background:' + cc + '"></i>السعر</span><span><i style="background:#7fb3ff"></i>متوسط 20 يوم</span></div>' +
+'<div class="cd-legend" style="justify-content:space-between"><span>أدنى 120 يوم: <b style="color:#cfe0f5">' + (mnc != null ? fmtUsd(mnc) : "—") + '</b></span><span>أعلى 120 يوم: <b style="color:#cfe0f5">' + (mxc != null ? fmtUsd(mxc) : "—") + "</b></span></div>";
+})() +
 '<div class="cd-h">الأرقام</div>' +
 '<div class="cd-grid">' +
 cdCell("أعلى 7 أيام", w7[0] != null ? fmtUsd(w7[0]) : "—") +
