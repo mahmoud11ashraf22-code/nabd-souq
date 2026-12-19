@@ -548,6 +548,9 @@ body{font-size:15px}
   .dirtoggle[aria-expanded="true"]::after{transform:rotate(180deg)}
 
 /* ===== favorites strip ===== */
+.cfav{background:none;border:0;color:#7f93b0;font-size:15px;line-height:1;cursor:pointer;padding:2px 4px;border-radius:7px;font-family:inherit;flex:0 0 auto}
+.cfav[aria-pressed="true"]{color:#f2c86b}
+.cfav:hover{color:#f2c86b;background:rgba(242,200,107,.12)}
 .favstrip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .favstrip .lbl{font-size:12px;color:#9db2cf;font-weight:700}
 .favstrip button{font-family:inherit;font-size:12.5px;font-weight:700;color:#f2c86b;background:rgba(242,200,107,.08);border:1px solid rgba(242,200,107,.35);border-radius:999px;padding:6px 11px;cursor:pointer}
@@ -698,6 +701,7 @@ body{font-size:15px}
         <button class="chip" id="chipAll" type="button" aria-pressed="true">الكل</button>
         <button class="chip" id="chipGainers" type="button" aria-pressed="false">الأكثر ارتفاعًا</button>
         <button class="chip" id="chipLosers" type="button" aria-pressed="false">الأكثر انخفاضًا</button>
+        <button class="chip" id="chipFavs" type="button" aria-pressed="false">متابعتي (0)</button>
       </div>
     </div>
 
@@ -930,7 +934,22 @@ body{font-size:15px}
   var PAP_GLOBAL  = "https://api.coinpaprika.com/v1/global";
 
   var REFRESH_MS = 60000;
-  var state = { coins: [], global: null, sort: "mcap", dir: -1, query: "", filter: "all", open: null, source: "CoinGecko", sourceUrl: "https://www.coingecko.com", lastAt: null, demo: false, busy: false };
+  var CFKEY = "nabd.coinfav.v1";
+  var state = { coins: [], global: null, sort: "mcap", dir: -1, query: "", filter: "all", open: null, source: "CoinGecko", sourceUrl: "https://www.coingecko.com", lastAt: null, demo: false, busy: false,
+    fav: (function () { try { var a = JSON.parse(localStorage.getItem(CFKEY) || "[]"); return Object.prototype.toString.call(a) === "[object Array]" ? a : []; } catch (e) { return []; } })() };
+  function isCFav(id) { return state.fav.indexOf(id) !== -1; }
+  function cSay(msg) {
+    var t = document.getElementById("toast"); if (!t) return;
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(cSay._t); cSay._t = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+  function toggleCFav(id) {
+    var i = state.fav.indexOf(id);
+    if (i === -1) { state.fav.push(id); cSay("اتضاف لمتابعتك"); }
+    else { state.fav.splice(i, 1); cSay("اتشال من متابعتك"); }
+    try { localStorage.setItem(CFKEY, JSON.stringify(state.fav)); } catch (e) {}
+    render();
+  }
 
   var $ = function(id){ return document.getElementById(id); };
 
@@ -1106,6 +1125,7 @@ body{font-size:15px}
     });
     if (state.filter === "gainers") list = list.filter(function(c){ return c.chg24 > 0; }).sort(function(a,b){ return b.chg24 - a.chg24; });
     else if (state.filter === "losers") list = list.filter(function(c){ return c.chg24 < 0; }).sort(function(a,b){ return a.chg24 - b.chg24; });
+    else if (state.filter === "favs") list = list.filter(function(c){ return isCFav(c.id); });
     else {
       var key = state.sort;
       list = list.slice().sort(function(a,b){
@@ -1121,7 +1141,8 @@ body{font-size:15px}
     var img = c.image
       ? '<img src="' + esc(c.image) + '" alt="" loading="lazy" width="26" height="26">'
       : '<span class="coin-fallback" style="width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#12263f;color:#9df7ff;font-size:11px;font-weight:800">' + esc((c.symbol || "?").slice(0,3).toUpperCase()) + '</span>';
-    return '<div class="coin">' + img + '<div><div class="nm">' + esc(c.name) + '</div><div class="sym">' + esc(c.symbol) + '</div></div></div>';
+    var star = '<button class="cfav" type="button" data-coinfav="' + esc(c.id) + '" aria-pressed="' + (isCFav(c.id) ? "true" : "false") + '" aria-label="' + (isCFav(c.id) ? "شيل من متابعتك" : "ضيف لمتابعتك") + '">' + (isCFav(c.id) ? "\u2605" : "\u2606") + "</button>";
+    return '<div class="coin">' + star + img + '<div><div class="nm">' + esc(c.name) + '</div><div class="sym">' + esc(c.symbol) + '</div></div></div>';
   }
 
   function chartPanel(c){
@@ -1148,6 +1169,7 @@ body{font-size:15px}
   }
 
   function render(){
+    var fv = $("chipFavs"); if (fv) fv.textContent = "متابعتي (" + state.fav.length + ")";
     var list = visible();
     var body = $("tableBody");
     var cards = $("cardList");
@@ -1244,10 +1266,12 @@ body{font-size:15px}
   /* events */
   $("refreshBtn").addEventListener("click", function(){ load(); });
   $("searchInput").addEventListener("input", function(e){ state.query = e.target.value; render(); });
-  ["All","Gainers","Losers"].forEach(function(k){
-    $("chip" + k).addEventListener("click", function(){
-      state.filter = k === "All" ? "all" : (k === "Gainers" ? "gainers" : "losers");
-      ["All","Gainers","Losers"].forEach(function(x){ $("chip" + x).setAttribute("aria-pressed", String(x === k)); });
+  var CHIPS = ["All","Gainers","Losers","Favs"];
+  CHIPS.forEach(function(k){
+    var el = $("chip" + k); if (!el) return;
+    el.addEventListener("click", function(){
+      state.filter = k === "All" ? "all" : (k === "Gainers" ? "gainers" : (k === "Losers" ? "losers" : "favs"));
+      CHIPS.forEach(function(x){ var b = $("chip" + x); if (b) b.setAttribute("aria-pressed", String(x === k)); });
       render();
     });
   });
@@ -1261,13 +1285,18 @@ body{font-size:15px}
     });
   });
   $("tableBody").addEventListener("click", function(e){
+    var st = e.target.closest("[data-coinfav]");
+    if (st) { e.stopPropagation(); toggleCFav(st.getAttribute("data-coinfav")); return; }
     var tr = e.target.closest("tr[data-id]"); if (tr) toggle(tr.getAttribute("data-id"));
   });
   $("cardList").addEventListener("click", function(e){
+    var st = e.target.closest("[data-coinfav]");
+    if (st) { e.stopPropagation(); toggleCFav(st.getAttribute("data-coinfav")); return; }
     var el = e.target.closest("[data-id]"); if (el) toggle(el.getAttribute("data-id"));
   });
   document.addEventListener("keydown", function(e){
     if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr[data-id], .card[data-id]")){
+      if (e.target.querySelector && e.target.querySelector("[data-coinfav]:focus")) return;
       e.preventDefault(); toggle(e.target.getAttribute("data-id"));
     }
   });
