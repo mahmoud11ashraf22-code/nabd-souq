@@ -2215,7 +2215,12 @@ window.MK = [
       var el = $("newsQCount"); if (!el) return;
       if (!normAr(newsQ)) { el.textContent = ""; return; }
       var shown = 0, all = 0;
-      NEWS.forEach(function (g) { all += g.items.length; });
+      NEWS.forEach(function (g) {
+        g.items.forEach(function (it) {
+          var lk = it.link || "", tt = String(it.title || "").replace(/<[^>]*>/g, "");
+          if (/^https?:\/\//i.test(lk) && tt) all++;
+        });
+      });
       cols["عربي"].concat(cols["إنجليزي"]).forEach(function (g) { shown += g.items.length; });
       el.textContent = shown + " عنوان مطابق من " + all;
     })();
