@@ -107,6 +107,7 @@
     border:1px solid var(--line-strong);color:#cfe3ff;background:rgba(20,38,66,.6);
   }
   .badge.gold{color:#ffe6ad;border-color:rgba(242,200,107,.45);background:rgba(242,200,107,.1)}
+  .watchonly{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px;padding:9px 12px;border-radius:12px;border:1px solid rgba(242,200,107,.32);background:rgba(242,200,107,.07);color:#ffe6ad;font-size:12.5px;font-weight:700;line-height:1.6}
   .globe-box{position:relative;display:flex;justify-content:center;align-items:center;min-height:250px}
   .globe-box svg{filter:drop-shadow(0 0 26px rgba(47,216,234,.35))}
   .globe-orbit{animation:orbit 18s linear infinite;transform-origin:160px 160px}
@@ -684,7 +685,8 @@ body{font-size:15px}
   <div class="sec-head">
     <div>
       <h1>أسهم</h1>
-      <p class="sub">أسعار أسهم 6 أسواق من ويدجت TradingView الرسمي: السعر والتغيّر لكل سهم. الأسواق اللي الويدجت المجاني مش بيغطيها ليها صفحة بلينكاتها الرسمية، ودليل الـ52 سوقًا تحت.</p>
+      <p class="sub">أسعار أسهم 30 سوقًا من ويدجت TradingView الرسمي: السعر والتغيّر لكل سهم. الـ22 سوقًا اللي الويدجت المجاني مش بيغطيها ليها صفحة بلينكاتها الرسمية، ودليل الـ52 سوقًا تحت.</p>
+      <div class="badges"><span class="badge">للمتابعة فقط — مفيش تداول أو إيداع من الموقع</span><span class="badge">مفيش توصيات شراء أو بيع</span></div>
     </div>
     <div class="live ok" id="liveChip">ويدجت TradingView</div>
   </div>
@@ -718,6 +720,7 @@ body{font-size:15px}
 <!-- ===================== تفاصيل سوق ===================== -->
 <section class="view" id="view-country" hidden>
   <div class="dhead" id="dHead"></div>
+  <div class="watchonly">للمتابعة فقط — مفيش تداول أو إيداع من الموقع، ومفيش توصيات شراء أو بيع. الأرقام للقراءة، والتنفيذ من البورصة أو وسيط مرخّص.</div>
   <div class="dgrid">
     <div>
       <div class="panel">
@@ -1610,7 +1613,7 @@ window.MK = [
         '<div class="ex">' + esc(m.ex) + (idx ? " • " + esc(idx[1]) : "") + "</div>" +
         '<div class="meta"><span class="tag cur">' + esc(m.cur) + "</span>" +
         '<span class="tag idx">' + ((m.s || []).length ? (m.s.length + " سهم مسجّل") : "بدون أسهم مسجّلة") + "</span>" +
-        '<span class="tag ' + (m.qw === 0 ? "lnk" : "px") + '">' + (m.qw === 0 ? "لينكات فقط" : "أسعار مباشرة") + "</span></div>" +
+        '<span class="tag ' + (m.qw === 0 ? "lnk" : "px") + '">' + (m.qw === 0 ? "لينكات فقط" : "الأسعار متاحة") + "</span></div>" +
         (m.o ? '<a class="exlink" href="' + esc(m.o) + '" target="_blank" rel="noopener" style="font-size:12px;color:#7fe3f0">الموقع الرسمي ↗</a>' : "") +
         "</div>";
     }).join("");
