@@ -3119,6 +3119,7 @@ render(out);
 .then(function () { setTimeout(retryPass, 2500); });
 }
 function next() {
+if (FC_PAUSE > Date.now()) { setTimeout(next, FC_PAUSE - Date.now() + 500); return; }
 if (i >= COINS.length) {
 busy = false; loaded = true;
 setTimeout(retryPass, 2000);
@@ -3151,8 +3152,9 @@ if (!a) { fails++; failed.push(c); }
 coinCacheSet(c[0], a);
 out.push({ c: c, a: a });
 render(out);
-setTimeout(next, 2600);
+setTimeout(next, 4000);
 }).catch(function (e) {
+FC_PAUSE = Date.now() + 20000;
 var wait = /429/.test(String(e && e.message)) ? 9000 : 3500;
 if (attempt < 2) { setTimeout(function () { once(attempt + 1); }, wait); return; }
 var st = coinCacheStale(c[0]);
@@ -3182,7 +3184,7 @@ return '<div class="symrow" style="cursor:default"><span class="symname">' + r[0
 '<a href="' + r[1] + '" target="_blank" rel="noopener" class="symcode">المصدر الرسمي ↗</a></span></div>';
 }).join("");
 }
-var INFLIGHT = {};
+var INFLIGHT = {}, FC_PAUSE = 0;
 function fcFetchChart(id) {
 if (INFLIGHT[id]) return INFLIGHT[id];
 var url = "https://api.coingecko.com/api/v3/coins/" + id + "/market_chart?vs_currency=usd&days=365&interval=daily";
