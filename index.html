@@ -565,6 +565,18 @@ tr.fxsep td{background:rgba(127,227,240,.07);font-size:11.5px;font-weight:800;co
 .fc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .fc-chip{font-size:11px;color:#cfe6ff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:3px 8px;direction:ltr}
 .fc-stale{font-size:11px;color:#ffcf5c;margin-top:4px}
+.exmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.excard{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.02)}
+.excard .exh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:800}
+.excard .exm{font-size:11.5px;color:#9db2cf;margin-top:4px;line-height:1.7}
+.exdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:4px}
+.exdot.open{background:#4be3a4;box-shadow:0 0 8px rgba(75,227,164,.8)}
+.exdot.shut{background:#ff9aa5}
+.exlegend{font-size:11.5px;color:#9db2cf;margin-bottom:10px}
+.exst{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}
+.exst.open{background:rgba(75,227,164,.16);color:#4be3a4;border:1px solid rgba(75,227,164,.35)}
+.exst.shut{background:rgba(255,154,165,.14);color:#ff9aa5;border:1px solid rgba(255,154,165,.3)}
+@media (max-width:560px){.exmap{grid-template-columns:1fr}}
 .sent{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 7px;margin-inline-start:6px}
 .sent.pos{background:rgba(75,227,164,.16);color:#4be3a4;border:1px solid rgba(75,227,164,.35)}
 .sent.neg{background:rgba(255,154,165,.16);color:#ff9aa5;border:1px solid rgba(255,154,165,.35)}
@@ -939,6 +951,12 @@ details.panel[open]{padding-bottom:6px}
 <li><strong>لو المصدر وقف:</strong> الصفحة بتقول إن الأسعار مش متاحة بدل ما تعرض رقم قديم.</li>
 </ul>
 </div>
+</div>
+<div class="panel" id="exMapPanel">
+<h3><span>خريطة البورصات — مفتوح ولا مقفول دلوقتي</span><small id="exStamp">بتوقيت مصر</small></h3>
+<div class="exlegend"><span class="exdot open"></span> مفتوح الآن <span class="exdot shut"></span> مقفول</div>
+<div id="exMap" class="exmap"></div>
+<p class="note" style="margin-top:10px">حالة كل بورصة بتتحسب لحظة العرض من المنطقة الزمنية الرسمية بتاعتها (بما فيها التوقيت الصيفي) ومترجمة لتوقيت مصر. المواعيد دي مواعيد التداول الرسمية المعلنة، ومش بتشمل العطل الرسمية ولا التوقفات الطارئة.</p>
 </div>
 </section>
 <!-- ===================== الأخبار ===================== -->
@@ -2346,6 +2364,66 @@ return '<div class="mrow"><span class="k">' + flag(m.c) + " " + esc(m.n) + " —
 }
 var _nr = $("newsRefresh");
 if (_nr) _nr.addEventListener("click", newsRefreshClick);
+var EXCH = [
+{ n: "البورصة المصرية", city: "القاهرة", tz: "Africa/Cairo", o: [10, 0], c: [14, 30], d: [0, 1, 2, 3, 4] },
+{ n: "تداول السعودية", city: "الرياض", tz: "Asia/Riyadh", o: [10, 0], c: [15, 0], d: [0, 1, 2, 3, 4] },
+{ n: "سوق دبي المالي", city: "دبي", tz: "Asia/Dubai", o: [10, 0], c: [15, 0], d: [1, 2, 3, 4, 5] },
+{ n: "بورصة نيويورك / ناسداك", city: "نيويورك", tz: "America/New_York", o: [9, 30], c: [16, 0], d: [1, 2, 3, 4, 5] },
+{ n: "بورصة لندن", city: "لندن", tz: "Europe/London", o: [8, 0], c: [16, 30], d: [1, 2, 3, 4, 5] },
+{ n: "بورصة فرانكفورت", city: "فرانكفورت", tz: "Europe/Berlin", o: [9, 0], c: [17, 30], d: [1, 2, 3, 4, 5] },
+{ n: "يورونكست باريس", city: "باريس", tz: "Europe/Paris", o: [9, 0], c: [17, 30], d: [1, 2, 3, 4, 5] },
+{ n: "بورصة طوكيو", city: "طوكيو", tz: "Asia/Tokyo", o: [9, 0], c: [15, 0], d: [1, 2, 3, 4, 5] },
+{ n: "بورصة هونج كونج", city: "هونج كونج", tz: "Asia/Hong_Kong", o: [9, 30], c: [16, 0], d: [1, 2, 3, 4, 5] },
+{ n: "البورصة الأسترالية", city: "سيدني", tz: "Australia/Sydney", o: [10, 0], c: [16, 0], d: [1, 2, 3, 4, 5] },
+{ n: "بورصة الهند الوطنية", city: "مومباي", tz: "Asia/Kolkata", o: [9, 15], c: [15, 30], d: [1, 2, 3, 4, 5] },
+{ n: "بورصة ساو باولو", city: "ساو باولو", tz: "America/Sao_Paulo", o: [10, 0], c: [17, 0], d: [1, 2, 3, 4, 5] },
+{ n: "بورصة جوهانسبرج", city: "جوهانسبرج", tz: "Africa/Johannesburg", o: [9, 0], c: [17, 0], d: [1, 2, 3, 4, 5] }
+];
+function pad2(n) { return (n < 10 ? "0" : "") + n; }
+function tzParts(tz, d) {
+var f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour12: false, weekday: "short", hour: "2-digit", minute: "2-digit" });
+var p = {};
+f.formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+var map = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+return { d: map[p.weekday], h: parseInt(p.hour, 10) % 24, m: parseInt(p.minute, 10) };
+}
+function tzOff(tz, d) {
+try {
+var s = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "longOffset" }).formatToParts(d)
+.filter(function (x) { return x.type === "timeZoneName"; })[0].value;
+var m = s.match(/GMT([+-])(\d{1,2}):?(\d{2})?/);
+if (!m) return 0;
+return (m[1] === "-" ? -1 : 1) * (parseInt(m[2], 10) * 60 + parseInt(m[3] || "0", 10));
+} catch (e) { return 0; }
+}
+function exState(e, now) {
+var p = tzParts(e.tz, now);
+var mins = p.h * 60 + p.m;
+var o = e.o[0] * 60 + e.o[1], c = e.c[0] * 60 + e.c[1];
+var dayOk = e.d.indexOf(p.d) >= 0;
+var open = dayOk && mins >= o && mins < c;
+var diff = tzOff("Africa/Cairo", now) - tzOff(e.tz, now);
+function toCairo(mm) { var t = (mm + diff + 1440) % 1440; return pad2(Math.floor(t / 60)) + ":" + pad2(t % 60); }
+return { open: open, dayOk: dayOk, local: pad2(p.h) + ":" + pad2(p.m), oC: toCairo(o), cC: toCairo(c) };
+}
+function renderExMap() {
+var box = $("exMap"); if (!box) return;
+var now = new Date(), openCount = 0;
+box.innerHTML = EXCH.map(function (e) {
+var st = exState(e, now);
+if (st.open) openCount++;
+return '<div class="excard"><div class="exh"><span>' + esc(e.n) + "</span>" +
+'<span class="exst ' + (st.open ? "open" : "shut") + '"><span class="exdot ' + (st.open ? "open" : "shut") + '"></span>' + (st.open ? "مفتوح الآن" : "مقفول") + "</span></div>" +
+'<div class="exm">' + esc(e.city) + " — الساعة عندهم " + st.local +
+"<br>التداول بتوقيت مصر: " + st.oC + " – " + st.cC +
+(st.dayOk ? "" : "<br>النهارده مش يوم تداول عندهم") + "</div></div>";
+}).join("");
+var s2 = $("exStamp");
+if (s2) s2.textContent = openCount + " من " + EXCH.length + " مفتوح دلوقتي — " + now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " بتوقيت مصر";
+}
+window.__exMap = renderExMap;
+renderExMap();
+setInterval(renderExMap, 60000);
 function renderHealth() {
 var box = $("healthBox"); if (!box) return;
 var ifr = document.querySelector("#boardWrap iframe");
