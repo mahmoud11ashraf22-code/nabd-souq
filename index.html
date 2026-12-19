@@ -1703,7 +1703,11 @@ window.MK = [
   }
   var VIEW_TITLE = { markets: "أسعار أسواق العالم", fx: "أسعار العملات", crypto: "العملات الرقمية", news: "الأخبار الاقتصادية", about: "المنهجية والمصادر" };
   function show(v) {
-    if (v === "about") setTimeout(renderHealth, 60);
+    if (v === "about") {
+      renderHealth();
+      setTimeout(renderHealth, 3000);
+      try { loadNews(); fxLoad(false); } catch (e) {}
+    }
     ["markets", "country", "crypto", "fx", "news", "about"].forEach(function (k) { var el = $("view-" + k); if (el) el.hidden = (k !== v); });
     if (v !== "country") document.title = "نبض السوق — " + (VIEW_TITLE[v] || "أسعار أسواق العالم");
     var navKey = (v === "country") ? "markets" : v;
