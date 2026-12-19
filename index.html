@@ -3019,6 +3019,12 @@ var b = $("fcRefresh");
 if (b) b.addEventListener("click", function () { load(true); });
 var ix = $("fcIdx"); if (ix) ix.innerHTML = idxHTML();
 window.__fcStart = function () { load(false); };
+window.__fcCoinCache = function (id) { return coinCacheGet(id); };
+window.__fcAll = function () {
+var out = {};
+COINS.forEach(function (c) { var v = coinCacheGet(c[0]); if (v) out[c[0]] = v; });
+return out;
+};
 (function () { var v = $("view-forecast"); if (v && !v.hidden) { try { load(false); } catch (e) {} } })();
 }
 })();
@@ -3036,7 +3042,8 @@ solana: ["Solana", "SOL", ["سولانا", "سول", "sol", "solana"]],
 ripple: ["XRP", "XRP", ["ريبل", "اكس ار بي", "xrp", "ripple"]],
 cardano: ["Cardano", "ADA", ["كاردانو", "كردانو", "ada", "cardano"]],
 dogecoin: ["Dogecoin", "DOGE", ["دوجكوين", "دوج", "doge", "dogecoin"]],
-tron: ["TRON", "TRX", ["ترون", "trx", "tron"]]
+tron: ["TRON", "TRX", ["ترون", "trx", "tron"]],
+"pax-gold": ["PAX Gold (الذهب)", "PAXG", ["ذهب", "دهب", "الذهب", "gold", "paxg"]]
 };
 var NO_DATA = [
 ["الدولار الأمريكي", ["دولار", "الدولار", "usd", "dollar", "امريكي"]],
@@ -3056,6 +3063,16 @@ var NO_DATA = [
 ["نيكاي", ["نيكاي", "nikkei", "اليابان"]]
 ];
 var mem = {}, busy = {};
+var FXPAIRS = {
+"USDEGP": ["الدولار الأمريكي مقابل الجنيه المصري", "usd", "egp", "دولار"],
+"EUREGP": ["اليورو مقابل الجنيه المصري", "eur", "egp", "يورو"],
+"GBPEGP": ["الجنيه الإسترليني مقابل الجنيه المصري", "gbp", "egp", "استرليني"],
+"SAREGP": ["الريال السعودي مقابل الجنيه المصري", "sar", "egp", "ريال"],
+"AEDEGP": ["الدرهم الإماراتي مقابل الجنيه المصري", "aed", "egp", "درهم"],
+"USDSAR": ["الدولار مقابل الريال السعودي", "usd", "sar", "دولار ريال"],
+"EURUSD": ["اليورو مقابل الدولار", "eur", "usd", "يورو دولار"]
+};
+var FX_KEY = "nabd.fc.fx.v1", FX_TTL = 6 * 60 * 60 * 1000;
 
 function norm(t) {
 return String(t || "").toLowerCase()
@@ -3177,6 +3194,7 @@ return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").r
 
 function replyForCoin(id, a) {
 var c = COINS[id];
+var goldNote = id === "pax-gold" ? "<br><span class='fcnb'>القراءة دي على توكن PAXG المدعوم بالذهب: سعر السوق للتوكن، مش سعر الأونصة الرسمي، وبيتبع الذهب لكن مش مطابق له بالجنيه.</span>" : "";
 if (!a) {
 return "«" + c[0] + "»: مفيش بيانات كافية للتنبؤ. المصدر مارجّعش سلسلة أسعار يومية كفاية دلوقتي، فمفيش توقع بدل ما أطلع رقم من غير بيانات.";
 }
@@ -3189,16 +3207,115 @@ return "«" + c[0] + "» (" + c[1] + "): التوقع <b>" + label + "</b> خل�
 "<br><span class='fcbs'>على أي أساس: الاتجاه " + trend + "؛ السعر " + (a.price > a.ma20 ? "فوق" : "تحت") +
 " متوسط 20 يوم (" + fmtUsd(a.ma20) + ") و" + (a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50 يوم (" + fmtUsd(a.ma50) +
 ")؛ RSI(14) " + a.rsi.toFixed(0) + " (" + rsiWord + ")؛ الزخم 30 يوم " + (a.mom == null ? "غير متاح" : (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%") + ".</span>" +
-"<br><span class='fcnb'>ده توقع محسوب من أسعار يومية حقيقية (CoinGecko)، مش ضمان ومش توصية بشراء أو بيع.</span>";
+goldNote +
+"<br><span class='fcnb'>ده توقع محسوب من أسعار يومية حقيقية (CoinGecko)، مش ضمان ومش توصية بشراء أو بيع. " +
+"<a href='https://www.coingecko.com/en/coins/" + id + "' target='_blank' rel='noopener' style='color:#7fe3f0'>صفحة العملة ↗</a></span>";
+}
+
+function coinName(id) { return COINS[id] ? COINS[id][0] : id; }
+function shortReply(id, a) {
+var label = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
+return coinName(id) + ": " + label + " — احتمال " + Math.round(a.prob / 5) * 5 + "% خلال 7 أيام" +
+" (المدى " + fmtUsd(a.lo) + " – " + fmtUsd(a.hi) + ")";
+}
+function rankReply(kind) {
+var all = window.__fcAll ? window.__fcAll() : {};
+var rows = [];
+for (var id in all) if (all[id]) rows.push({ id: id, a: all[id] });
+if (!rows.length) return "لسه مفيش بيانات محسوبة. افتح تبويب «تنبؤ» واستنى الكروت تحمّل ثانية، وبعدها اسألني تاني.";
+if (kind === "down") rows.sort(function (x, y) { return (x.a.call === "down" ? 0 : 1) - (y.a.call === "down" ? 0 : 1) || x.a.prob - y.a.prob; });
+else rows.sort(function (x, y) { return (y.a.call === "up" ? 0 : 1) - (x.a.call === "up" ? 0 : 1) || y.a.prob - x.a.prob; });
+var top = rows.slice(0, 3);
+return "أقرب " + (kind === "down" ? "الهابط" : "الصاعد") + " دلوقتي حسب المؤشرات:<br>" +
+top.map(function (r) { return "• " + shortReply(r.id, r.a); }).join("<br>") +
+"<br><span class='fcnb'>ده ترتيب احتمالي من نفس المؤشرات، مش ضمان ومش توصية.</span>";
+}
+function compareReply(a1, a2) {
+return "مقارنة سريعة:<br>• " + shortReply(a1, mem[a1]) + "<br>• " + shortReply(a2, mem[a2]) +
+"<br><span class='fcnb'>الاتنين محسوبين بنفس القواعد على أسعار يومية حقيقية. ده توقع مش ضمان.</span>";
+}
+function fxCacheGet(k) {
+try {
+var o = JSON.parse(localStorage.getItem(FX_KEY) || "{}");
+var e = o[k];
+if (!e || !e.at || Date.now() - e.at > FX_TTL) return undefined;
+return e.a;
+} catch (err) { return undefined; }
+}
+function fxCacheSet(k, a) {
+try {
+var o = JSON.parse(localStorage.getItem(FX_KEY) || "{}");
+o[k] = { at: Date.now(), a: a };
+localStorage.setItem(FX_KEY, JSON.stringify(o));
+} catch (err) {}
+}
+function dstr(d) { return d.toISOString().slice(0, 10); }
+function fxSeries(base, quote, days) {
+var dates = [], i;
+var today = new Date();
+for (i = 0; i < days; i++) {
+var d = new Date(today.getTime() - i * 86400000);
+dates.push(dstr(d));
+}
+var out = [];
+function batch(start) {
+if (start >= dates.length) return Promise.resolve();
+var slice = dates.slice(start, start + 6);
+return Promise.all(slice.map(function (ds) {
+var u = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@" + ds + "/v1/currencies/" + base + ".json";
+return fetch(u).then(function (r) { return r.json(); }).then(function (j) {
+var v = j && j[base] ? j[base][quote] : null;
+if (v) out.push({ d: ds, v: v });
+}).catch(function () {});
+})).then(function () { return batch(start + 6); });
+}
+return batch(0).then(function () {
+out.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+return out.map(function (x) { return x.v; });
+});
+}
+function replyForFx(name, a, note) {
+if (!a) {
+return "«" + name + "»: مفيش بيانات كافية للتنبؤ دلوقتي. المصدر المجاني مارجّعش سلسلة يومية كفاية، فمفيش توقع بدل ما أطلع رقم من غير بيانات.";
+}
+var label = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
+var trend = a.price > a.ma20 && a.ma20 > a.ma50 ? "صاعد" : (a.price < a.ma20 && a.ma20 < a.ma50 ? "هابط" : "عرضي");
+var rsiWord = a.rsi >= 70 ? "تشبّع شرائي" : (a.rsi <= 30 ? "تشبّع بيعي" : (a.rsi >= 50 ? "فوق النص" : "تحت النص"));
+return "«" + name + "»: التوقع <b>" + label + "</b> خلال 7 أيام — احتمال " + Math.round(a.prob / 5) * 5 + "%." +
+"<br>السعر الآن " + a.price.toFixed(4) + "، والمدى المتوقع " + a.lo.toFixed(4) + " – " + a.hi.toFixed(4) + "." +
+"<br><span class='fcbs'>على أي أساس: الاتجاه " + trend + "؛ السعر " + (a.price > a.ma20 ? "فوق" : "تحت") +
+" متوسط 20 يوم (" + a.ma20.toFixed(4) + ") و" + (a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50 يوم (" + a.ma50.toFixed(4) +
+")؛ RSI(14) " + a.rsi.toFixed(0) + " (" + rsiWord + ")؛ الزخم 30 يوم " + (a.mom == null ? "غير متاح" : (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%") + ".</span>" +
+(note ? "<br><span class='fcnb'>" + note + "</span>" : "") +
+"<br><span class='fcnb'>ده توقع محسوب من أسعار يومية حقيقية (currency-api عبر jsDelivr)، مش ضمان ومش توصية بشراء أو بيع.</span>";
+}
+function askFx(pairKey, label) {
+var p = FXPAIRS[pairKey];
+var name = label || p[0];
+var cached = fxCacheGet(pairKey);
+if (cached !== undefined) { log(replyForFx(name, cached), "bot"); return; }
+log("بجيب أسعار «" + name + "» اليومية (60 يوم) وأحسب…", "bot");
+fxSeries(p[1], p[2], 60).then(function (closes) {
+var a = analyze(closes);
+fxCacheSet(pairKey, a);
+var box = $("fcLog"); if (box && box.lastChild) box.removeChild(box.lastChild);
+log(replyForFx(name, a), "bot");
+});
 }
 
 function ask(raw) {
 var q = String(raw || "").trim();
 if (!q) return;
 log(esc(q), "me");
+var nq = norm(q);
+if (nq.indexOf("اقوي") >= 0 || nq.indexOf("افضل") >= 0 || nq.indexOf("اعلي") >= 0) {
+if (nq.indexOf("هابط") >= 0 || nq.indexOf("نازل") >= 0) { log(rankReply("down"), "bot"); return; }
+log(rankReply("up"), "bot"); return;
+}
 var r = resolve(q);
 if (r.type === "coin") {
 var c = COINS[r.id];
+if (mem[r.id] === undefined && window.__fcCoinCache) { var cc = window.__fcCoinCache(r.id); if (cc !== undefined) mem[r.id] = cc; }
 if (mem[r.id]) { log(replyForCoin(r.id, mem[r.id]), "bot"); return; }
 if (busy[r.id]) { log("لحظة، بجيب بيانات «" + c[0] + "»…", "bot"); return; }
 busy[r.id] = true;
@@ -3218,7 +3335,38 @@ log(replyForCoin(r.id, mem[r.id]), "bot");
 });
 return;
 }
+if (r.type === "coin") {
+var ids = [], parts = String(raw).split(/\s+و\s+|,|،|vs|VS|ضد/);
+if (parts.length > 1) {
+parts.forEach(function (pt) { var rr = resolve(pt); if (rr.type === "coin" && ids.indexOf(rr.id) < 0) ids.push(rr.id); });
+}
+if (ids.length === 2) {
+var missing = ids.filter(function (id) { return !mem[id]; });
+if (!missing.length) { log(compareReply(ids[0], ids[1]), "bot"); return; }
+log("بجيب بيانات «" + missing.map(coinName).join("» و«") + "»…", "bot");
+var done = 0;
+missing.forEach(function (id) {
+fetch("https://api.coingecko.com/api/v3/coins/" + id + "/market_chart?vs_currency=usd&days=90&interval=daily")
+.then(function (res) { return res.json(); })
+.then(function (j) { mem[id] = analyze((j && j.prices ? j.prices : []).map(function (p) { return p[1]; })); })
+.catch(function () { mem[id] = null; })
+.then(function () {
+if (++done < missing.length) return;
+var box = $("fcLog"); if (box && box.lastChild) box.removeChild(box.lastChild);
+log(compareReply(ids[0], ids[1]), "bot");
+});
+});
+return;
+}
+}
 if (r.type === "nodata") {
+var nm = norm(r.name);
+if (nm.indexOf("دولار") >= 0) { askFx("USDEGP"); return; }
+if (nm.indexOf("يورو") >= 0) { askFx("EUREGP"); return; }
+if (nm.indexOf("استرليني") >= 0) { askFx("GBPEGP"); return; }
+if (nm.indexOf("ريال") >= 0) { askFx("SAREGP"); return; }
+if (nm.indexOf("درهم") >= 0) { askFx("AEDEGP"); return; }
+if (nm.indexOf("جنيه") >= 0) { askFx("USDEGP", "الجنيه المصري مقابل الدولار"); return; }
 log("«" + esc(r.name) + "»: مفيش بيانات تاريخية كافية عندي أتنبأ بيه. عندي أسعار يومية حقيقية للعملات الرقمية الكبيرة بس، لأن دي المصادر المجانية اللي بتسمح للصفحة تقرا تاريخها من غير مفتاح. " +
 "تقدر تشوف سعره الحالي في تبويب «العملات»، وأسعار المؤشرات في ويدجت TradingView في تبويب «الدول»، والمصدر الرسمي في صفحة كل سوق.", "bot");
 return;
@@ -3236,7 +3384,7 @@ var send = $("fcSend"), input = $("fcAsk");
 if (send && input) {
 send.addEventListener("click", function () { ask(input.value); input.value = ""; });
 input.addEventListener("keydown", function (e) { if (e.key === "Enter") { ask(input.value); input.value = ""; } });
-suggest(["بيتكوين", "الدولار", "EGX 30", "الدهب"]);
+suggest(["بيتكوين", "أقوى صاعد", "قارن بيتكوين وإيثريوم", "الدولار"]);
 var sb = $("fcSuggest");
 if (sb) sb.addEventListener("click", function (e) {
 var b = e.target && e.target.closest ? e.target.closest("[data-ask]") : null;
