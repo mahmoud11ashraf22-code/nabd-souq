@@ -546,6 +546,13 @@ body{font-size:15px}
   .swapbtn:hover{background:rgba(127,227,240,.18)}
   .copyres{margin-top:8px;font:inherit;font-size:12px;font-weight:700;color:#cfe6ff;background:rgba(127,227,240,.08);border:1px solid rgba(127,227,240,.3);border-radius:999px;padding:6px 12px;cursor:pointer}
   .copyres:hover{background:rgba(127,227,240,.16)}
+  .convpairs{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+  .convpairs select{flex:1;min-width:0}
+  @media(max-width:560px){
+    .convrow{display:grid;grid-template-columns:1fr;gap:8px}
+    .convpairs{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;width:100%}
+    .convto{display:none}
+  }
   .symlinks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
   .symlinks a{font-size:12px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:rgba(255,255,255,.03)}
   .symlinks a:hover{border-color:var(--brand);color:#7fe3f0}
@@ -862,10 +869,12 @@ body{font-size:15px}
       <h4>حاسبة تحويل سريعة</h4>
       <div class="convrow">
         <input id="fxAmt" type="number" inputmode="decimal" value="100" min="0" step="any" aria-label="المبلغ">
-        <select id="fxFrom" aria-label="من عملة"></select>
-        <button class="swapbtn" id="fxSwap" type="button" aria-label="اعكس العملتين" title="اعكس العملتين">⇄</button>
-        <span class="convto">إلى</span>
-        <select id="fxTo" aria-label="إلى عملة"></select>
+        <span class="convpairs">
+          <select id="fxFrom" aria-label="من عملة"></select>
+          <button class="swapbtn" id="fxSwap" type="button" aria-label="اعكس العملتين" title="اعكس العملتين">⇄</button>
+          <span class="convto">إلى</span>
+          <select id="fxTo" aria-label="إلى عملة"></select>
+        </span>
       </div>
       <div class="convres" id="fxRes" aria-live="polite">—</div>
       <button class="copyres" id="fxCopy" type="button">نسخ النتيجة</button>
