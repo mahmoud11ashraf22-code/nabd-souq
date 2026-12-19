@@ -173,6 +173,8 @@
   }
   thead th:hover{color:#dbe9ff}
   thead th[data-active="true"]{color:var(--cyan)}
+  thead th[data-active="true"][data-dir="down"]::after{content:" \2193"}
+  thead th[data-active="true"][data-dir="up"]::after{content:" \2191"}
   tbody tr{border-bottom:1px solid rgba(120,190,255,.09);cursor:pointer;transition:background .15s}
   tbody tr:hover{background:rgba(47,216,234,.06)}
   tbody tr:last-child{border-bottom:0}
@@ -1208,13 +1210,18 @@ body{font-size:15px}
         d += (i ? "L" : "M") + (i * (w / (pts.length - 1))).toFixed(1) + " " + (h - ((pts[i] - min) / span) * (h - 8) - 4).toFixed(1);
       }
     }
+    var hi7 = pts.length ? Math.max.apply(null, pts) : null;
+    var lo7 = pts.length ? Math.min.apply(null, pts) : null;
     var color = (c.chg7 != null ? c.chg7 : (c.chg24 || 0)) >= 0 ? "#34d399" : "#ff7b8a";
     var chart = pts.length > 1
       ? '<svg class="bigchart" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.2" stroke-linejoin="round"/></svg>'
       : '<div class="muted" style="font-size:12.5px">لا تتوفر بيانات حركة لهذه العملة من المصدر الحالي.</div>';
     return '<div class="chart-box"><div><h4>' + esc(c.name) + ' — آخر 7 أيام</h4><div class="meta">' +
-      (state.demo ? "بيانات تجريبية للعرض فقط" : "المصدر: " + esc(state.source)) + '</div>' + chart + '</div>' +
+      (state.demo ? "بيانات تجريبية للعرض فقط" : "المصدر: " + esc(state.source)) + '</div>' + chart +
+      (pts.length > 1 ? '<p class="note" style="margin:6px 0 0;font-size:11.5px">أعلى وأدنى 7 أيام محسوبين من سلسلة الأسعار الأسبوعية اللي المصدر بيبعتها، مش من إغلاق يومي رسمي.</p>' : '') + '</div>' +
       '<div class="facts">' +
+        '<div><span class="muted">أعلى 7 أيام</span><b>' + (hi7 == null ? "—" : fmtPrice(hi7)) + '</b></div>' +
+        '<div><span class="muted">أدنى 7 أيام</span><b>' + (lo7 == null ? "—" : fmtPrice(lo7)) + '</b></div>' +
         '<div><span class="muted">أعلى 24س</span><b>' + fmtPrice(c.high) + '</b></div>' +
         '<div><span class="muted">أدنى 24س</span><b>' + fmtPrice(c.low) + '</b></div>' +
         '<div><span class="muted">تغيّر 7 أيام</span><b class="' + cls(c.chg7) + '">' + pct(c.chg7) + '</b></div>' +
@@ -1341,8 +1348,9 @@ body{font-size:15px}
     th.addEventListener("click", function(){
       var key = th.getAttribute("data-sort");
       if (state.sort === key) state.dir = -state.dir; else { state.sort = key; state.dir = -1; }
-      document.querySelectorAll("thead th").forEach(function(x){ x.removeAttribute("data-active"); });
+      document.querySelectorAll("thead th").forEach(function(x){ x.removeAttribute("data-active"); x.removeAttribute("data-dir"); });
       th.setAttribute("data-active", "true");
+      th.setAttribute("data-dir", state.dir === -1 ? "down" : "up");
       render();
     });
   });
@@ -1847,6 +1855,7 @@ window.MK = [
     ["markets", "country", "crypto", "fx", "news", "about"].forEach(function (k) { var el = $("view-" + k); if (el) el.hidden = (k !== v); });
     if (v !== "country") document.title = "نبض السوق — " + (VIEW_TITLE[v] || "أسعار أسواق العالم");
     var navKey = (v === "country") ? "markets" : v;
+    try { if (v !== "country") localStorage.setItem("nabd.lastview.v1", v); } catch (e) {}
     Array.prototype.forEach.call(document.querySelectorAll("#mainNav button"), function (b) {
       b.setAttribute("aria-selected", b.getAttribute("data-view") === navKey ? "true" : "false");
     });
@@ -2450,6 +2459,7 @@ window.MK = [
     buildWidgets(); renderCounts(); if (dirOpen) grid();
     setTimeout(function () { rb.disabled = false; rb.textContent = "تحديث"; }, 800);
   });
+  var LAST_VIEW = (function () { try { return localStorage.getItem("nabd.lastview.v1") || ""; } catch (e) { return ""; } })();
   renderCounts(); chips(); buildWidgets(); show("markets");
   var dt = $("dirToggle");
   if (dt) dt.addEventListener("click", function () {
@@ -2466,7 +2476,8 @@ window.MK = [
       var c = h.slice(2);
       if (mkByCode(c)) { detail(c); return; }
     }
-    if (h && h !== "markets" && ["crypto", "fx", "news", "about"].indexOf(h) !== -1) show(h);
+    if (h && h !== "markets" && ["crypto", "fx", "news", "about"].indexOf(h) !== -1) { show(h); return; }
+    if (!h && LAST_VIEW && LAST_VIEW !== "markets" && ["crypto", "fx", "news", "about"].indexOf(LAST_VIEW) !== -1) show(LAST_VIEW);
   })();
   var fxb = $("fxRefresh");
   if (fxb) fxb.addEventListener("click", function () { fxLoad(true); });
