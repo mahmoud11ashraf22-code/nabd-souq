@@ -564,7 +564,10 @@ body{font-size:15px}
   .symrow:hover{background:rgba(127,227,240,.06)}
   .symname{font-weight:700}
   .symcode{font-size:11.5px;color:#9fe0ff;font-weight:700;white-space:nowrap}
-  .chipstar{display:inline-block;margin-inline-end:5px;font-size:13px;color:#ffcf5c;cursor:pointer;line-height:1}
+  .srcitem{display:inline-flex;align-items:center;gap:2px}
+  .srcitem .chipstar{border-radius:999px;padding:5px 8px;font-size:13px;line-height:1;color:#ffcf5c;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);cursor:pointer;font-family:inherit}
+  .srcitem .chipstar:hover{background:rgba(255,207,92,.16);border-color:rgba(255,207,92,.45)}
+  .srcitem .chipstar[aria-pressed="true"]{background:rgba(255,207,92,.14);border-color:rgba(255,207,92,.5)}
   .convpairs{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
   .convpairs select{flex:1;min-width:0}
   @media(max-width:560px){
@@ -2213,16 +2216,17 @@ window.MK = [
       sb.innerHTML = list.map(function (o) {
         if (!o.k) return '<button type="button" data-src="" aria-pressed="' + (newsSrc === "") + '">كل المصادر</button>';
         var isF = favs.indexOf(o.k) >= 0;
-        return '<button type="button" data-src="' + esc(o.k) + '" aria-pressed="' + (newsSrc === o.k) + '">' +
-          '<span class="chipstar" data-fav="' + esc(o.k) + '" role="button" aria-label="' + (isF ? "شيل المصدر من متابعتك" : "تابع المصدر ده") + '">' + (isF ? "\u2605" : "\u2606") + "</span>" +
-          esc(o.t) + (o.n ? " (" + o.n + ")" : "") + "</button>";
+        return '<span class="srcitem">' +
+          '<button type="button" data-src="' + esc(o.k) + '" aria-pressed="' + (newsSrc === o.k) + '">' + esc(o.t) + (o.n ? " (" + o.n + ")" : "") + "</button>" +
+          '<button type="button" class="chipstar" data-fav="' + esc(o.k) + '" aria-pressed="' + isF + '" aria-label="' + (isF ? "شيل المصدر من متابعتك" : "تابع المصدر ده") + '" title="' + (isF ? "شيل من متابعتك" : "تابع المصدر") + '">' + (isF ? "\u2605" : "\u2606") + "</button>" +
+          "</span>";
       }).join("");
-      Array.prototype.forEach.call(sb.querySelectorAll("button"), function (b) {
-        b.addEventListener("click", function (e) {
-          var st = e.target && e.target.closest ? e.target.closest(".chipstar") : null;
-          if (st) { e.stopPropagation(); e.preventDefault(); newsSrcFavToggle(st.getAttribute("data-fav")); return; }
-          newsSrc = b.getAttribute("data-src"); renderNewsList();
-        });
+      sb.addEventListener("click", function (e) {
+        var st = e.target && e.target.closest ? e.target.closest(".chipstar") : null;
+        if (st) { e.preventDefault(); newsSrcFavToggle(st.getAttribute("data-fav")); return; }
+        var b = e.target && e.target.closest ? e.target.closest("[data-src]") : null;
+        if (!b) return;
+        newsSrc = b.getAttribute("data-src"); renderNewsList();
       });
     }
   }
