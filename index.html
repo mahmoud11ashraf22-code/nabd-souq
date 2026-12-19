@@ -547,6 +547,11 @@ body{font-size:15px}
   .dirtoggle::after{content:"⌄";display:inline-block;margin-inline-start:8px;color:var(--muted);transition:transform .2s}
   .dirtoggle[aria-expanded="true"]::after{transform:rotate(180deg)}
 
+/* ===== favorites strip ===== */
+.favstrip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.favstrip .lbl{font-size:12px;color:#9db2cf;font-weight:700}
+.favstrip button{font-family:inherit;font-size:12.5px;font-weight:700;color:#f2c86b;background:rgba(242,200,107,.08);border:1px solid rgba(242,200,107,.35);border-radius:999px;padding:6px 11px;cursor:pointer}
+.favstrip button:hover{background:rgba(242,200,107,.16)}
 /* ===== spacing: clearance under the sticky header ===== */
 #view-markets .sec-head{padding-top:16px}
 #toTop{position:fixed;bottom:22px;left:16px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(47,216,234,.45);background:rgba(12,24,44,.94);color:#dff9fd;font-size:17px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:55;box-shadow:0 8px 24px rgba(0,0,0,.35)}
@@ -739,6 +744,7 @@ body{font-size:15px}
     </div>
     <div class="live ok" id="liveChip">ويدجت TradingView</div>
   </div>
+  <div class="favstrip" id="favStrip" hidden></div>
 
   <div class="panel" id="stockPanel">
     <h3><span>أسهم</span><small>أسعار من ويدجت TradingView الرسمي</small></h3>
@@ -847,6 +853,7 @@ body{font-size:15px}
   <div class="panel">
     <h3><span>عناوين الأخبار</span><small id="newsStamp">من مصادر إخبارية عامة</small></h3>
     <div class="fchips" id="newsChips" style="margin-bottom:10px"></div>
+    <button class="back" id="newsRefresh" type="button" style="font-size:13px;margin-bottom:12px">تحديث العناوين</button>
     <div id="newsList" aria-live="polite"><p class="note">جارٍ تحميل العناوين…</p></div>
   </div>
   <p class="note">العناوين بتتحمّل من RSS الخاص بكل مصدر عبر rss2json، وكل عنوان بيفتح عند مصدره. دي أخبار عامة واقتصادية، مش إفصاحات بورصة، ومفيش تعديل على نصها.</p>
@@ -1522,6 +1529,7 @@ window.MK = [
       bt.setAttribute("aria-pressed", state.favOnly ? "true" : "false");
       if (state.favOnly) bt.classList.add("on"); else bt.classList.remove("on");
     }
+    renderFavStrip();
     Array.prototype.forEach.call(document.querySelectorAll("[data-fav]"), function (b) {
       var on = isFav(b.getAttribute("data-fav"));
       b.setAttribute("aria-pressed", on ? "true" : "false");
@@ -1529,6 +1537,16 @@ window.MK = [
       var ic = b.querySelector(".favic"); if (ic) ic.textContent = on ? "\u2605" : "\u2606";
       var tx = b.querySelector(".favtxt"); if (tx) tx.textContent = on ? "متابَع" : "متابعة";
     });
+  }
+  function renderFavStrip() {
+    var box = $("favStrip"); if (!box) return;
+    if (!state.fav.length) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    box.innerHTML = '<span class="lbl">متابعتي:</span>' + state.fav.map(function (c) {
+      var m = mkByCode(c); if (!m) return "";
+      return '<button type="button" data-goto="' + esc(c) + '" aria-label="افتح سوق ' + esc(m.n) + '">' +
+        flag(c) + " " + esc(m.n) + "</button>";
+    }).join("");
   }
   function toggleFav(c) {
     var m = mkByCode(c); if (!m) return;
@@ -1543,6 +1561,12 @@ window.MK = [
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
     toggleFav(b.getAttribute("data-fav"));
+  }, true);
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("#favStrip [data-goto]") : null;
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    detail(b.getAttribute("data-goto"));
   }, true);
   updFavUI();
   function delayLabel(mode) {
@@ -1923,9 +1947,12 @@ window.MK = [
   var NEWS = null, NEWS_FAIL = [], newsLang = "all", newsBusy = false;
   function newsChips() {
     var box = $("newsChips"); if (!box) return;
-    var opts = [["all", "الكل"], ["عربي", "عربي"], ["إنجليزي", "إنجليزي"]];
+    var cnt = { "عربي": 0, "إنجليزي": 0 };
+    if (NEWS) NEWS.forEach(function (g) { if (cnt[g.f.g] !== undefined) cnt[g.f.g] += g.items.length; });
+    var total = cnt["عربي"] + cnt["إنجليزي"];
+    var opts = [["all", "الكل", total], ["عربي", "عربي", cnt["عربي"]], ["إنجليزي", "إنجليزي", cnt["إنجليزي"]]];
     box.innerHTML = opts.map(function (o) {
-      return '<button type="button" data-lang="' + o[0] + '" aria-pressed="' + (newsLang === o[0]) + '">' + o[1] + "</button>";
+      return '<button type="button" data-lang="' + o[0] + '" aria-pressed="' + (newsLang === o[0]) + '">' + o[1] + (NEWS ? " (" + o[2] + ")" : "") + "</button>";
     }).join("");
     Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) {
       b.addEventListener("click", function () { newsLang = b.getAttribute("data-lang"); renderNewsList(); });
@@ -1994,6 +2021,12 @@ window.MK = [
         " — " + ok.length + " من " + FEEDS.length + " مصادر";
     });
   }
+  function newsRefreshClick() {
+    if (newsBusy) return;
+    NEWS = null; NEWS_FAIL = [];
+    var st = $("newsStamp"); if (st) st.textContent = "جارٍ التحديث…";
+    loadNews();
+  }
   function renderNews() {
     loadNews();
     var pri = MK.filter(function (m) { return ["EG", "SA", "US"].indexOf(m.c) !== -1; });
@@ -2003,6 +2036,8 @@ window.MK = [
       return '<div class="mrow"><span class="k">' + flag(m.c) + " " + esc(m.n) + " — " + esc(m.ex) + "</span><span class=\"v\" style=\"font-size:13px\">" + (links || (m.o ? '<a href="' + esc(m.o) + '" target="_blank" rel="noopener">الموقع الرسمي</a>' : "بدون لينك")) + "</span></div>";
     }).join("") + '<p class="note" style="margin-top:10px">الإفصاحات والأخبار الرسمية لكل سوق على الموقع الرسمي للبورصة وجهة التنظيم المحلية.</p>';
   }
+  var _nr = $("newsRefresh");
+  if (_nr) _nr.addEventListener("click", newsRefreshClick);
   function renderCoverage() {
     var rows = MK.map(function (m) {
       var idx = (m.i || [])[0] || null;
