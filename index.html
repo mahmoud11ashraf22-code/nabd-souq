@@ -1592,7 +1592,7 @@ window.MK = [
   var VIEW_TITLE = { markets: "أسعار أسواق العالم", fx: "أسعار العملات", crypto: "العملات الرقمية", news: "الأخبار الاقتصادية", about: "المنهجية والمصادر" };
   function show(v) {
     ["markets", "country", "crypto", "fx", "news", "about"].forEach(function (k) { var el = $("view-" + k); if (el) el.hidden = (k !== v); });
-    document.title = "نبض السوق — " + (VIEW_TITLE[v] || "أسعار أسواق العالم");
+    if (v !== "country") document.title = "نبض السوق — " + (VIEW_TITLE[v] || "أسعار أسواق العالم");
     var navKey = (v === "country") ? "markets" : v;
     Array.prototype.forEach.call(document.querySelectorAll("#mainNav button"), function (b) {
       b.setAttribute("aria-selected", b.getAttribute("data-view") === navKey ? "true" : "false");
