@@ -586,6 +586,9 @@ body{font-size:15px}
 .shbtn svg{flex:0 0 auto}
 .dnav .shbtn{margin-inline-start:0;font-size:12px;padding:7px 11px}
 @media (max-width:560px){.shbtn span{display:none}.dnav .shbtn{padding:8px 10px}.brand{order:1}#shareTop{order:2}.nav{order:3}}
+.spkcell{display:flex;align-items:center;gap:7px;direction:ltr}
+.chg7txt{font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:640px){.spkcell svg{width:56px;height:22px}.chg7txt{font-size:12px}}
 </style>
 </head>
 <body>
@@ -1209,7 +1212,7 @@ body{font-size:15px}
         '<td>' + coinCell(c) + '</td>' +
         '<td class="price">' + fmtPrice(c.price) + '</td>' +
         '<td><span class="chg ' + cls(c.chg24) + '">' + pct(c.chg24) + '</span></td>' +
-        '<td>' + sparkSVG(c.spark, 104, 34, (c.chg7 != null ? c.chg7 : c.chg24) >= 0) + '</td>' +
+        '<td><div class="spkcell">' + sparkSVG(c.spark, 88, 30, (c.chg7 != null ? c.chg7 : c.chg24) >= 0) + '<b class="chg7txt ' + cls(c.chg7) + '" dir="ltr">' + pct(c.chg7) + '</b></div></td>' +
         '<td class="num muted">' + fmtMoney(c.mcap) + '</td>' +
         '<td class="num muted">' + fmtMoney(c.vol) + '</td>' +
       '</tr>';
