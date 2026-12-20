@@ -3454,8 +3454,10 @@ if (!a && attempt < 2) { setTimeout(function () { once(attempt + 1); }, 2500); r
 if (!a) { fails++; failed.push(c); } else { coinCacheSet(c[0], a); try { if (window.__topSignal) window.__topSignal(); } catch (e) {} }
 out.push({ c: c, a: a });
 render(out);
-setTimeout(next, 1000);
+FC_GAP = Math.max(450, FC_GAP - 60);
+setTimeout(next, FC_GAP);
 }).catch(function (e) {
+FC_GAP = Math.min(2600, FC_GAP + 700);
 FC_PAUSE = Date.now() + 20000;
 var wait = /429/.test(String(e && e.message)) ? 9000 : 3500;
 if (attempt < 2) { setTimeout(function () { once(attempt + 1); }, wait); return; }
@@ -3486,7 +3488,7 @@ return '<div class="symrow" style="cursor:default"><span class="symname">' + r[0
 '<a href="' + r[1] + '" target="_blank" rel="noopener" class="symcode">المصدر الرسمي ↗</a></span></div>';
 }).join("");
 }
-var INFLIGHT = {}, FC_PAUSE = 0;
+var INFLIGHT = {}, FC_PAUSE = 0, FC_GAP = 550;
 var OKX_ID = {
 bitcoin: "BTC-USDT", ethereum: "ETH-USDT", binancecoin: "BNB-USDT", solana: "SOL-USDT",
 ripple: "XRP-USDT", cardano: "ADA-USDT", dogecoin: "DOGE-USDT", tron: "TRX-USDT",
