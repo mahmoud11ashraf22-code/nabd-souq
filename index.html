@@ -751,6 +751,10 @@ details.panel[open]{padding-bottom:6px}
 .cd-h{font-size:14px;color:#dff9fd;font-weight:700;margin:14px 0 8px}
 .fc-det{display:inline-block;font-size:11px;color:#2fd8ea;margin-top:6px}
 @media(min-width:760px){#coinDet{padding:18px max(18px,calc(50% - 430px)) 60px}.cd-grid{grid-template-columns:repeat(4,1fr)}}
+.top-signal{display:none;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;padding:11px 13px;border-radius:12px;background:linear-gradient(90deg,rgba(47,216,234,.14),rgba(12,24,44,.5));border:1px solid rgba(47,216,234,.35);color:#dff6fb;font-size:12.5px;line-height:1.5;cursor:pointer;text-decoration:none}
+.top-signal b{color:#fff;font-weight:700}
+.top-signal .ts-arrow{color:#2fd8ea;font-size:16px;line-height:1}
+.top-signal:hover{border-color:rgba(47,216,234,.6)}
 </style>
 </head>
 <body>
@@ -856,6 +860,9 @@ details.panel[open]{padding-bottom:6px}
 <div class="sub muted">على مستوى السوق كله</div>
 </div>
 </section>
+<div id="topSignal" class="top-signal" role="button" tabindex="0" aria-label="أقوى إشارة النهاردة — افتح تبويب التوقع">
+<span id="topSignalTxt"></span><span class="ts-arrow">‹</span>
+</div>
 <section aria-label="جدول الأسعار">
 <div class="section-head">
 <h2>أكبر العملات</h2>
@@ -2860,7 +2867,7 @@ if (code && code !== lastDetail) detail(code);
 return;
 }
 if (!h || h === "markets") { lastDetail = null; show("markets"); return; }
-if (["crypto", "fx", "news", "about"].indexOf(h) !== -1) { lastDetail = null; show(h); }
+if (["crypto", "fx", "news", "about", "forecast"].indexOf(h) !== -1) { lastDetail = null; show(h); }
 });
 })();
 </script>
@@ -3748,7 +3755,32 @@ el.addEventListener("click", function () { openCoin(el.getAttribute("data-coin")
 });
 var st = $("fcStrongStamp");
 if (st) st.textContent = "آخر حساب: " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+topSignalFill(up, down);
 }
+function topSignalFill(up, down) {
+var el = $("topSignal"), txt = $("topSignalTxt");
+if (!el || !txt) return;
+var cand = [];
+if (up && up.length) cand.push({ r: up[0], dir: "صاعد" });
+if (down && down.length) cand.push({ r: down[0], dir: "هابط" });
+if (!cand.length) { el.style.display = "none"; return; }
+cand.sort(function (a, b) { return b.r.rate - a.r.rate; });
+var t = cand[0];
+txt.innerHTML = "أقوى إشارة النهاردة: <b>" + t.r.c[1] + "</b> " + t.dir + ' <bdi dir="ltr">' + Math.round(t.r.rate * 100) + "%</bdi> · " + t.r.cases + " حالة";
+el.style.display = "flex";
+}
+(function () {
+var el = $("topSignal");
+if (!el) return;
+function go() {
+try { show("forecast"); } catch (e) {}
+if (location.hash !== "#forecast") location.hash = "forecast";
+var p = $("fcStrongPanel");
+if (p) setTimeout(function () { p.scrollIntoView({ block: "center", behavior: "smooth" }); }, 120);
+}
+el.addEventListener("click", go);
+el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+})();
 function renderBreadth() {
 var box = $("fcBreadth"); if (!box) return;
 var rows = [], id;
