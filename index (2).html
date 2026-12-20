@@ -1410,6 +1410,7 @@ if (g.capChg != null && g.cap != null && g.cap > 0){
 capChg.className = "sub " + cls(g.capChg);
 capChg.innerHTML = (g.capChg > 0 ? "▲ " : "▼ ") + pct(Math.abs(g.capChg)) + ' <span class="muted">خلال 24 ساعة</span>';
 } else { capChg.innerHTML = "&nbsp;"; }
+try { topSignalFromCache(); } catch (e) {}
 var volChg = $("statVolChg");
 if (g.volChg != null && hasVol){
 volChg.className = "sub " + cls(g.volChg);
@@ -3769,9 +3770,26 @@ var t = cand[0];
 txt.innerHTML = "أقوى إشارة النهاردة: <b>" + t.r.c[1] + "</b> " + t.dir + ' <bdi dir="ltr">' + Math.round(t.r.rate * 100) + "%</bdi> · " + t.r.cases + " حالة";
 el.style.display = "flex";
 }
+function topSignalFromCache() {
+var up = [], down = [];
+try {
+COINS.forEach(function (c) {
+var v = coinCacheGet(c[0]);
+if (!v || !v.hs) return;
+var h7 = v.hs.filter(function (q) { return q.h === 7; })[0];
+if (!h7 || h7.rate == null || h7.n < 15 || h7.rate < 0.6) return;
+var row = { c: c, a: v, rate: h7.rate, cases: h7.n };
+if (h7.call === "up") up.push(row); else if (h7.call === "down") down.push(row);
+});
+topSignalFill(up, down);
+} catch (e) {}
+}
 (function () {
 var el = $("topSignal");
 if (!el) return;
+setTimeout(topSignalFromCache, 2500);
+setTimeout(topSignalFromCache, 8000);
+setInterval(topSignalFromCache, 20000);
 function go() {
 try { show("forecast"); } catch (e) {}
 if (location.hash !== "#forecast") location.hash = "forecast";
