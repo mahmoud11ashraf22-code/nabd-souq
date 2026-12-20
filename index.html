@@ -3807,9 +3807,15 @@ ctx.fillStyle = "#eaf4ff"; ctx.font = "700 56px " + F;
 ctx.fillText(c[1] + " · " + c[2], x, 236);
 ctx.fillStyle = "#eaf4ff"; ctx.font = "700 84px " + F;
 ctx.fillText(fmtUsd(a.price), x, 336);
-var chg = a.chg1 != null ? (a.chg1 >= 0 ? "+" : "") + a.chg1.toFixed(2) + "% آخر يوم" : "";
+var chgNum = a.chg1 != null ? (a.chg1 >= 0 ? "+" : "") + a.chg1.toFixed(2) + "%" : "";
 ctx.fillStyle = a.chg1 != null && a.chg1 < 0 ? "#ff6b81" : "#31d0a5"; ctx.font = "600 30px " + F;
-if (chg) ctx.fillText(chg, x, 384);
+if (chgNum) {
+ctx.direction = "ltr"; ctx.textAlign = "right";
+ctx.fillText(chgNum, x, 384);
+var cw = ctx.measureText(chgNum).width;
+ctx.direction = "rtl"; ctx.textAlign = "right";
+ctx.fillText("آخر يوم", x - cw - 14, 384);
+}
 var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
 var col = a.call === "up" ? "#31d0a5" : (a.call === "down" ? "#ff6b81" : "#ffdd85");
 ctx.fillStyle = col; ctx.font = "700 46px " + F;
@@ -3828,8 +3834,9 @@ ctx.fillStyle = "#9fb3cc"; ctx.font = "400 28px " + F; ctx.textAlign = "right";
 ctx.fillText(r.t, W - 96, y + 50);
 ctx.fillStyle = r.col; ctx.font = "700 30px " + F; ctx.textAlign = "center";
 ctx.fillText(r.w, W / 2 + 40, y + 50);
-ctx.fillStyle = "#cfe0f5"; ctx.font = "400 26px " + F; ctx.textAlign = "left";
+ctx.fillStyle = "#cfe0f5"; ctx.font = "400 26px " + F; ctx.textAlign = "left"; ctx.direction = "ltr";
 ctx.fillText((r.lo == null ? "—" : fmtUsd(r.lo)) + " – " + (r.hi == null ? "—" : fmtUsd(r.hi)), 96, y + 50);
+ctx.direction = "rtl"; ctx.textAlign = "right";
 });
 ctx.textAlign = "right";
 ctx.fillStyle = "#9fb3cc"; ctx.font = "400 26px " + F;
@@ -3838,7 +3845,9 @@ ctx.fillStyle = "#7f93b0"; ctx.font = "400 24px " + F;
 ctx.fillText("من تطوير محمود أشرف · نبض السوق", x, 976);
 ctx.fillText("توقع احتمالي مش ضمان ومش توصية بشراء أو بيع", x, 1012);
 ctx.fillStyle = "#2fd8ea"; ctx.font = "400 22px " + F;
+ctx.direction = "ltr"; ctx.textAlign = "right";
 ctx.fillText("mahmoud11ashraf22-code.github.io/nabd-souq", x, 1048);
+ctx.direction = "rtl";
 return cv;
 }
 function openShare(id) {
