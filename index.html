@@ -4244,6 +4244,9 @@ function closeCoin() {
 var box = $("coinDet"); if (!box) return;
 box.hidden = true;
 document.body.style.overflow = "";
+try {
+if ((location.hash || "").indexOf("#c/") === 0) history.replaceState(null, "", "#forecast");
+} catch (e) {}
 }
 try { window.__closeCoin = closeCoin; } catch (e) {}
 function cdShell(id, inner) {
@@ -4254,6 +4257,9 @@ return '<div class="cd-top"><button class="cd-x" id="cdClose">‹ رجوع</butt
 }
 function openCoin(id) {
 var box = $("coinDet"); if (!box) return;
+try {
+if (location.hash !== "#c/" + id) history.replaceState(null, "", "#c/" + id);
+} catch (e) {}
 var a = coinCacheGet(id), ser = coinCacheSeries(id, 400);
 if (!a || !ser.length) {
 box.hidden = false;
