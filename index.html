@@ -699,6 +699,14 @@ details.panel[open]{padding-bottom:6px}
 }
 .card-chg{display:inline-flex;align-items:center;gap:4px}
 .card-chg .lbl{font-size:10.5px;font-style:normal;color:#8fa6c4;font-weight:600}
+/* مشاركة التوقع */
+#cdShare{position:fixed;inset:0;z-index:90;background:rgba(4,9,17,.92);display:flex;align-items:center;justify-content:center;padding:14px}
+#cdShare[hidden]{display:none}
+.cds-box{background:#0b1220;border:1px solid rgba(47,216,234,.3);border-radius:16px;padding:12px;max-width:520px;width:100%;max-height:94vh;overflow:auto}
+.cds-box img{width:100%;height:auto;border-radius:10px;display:block;background:#0a1120}
+.cds-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cds-actions button{flex:1;min-width:110px;border:1px solid rgba(47,216,234,.45);background:rgba(47,216,234,.12);color:#dff9fd;border-radius:10px;padding:10px;font-size:13px;cursor:pointer;font-family:inherit}
+.cds-actions button.ghost{background:transparent;border-color:rgba(255,255,255,.18);color:#9fb3cc}
 /* شارت صغير على الكارت */
 .fc-spark{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
 .fc-spark svg{width:104px;height:30px;flex:0 0 auto}
@@ -3755,6 +3763,121 @@ return '<svg class="cd-chart" viewBox="0 0 ' + W + " " + H + '" preserveAspectRa
 "</svg>";
 }
 function cdCell(k, v) { return '<div class="cd-cell"><div class="cd-k">' + k + '</div><div class="cd-v">' + v + "</div></div>"; }
+function shareTextFor(id, a) {
+var c = null;
+COINS.forEach(function (z) { if (z[0] === id) c = z; });
+var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
+var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% (" + a.hs[1].n + " حالة)" : "حالات قليلة — مفيش نسبة موثوقة";
+function row(x, f) { return (x.h === 1 ? "٢٤ ساعة" : (x.h === 7 ? "٧ أيام" : "٣٠ يوم")) + ": " + (x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي")) + " — " + f(x.lo) + " – " + f(x.hi); }
+function f4(v) { return v == null ? "—" : Number(v).toFixed(4); }
+return "نبض السوق — " + c[1] + " (" + c[2] + ")\n" +
+"السعر: " + fmtUsd(a.price) + "\n" +
+"التوقع: " + lb + " خلال ٧ أيام · " + acc + "\n" +
+row(a.hs[0], f4) + "\n" + row(a.hs[1], f4) + "\n" + row(a.hs[2], f4) + "\n" +
+"دعم ٢٠ يوم: " + fmtUsd(a.sup) + " · مقاومة: " + fmtUsd(a.res) + " · قوة الاتجاه: " + a.trend + "/100\n" +
+"محسوب من شموع OKX اليومية. توقع احتمالي مش ضمان ومش توصية بشراء أو بيع.\n" +
+"https://mahmoud11ashraf22-code.github.io/nabd-souq/#forecast";
+}
+function roundRect(ctx, x, y, w, h, r) {
+ctx.beginPath();
+ctx.moveTo(x + r, y);
+ctx.arcTo(x + w, y, x + w, y + h, r);
+ctx.arcTo(x + w, y + h, x, y + h, r);
+ctx.arcTo(x, y + h, x, y, r);
+ctx.arcTo(x, y, x + w, y, r);
+ctx.closePath();
+}
+function drawShareCard(id, a) {
+var c = null;
+COINS.forEach(function (z) { if (z[0] === id) c = z; });
+var W = 1080, H = 1080;
+var cv = document.createElement("canvas");
+cv.width = W; cv.height = H;
+var ctx = cv.getContext("2d");
+ctx.fillStyle = "#0a1120"; ctx.fillRect(0, 0, W, H);
+ctx.fillStyle = "#2fd8ea"; ctx.fillRect(0, 0, W, 10);
+ctx.direction = "rtl"; ctx.textAlign = "right"; ctx.textBaseline = "alphabetic";
+var x = W - 64;
+var F = "Tahoma, 'Segoe UI', Arial, sans-serif";
+ctx.fillStyle = "#2fd8ea"; ctx.font = "700 34px " + F;
+ctx.fillText("نبض السوق", x, 96);
+ctx.fillStyle = "#7f93b0"; ctx.font = "400 26px " + F;
+ctx.fillText("قراءة احتمالية من أسعار يومية حقيقية", x, 140);
+ctx.fillStyle = "#eaf4ff"; ctx.font = "700 56px " + F;
+ctx.fillText(c[1] + " · " + c[2], x, 236);
+ctx.fillStyle = "#eaf4ff"; ctx.font = "700 84px " + F;
+ctx.fillText(fmtUsd(a.price), x, 336);
+var chg = a.chg1 != null ? (a.chg1 >= 0 ? "+" : "") + a.chg1.toFixed(2) + "% آخر يوم" : "";
+ctx.fillStyle = a.chg1 != null && a.chg1 < 0 ? "#ff6b81" : "#31d0a5"; ctx.font = "600 30px " + F;
+if (chg) ctx.fillText(chg, x, 384);
+var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
+var col = a.call === "up" ? "#31d0a5" : (a.call === "down" ? "#ff6b81" : "#ffdd85");
+ctx.fillStyle = col; ctx.font = "700 46px " + F;
+ctx.fillText("التوقع: " + lb + " خلال ٧ أيام", x, 470);
+var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" : "حالات قليلة — مفيش نسبة موثوقة";
+ctx.fillStyle = "#9fb3cc"; ctx.font = "400 30px " + F;
+ctx.fillText(acc, x, 522);
+var rows = a.hs.map(function (z) {
+return { t: (z.h === 1 ? "٢٤ ساعة" : (z.h === 7 ? "٧ أيام" : "٣٠ يوم")), w: (z.call === "up" ? "صاعد" : (z.call === "down" ? "هابط" : "عرضي")), lo: z.lo, hi: z.hi, col: z.call === "up" ? "#31d0a5" : (z.call === "down" ? "#ff6b81" : "#ffdd85") };
+});
+var y0 = 580;
+rows.forEach(function (r, i) {
+var y = y0 + i * 96;
+ctx.fillStyle = "rgba(16,28,48,.85)"; roundRect(ctx, 64, y, W - 128, 80, 14); ctx.fill();
+ctx.fillStyle = "#9fb3cc"; ctx.font = "400 28px " + F; ctx.textAlign = "right";
+ctx.fillText(r.t, W - 96, y + 50);
+ctx.fillStyle = r.col; ctx.font = "700 30px " + F; ctx.textAlign = "center";
+ctx.fillText(r.w, W / 2 + 40, y + 50);
+ctx.fillStyle = "#cfe0f5"; ctx.font = "400 26px " + F; ctx.textAlign = "left";
+ctx.fillText((r.lo == null ? "—" : fmtUsd(r.lo)) + " – " + (r.hi == null ? "—" : fmtUsd(r.hi)), 96, y + 50);
+});
+ctx.textAlign = "right";
+ctx.fillStyle = "#9fb3cc"; ctx.font = "400 26px " + F;
+ctx.fillText("دعم ٢٠ يوم " + fmtUsd(a.sup) + " · مقاومة " + fmtUsd(a.res) + " · قوة الاتجاه " + a.trend + "/100", x, 918);
+ctx.fillStyle = "#7f93b0"; ctx.font = "400 24px " + F;
+ctx.fillText("من تطوير محمود أشرف · نبض السوق", x, 976);
+ctx.fillText("توقع احتمالي مش ضمان ومش توصية بشراء أو بيع", x, 1012);
+ctx.fillStyle = "#2fd8ea"; ctx.font = "400 22px " + F;
+ctx.fillText("mahmoud11ashraf22-code.github.io/nabd-souq", x, 1048);
+return cv;
+}
+function openShare(id) {
+var a = coinCacheGet(id);
+if (!a) { showAlertBanner("بيانات العملة لسه بتحمّل — استنى ثانية وجرّب تاني."); return; }
+var cv = drawShareCard(id, a);
+var text = shareTextFor(id, a);
+cv.toBlob(function (blob) {
+var url = URL.createObjectURL(blob);
+var old = document.getElementById("cdShare");
+if (old) old.parentNode.removeChild(old);
+var box = document.createElement("div");
+box.id = "cdShare";
+box.innerHTML = '<div class="cds-box"><img alt="صورة التوقع" src="' + url + '">' +
+'<div class="cds-actions">' +
+(navigator.canShare ? '<button type="button" id="cdsShare">مشاركة</button>' : "") +
+'<button type="button" id="cdsDl">نزّل الصورة</button>' +
+'<button type="button" id="cdsCopy">انسخ النص</button>' +
+'<button type="button" class="ghost" id="cdsClose">إغلاق</button>' +
+"</div></div>";
+document.body.appendChild(box);
+function closeS() { box.parentNode && box.parentNode.removeChild(box); }
+var cl = document.getElementById("cdsClose"); if (cl) cl.addEventListener("click", closeS);
+var dl = document.getElementById("cdsDl");
+if (dl) dl.addEventListener("click", function () {
+var l = document.createElement("a"); l.href = url; l.download = "nabd-" + id + ".png";
+document.body.appendChild(l); l.click(); l.remove();
+});
+var cp = document.getElementById("cdsCopy");
+if (cp) cp.addEventListener("click", function () {
+try { navigator.clipboard.writeText(text); cp.textContent = "اتنسخ ✓"; } catch (e) { cp.textContent = "مش متاح"; }
+});
+var sh = document.getElementById("cdsShare");
+if (sh) sh.addEventListener("click", function () {
+var file = new File([blob], "nabd-" + id + ".png", { type: "image/png" });
+navigator.share({ files: [file], text: text }).catch(function () {});
+});
+}, "image/png");
+}
 var cdBusy = {};
 function closeCoin() {
 var box = $("coinDet"); if (!box) return;
@@ -3833,10 +3956,12 @@ hzRows(a) +
 '</div>' +
 '<div class="cd-alist" id="cdAlertList" data-coin="' + id + '"></div>' +
 '<p class="note" style="margin:8px 0 0">التنبيه بيتحقق كل دقيقة طول ما الصفحة مفتوحة، وبيوصلك إشعار في المتصفح لو وافقت على الإشعارات. مفيش سيرفر بيبعتلك وانت قافل الموقع، فمتعتبرهوش منبه موبايل.</p>' +
-'<div style="margin-top:12px"><button class="fc-star" type="button" id="cdStar" data-star="' + id + '" aria-pressed="' + (onW2 ? "true" : "false") + '" style="font-size:15px">' + (onW2 ? "★" : "☆") + '</button> <span style="font-size:12.5px;color:#8ba0bd">' + (onW2 ? "في متابعتي" : "ضيف لمتابعتي") + "</span></div>" +
+'<div style="margin-top:12px"><button type="button" id="cdShareBtn" style="border:1px solid rgba(47,216,234,.45);background:rgba(47,216,234,.12);color:#dff9fd;border-radius:10px;padding:8px 13px;font-size:13px;cursor:pointer;font-family:inherit">📤 شارك التوقع</button> <button class="fc-star" type="button" id="cdStar" data-star="' + id + '" aria-pressed="' + (onW2 ? "true" : "false") + '" style="font-size:15px">' + (onW2 ? "★" : "☆") + '</button> <span style="font-size:12.5px;color:#8ba0bd">' + (onW2 ? "في متابعتي" : "ضيف لمتابعتي") + "</span></div>" +
 '<div class="fc-basis" style="margin-top:12px">على أي أساس: ' + basisText(a) + "</div>" +
 '<div class="fc-note" style="margin-top:10px">الأعلى والأدنى محسوبين من إغلاقات الشموع اليومية (' + (a.bars || "—") + ' شمعة من OKX)، مش أعلى وأدنى لحظي جوه اليوم. الشارت لآخر 120 يوم. قراءة احتمالية مش ضمان ومش توصية بشراء أو بيع.</div>');
 var cl3 = $("cdClose"); if (cl3) cl3.addEventListener("click", closeCoin);
+var sb = $("cdShareBtn");
+if (sb) sb.addEventListener("click", function () { openShare(id); });
 renderAlertList();
 function bindAlert(dir) {
 var inp = $("cdAlertPrice");
