@@ -3090,8 +3090,10 @@ return d;
 }
 function fcDateShort(d) {
 if (!d) return "";
-try { return d.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }); }
-catch (e) { return d.getDate() + "/" + (d.getMonth() + 1); }
+var dt = (d instanceof Date) ? d : new Date(d);
+if (!dt || isNaN(dt.getTime())) return "";
+try { return dt.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }); }
+catch (e) { return dt.getDate() + "/" + (dt.getMonth() + 1); }
 }
 function fcWin(x) { return (x && x.fromDate && x.toDate) ? (fcDateShort(x.fromDate) + " → " + fcDateShort(x.toDate)) : ""; }
 function fcHorizon(a, h) {
@@ -3374,6 +3376,7 @@ var wl = watchGet();
 var order = COINS.slice();
 if (onlyWatched && wl.length) order = order.filter(function (c) { return wl.indexOf(c[0]) >= 0; });
 else order.sort(function (a, b) { return (wl.indexOf(a[0]) >= 0 ? 0 : 1) - (wl.indexOf(b[0]) >= 0 ? 0 : 1); });
+try {
 g.innerHTML = order.map(function (c) {
 var x = map[c[0]];
 if (!x) {
@@ -3384,6 +3387,7 @@ return '<article class="fc fc-sk"><div class="fc-top"><span>' + c[1] +
 }
 return cardHTML(x.c, x.a, x.stale, x.at);
 }).join("");
+} catch (e) {}
 try { saveCalls(list); } catch (e) {}
 }
 function stamp(txt) { var s = $("fcStamp"); if (s) s.textContent = txt; }
@@ -4538,8 +4542,10 @@ return d;
 }
 function fcDateShort(d) {
 if (!d) return "";
-try { return d.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }); }
-catch (e) { return d.getDate() + "/" + (d.getMonth() + 1); }
+var dt = (d instanceof Date) ? d : new Date(d);
+if (!dt || isNaN(dt.getTime())) return "";
+try { return dt.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }); }
+catch (e) { return dt.getDate() + "/" + (dt.getMonth() + 1); }
 }
 function fcWin(x) { return (x && x.fromDate && x.toDate) ? (fcDateShort(x.fromDate) + " → " + fcDateShort(x.toDate)) : ""; }
 function fcHorizon(a, h) {
