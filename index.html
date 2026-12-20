@@ -755,6 +755,10 @@ details.panel[open]{padding-bottom:6px}
 .top-signal b{color:#fff;font-weight:700}
 .top-signal .ts-arrow{color:#2fd8ea;font-size:16px;line-height:1}
 .top-signal:hover{border-color:rgba(47,216,234,.6)}
+.fcprog{margin:6px 0 12px;font-size:12px;color:#8ba0bd}
+.fcprog[hidden]{display:none}
+.fcprog-bar{height:5px;border-radius:3px;background:rgba(47,216,234,.15);overflow:hidden;margin-bottom:6px}
+.fcprog-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fd8ea,#7ef0c8);transition:width .35s ease}
 </style>
 </head>
 <body>
@@ -1101,6 +1105,7 @@ details.panel[open]{padding-bottom:6px}
 <div class="panel">
 <h3><span>التوقعات</span><small id="fcStamp">جارٍ التحميل…</small></h3>
 <div class="fc-watchbar" id="fcWatchBar" hidden></div>
+<div class="fcprog" id="fcProg" hidden><div class="fcprog-bar"><i></i></div><span></span></div>
 <div class="fcgrid" id="fcGrid"><p class="note">جارٍ تحميل البيانات التاريخية وحساب التوقعات…</p></div>
 <button class="back" id="fcRefresh" type="button" style="font-size:13px;margin-top:12px">حدّث التوقعات</button>
 <p class="note" style="margin-top:12px">النسبة دي مقياس اتفاق المؤشرات (اتجاه السعر مع المتوسطات وRSI والزخم)، مش احتمال إحصائي مدروس ولا وعد. المدى المتوقع محسوب من تقلب السعر اليومي في آخر 30 يومًا. السوق بيتحرك بأخبار وأحداث مفيش مؤشر بيشوفها.</p>
@@ -3312,6 +3317,20 @@ staleNote +
 }
 function render(list) {
 var g = $("fcGrid"); if (!g) return;
+try {
+var pg = $("fcProg");
+if (pg) {
+var done = (list || []).length, total = COINS.length;
+if (done >= total) { pg.hidden = true; }
+else {
+pg.hidden = false;
+var pct = total ? Math.round(done / total * 100) : 0;
+var bar = pg.querySelector(".fcprog-bar i"); if (bar) bar.style.width = pct + "%";
+var sp = pg.querySelector("span");
+if (sp) sp.textContent = done ? ("بجيب بيانات " + done + " من " + total + " سوق… (" + pct + "%)") : ("ببدأ أجيب بيانات " + total + " سوق…");
+}
+}
+} catch (e) {}
 lastList = list || [];
 var map = {};
 list.forEach(function (x) { map[x.c[0]] = x; });
