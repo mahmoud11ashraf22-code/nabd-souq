@@ -3755,7 +3755,7 @@ pr.textContent = fmtUsd(a.price);
 var _hw = (typeof window.__shWin === "function") ? window.__shWin(a.hs[1]) : "";
 var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (_hw ? " (" + _hw + ")" : "") : "حالات قليلة — مفيش نسبة موثوقة";
 meta.textContent = "التوقع الأساسي خلال 7 أيام — " + acc;
-try { renderHomePulse(); } catch (e) {}
+try { window.__homePulse && window.__homePulse(); } catch (e) {}
 var best = null, above = 0, rated = 0;
 COINS.forEach(function (z) {
 var v = coinCacheGet(z[0]);
@@ -4423,8 +4423,9 @@ st.textContent = cache ? ("آخر حساب: " + new Date(cache.at).toLocaleTimeS
 var go = $("hpGo");
 if (go) go.addEventListener("click", function () { location.hash = "forecast"; });
 }
+try { window.__homePulse = renderHomePulse; } catch (e) {}
 window.__fcStart = function () { load(false); };
-try { if ($("view-markets") && !$("view-markets").hidden) renderHomePulse(); } catch (e) {}
+try { window.__homePulse && window.__homePulse(); } catch (e) {}
 (function () {
 function wantId() {
 if (window.__pendingCoin) return window.__pendingCoin;
