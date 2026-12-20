@@ -3664,19 +3664,20 @@ pr.textContent = fmtUsd(a.price);
 var _hw = (typeof window.__shWin === "function") ? window.__shWin(a.hs[1]) : "";
 var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (_hw ? " (" + _hw + ")" : "") : "حالات قليلة — مفيش نسبة موثوقة";
 meta.textContent = "التوقع الأساسي خلال 7 أيام — " + acc;
-var best = null, worst = null;
+var best = null, above = 0, rated = 0;
 COINS.forEach(function (z) {
 var v = coinCacheGet(z[0]);
 if (!v || !v.hs) return;
 var h7 = v.hs.filter(function (q) { return q.h === 7; })[0];
 if (!h7 || h7.rate == null) return;
+rated++;
+if (h7.rate >= 0.6) above++;
 if (!best || h7.rate > best.r) best = { r: h7.rate, n: z[1] };
-if (!worst || h7.rate < worst.r) worst = { r: h7.rate, n: z[1] };
 });
 var bestEl = $("fcHeroBest");
 if (bestEl) {
-bestEl.innerHTML = (best && worst)
-? "أعلى نسبة نجاح تاريخية (٧ أيام): <b>" + best.n + " " + Math.round(best.r * 100) + "%</b> · أقلها: <b>" + worst.n + " " + Math.round(worst.r * 100) + "%</b>"
+bestEl.innerHTML = best
+? "أعلى نسبة نجاح تاريخية (٧ أيام): <b>" + best.n + " " + Math.round(best.r * 100) + "%</b> · <b>" + above + "</b> من " + rated + " عملة فوق 60%"
 : "";
 }
 hz.innerHTML = a.hs.map(function (x) {
