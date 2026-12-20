@@ -2856,7 +2856,7 @@ if (dirOpen) grid();
 });
 (function () {
 var h = location.hash.replace("#", "");
-if (h.indexOf("c/") === 0) { window.__pendingCoin = h.slice(2); show("forecast"); return; }
+if (h.indexOf("c/") === 0) { window.__pendingCoin = h.slice(2); show("forecast"); try { history.replaceState(null, "", "#c/" + h.slice(2)); } catch (e) {} return; }
 if (h.indexOf("m/") === 0) {
 var c = h.slice(2);
 if (mkByCode(c)) { detail(c); return; }
@@ -2881,7 +2881,7 @@ if (target) { e.preventDefault(); target.focus(); target.select && target.select
 });
 window.addEventListener("hashchange", function () {
 var h = location.hash.replace("#", "");
-if (h.indexOf("c/") === 0) { window.__pendingCoin = h.slice(2); show("forecast"); return; }
+if (h.indexOf("c/") === 0) { window.__pendingCoin = h.slice(2); show("forecast"); try { history.replaceState(null, "", "#c/" + h.slice(2)); } catch (e) {} return; }
 if (h.indexOf("m/") === 0) {
 var code = h.slice(2);
 if (code && code !== lastDetail) detail(code);
@@ -3402,12 +3402,6 @@ if (sp) sp.textContent = done ? ("بجيب بيانات " + done + " من " + to
 }
 } catch (e) {}
 lastList = list || [];
-try {
-if (window.__pendingCoin) {
-var pcId = window.__pendingCoin; window.__pendingCoin = null;
-setTimeout(function () { try { openCoin(pcId); } catch (e) {} }, 350);
-}
-} catch (e) {}
 var map = {};
 list.forEach(function (x) { map[x.c[0]] = x; });
 setTimeout(function () { try { checkAlerts(); } catch (e) {} try { renderHero(); } catch (e) {} try { renderBreadth(); } catch (e) {} try { renderStrong(); } catch (e) {} try { if (cmpInit) renderCompare(); } catch (e) {} try { renderAcc(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
@@ -4349,6 +4343,32 @@ if (el) { e.preventDefault(); openCoin(el.getAttribute("data-coin")); }
 document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeCoin(); });
 }
 window.__fcStart = function () { load(false); };
+(function () {
+function wantId() {
+if (window.__pendingCoin) return window.__pendingCoin;
+var h = location.hash || "";
+return h.indexOf("#c/") === 0 ? h.slice(3) : null;
+}
+function tryOpen() {
+var id = wantId(); if (!id) return;
+var known = false;
+COINS.forEach(function (z) { if (z[0] === id) known = true; });
+if (!known) return;
+var tries = 0;
+(function step() {
+tries++;
+var a = coinCacheGet(id);
+if (a || tries > 60) {
+window.__pendingCoin = null;
+try { openCoin(id); } catch (e) {}
+return;
+}
+setTimeout(step, 500);
+})();
+}
+setTimeout(tryOpen, 600);
+window.addEventListener("hashchange", function () { setTimeout(tryOpen, 500); });
+})();
 window.__fcCoinCache = function (id) { return coinCacheGet(id); };
 window.__fcAll = function () {
 var out = {};
