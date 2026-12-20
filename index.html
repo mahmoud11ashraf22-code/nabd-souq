@@ -2856,6 +2856,7 @@ if (dirOpen) grid();
 });
 (function () {
 var h = location.hash.replace("#", "");
+if (h.indexOf("c/") === 0) { window.__pendingCoin = h.slice(2); show("forecast"); return; }
 if (h.indexOf("m/") === 0) {
 var c = h.slice(2);
 if (mkByCode(c)) { detail(c); return; }
@@ -2880,6 +2881,7 @@ if (target) { e.preventDefault(); target.focus(); target.select && target.select
 });
 window.addEventListener("hashchange", function () {
 var h = location.hash.replace("#", "");
+if (h.indexOf("c/") === 0) { window.__pendingCoin = h.slice(2); show("forecast"); return; }
 if (h.indexOf("m/") === 0) {
 var code = h.slice(2);
 if (code && code !== lastDetail) detail(code);
@@ -3400,6 +3402,12 @@ if (sp) sp.textContent = done ? ("بجيب بيانات " + done + " من " + to
 }
 } catch (e) {}
 lastList = list || [];
+try {
+if (window.__pendingCoin) {
+var pcId = window.__pendingCoin; window.__pendingCoin = null;
+setTimeout(function () { try { openCoin(pcId); } catch (e) {} }, 350);
+}
+} catch (e) {}
 var map = {};
 list.forEach(function (x) { map[x.c[0]] = x; });
 setTimeout(function () { try { checkAlerts(); } catch (e) {} try { renderHero(); } catch (e) {} try { renderBreadth(); } catch (e) {} try { renderStrong(); } catch (e) {} try { if (cmpInit) renderCompare(); } catch (e) {} try { renderAcc(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
@@ -4083,7 +4091,7 @@ return "نبض السوق — " + c[1] + " (" + c[2] + ")\n" +
 row(a.hs[0], f4) + "\n" + row(a.hs[1], f4) + "\n" + row(a.hs[2], f4) + "\n" +
 "دعم ٢٠ يوم: " + fmtUsd(a.sup) + " · مقاومة: " + fmtUsd(a.res) + " · توافق المؤشرات: " + a.trend + "/100\n" +
 "محسوب من شموع OKX اليومية. استقراء لقاعدة تاريخية، مش ضمان ومش توصية بشراء أو بيع.\n" +
-"https://mahmoud11ashraf22-code.github.io/nabd-souq/#forecast";
+"https://mahmoud11ashraf22-code.github.io/nabd-souq/#c/" + id;
 }
 function roundRect(ctx, x, y, w, h, r) {
 ctx.beginPath();
