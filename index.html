@@ -759,6 +759,7 @@ details.panel[open]{padding-bottom:6px}
 .fcprog[hidden]{display:none}
 .fcprog-bar{height:5px;border-radius:3px;background:rgba(47,216,234,.15);overflow:hidden;margin-bottom:6px}
 .fcprog-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fd8ea,#7ef0c8);transition:width .35s ease}
+.fc-new{display:inline-block;margin-inline-start:6px;font-size:10.5px;padding:2px 7px;border-radius:999px;background:rgba(255,195,107,.16);color:#ffc36b;border:1px solid rgba(255,195,107,.35);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3251,6 +3252,19 @@ renderWatchBar();
 render(lastList);
 });
 }
+var PREV_KEY = "nabd.fc.prev.v1";
+function prevCall(id) {
+try { var o = JSON.parse(localStorage.getItem(PREV_KEY) || "{}"); return o[id] || null; } catch (e) { return null; }
+}
+function saveCalls(list) {
+try {
+var o = JSON.parse(localStorage.getItem(PREV_KEY) || "{}"), ch = false;
+(list || []).forEach(function (x) {
+if (x && x.c && x.a && x.a.call) { if (o[x.c[0]] !== x.a.call) { o[x.c[0]] = x.a.call; ch = true; } }
+});
+if (ch) localStorage.setItem(PREV_KEY, JSON.stringify(o));
+} catch (e) {}
+}
 function cardHTML(c, a, stale, at) {
 if (!a) {
 return '<article class="fc"><div class="fc-top"><span>' + c[1] + ' <span style="color:#7f93b0;font-size:11.5px">' + c[2] + "</span></span></div>" +
@@ -3302,7 +3316,13 @@ return '<article class="fc" data-coin="' + c[0] + '" role="button" tabindex="0" 
 '<button class="fc-star" type="button" data-star="' + c[0] + '" aria-pressed="' + (onW ? "true" : "false") + '" aria-label="' + (onW ? "شيل من متابعتي" : "ضيف لمتابعتي") + '">' + (onW ? "★" : "☆") + "</button>" +
 '<span class="fc-price">' + fmtUsd(a.price) + "</span></div>" +
 '<div class="fc-call"><span class="fc-pill ' + cls + '">' + label + " · 7 أيام</span>" +
-'<span class="fc-prob">' + accTop + "</span></div>" +
+'<span class="fc-prob">' + accTop + "</span>" +
+(function () {
+var pc = prevCall(c[0]);
+if (!pc || !a.call || pc === a.call) return "";
+var was = pc === "up" ? "كان صاعد" : (pc === "down" ? "كان هابط" : "كان عرضي");
+return '<span class="fc-new">اتغيّرت · ' + was + "</span>";
+})() + "</div>" +
 hzRows(a) +
 sparkHTML +
 '<div class="fc-bar"><i style="left:' + pct.toFixed(1) + '%"></i></div>' +
@@ -3349,6 +3369,7 @@ return '<article class="fc fc-sk"><div class="fc-top"><span>' + c[1] +
 }
 return cardHTML(x.c, x.a, x.stale, x.at);
 }).join("");
+try { saveCalls(list); } catch (e) {}
 }
 function stamp(txt) { var s = $("fcStamp"); if (s) s.textContent = txt; }
 function readCache() {
