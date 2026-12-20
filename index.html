@@ -3432,7 +3432,7 @@ function once(attempt) {
 fcFetchChart(c[0]).then(function (closes) {
 var a = analyze(closes);
 if (!a && attempt < 2) { setTimeout(function () { once(attempt + 1); }, 2500); return; }
-if (!a) { fails++; failed.push(c); } else { coinCacheSet(c[0], a); }
+if (!a) { fails++; failed.push(c); } else { coinCacheSet(c[0], a); try { if (window.__topSignal) window.__topSignal(); } catch (e) {} }
 out.push({ c: c, a: a });
 render(out);
 setTimeout(next, 1000);
@@ -3770,20 +3770,34 @@ var t = cand[0];
 txt.innerHTML = "أقوى إشارة النهاردة: <b>" + t.r.c[1] + "</b> " + t.dir + ' <bdi dir="ltr">' + Math.round(t.r.rate * 100) + "%</bdi> · " + t.r.cases + " حالة";
 el.style.display = "flex";
 }
+var __tsAt = 0;
+function __tsAdd(up, down, c, a) {
+if (!a || !a.hs) return false;
+var h7 = a.hs.filter(function (q) { return q.h === 7; })[0];
+if (!h7 || h7.rate == null || h7.n < 15 || h7.rate < 0.6) return true;
+var row = { c: c, a: a, rate: h7.rate, cases: h7.n };
+if (h7.call === "up") up.push(row); else if (h7.call === "down") down.push(row);
+return true;
+}
 function topSignalFromCache() {
-var up = [], down = [];
+if (Date.now() - __tsAt < 1200) return;
+__tsAt = Date.now();
+var up = [], down = [], seen = 0;
 try {
 COINS.forEach(function (c) {
 var v = coinCacheGet(c[0]);
-if (!v || !v.hs) return;
-var h7 = v.hs.filter(function (q) { return q.h === 7; })[0];
-if (!h7 || h7.rate == null || h7.n < 15 || h7.rate < 0.6) return;
-var row = { c: c, a: v, rate: h7.rate, cases: h7.n };
-if (h7.call === "up") up.push(row); else if (h7.call === "down") down.push(row);
+if (__tsAdd(up, down, c, v)) seen++;
 });
-topSignalFill(up, down);
+if (!seen) {
+var lc = readCache();
+if (lc && lc.list) {
+lc.list.forEach(function (x) { if (x && x.c) { if (__tsAdd(up, down, x.c, x.a)) seen++; } });
+}
+}
+if (seen) topSignalFill(up, down);
 } catch (e) {}
 }
+try { window.__topSignal = topSignalFromCache; } catch (e) {}
 (function () {
 var el = $("topSignal");
 if (!el) return;
