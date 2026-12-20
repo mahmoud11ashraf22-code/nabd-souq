@@ -736,6 +736,8 @@ details.panel[open]{padding-bottom:6px}
 .fcsort button[aria-pressed="true"]{background:rgba(47,216,234,.16);border-color:rgba(47,216,234,.55);color:#dff9fd;font-weight:700}
 .fc-why{font-family:inherit;font-size:11.5px;padding:4px 10px;margin:6px 0 0;border-radius:999px;border:1px solid rgba(127,227,240,.28);background:transparent;color:#9fe0ff;cursor:pointer}
 .fc-why:hover{background:rgba(127,227,240,.12)}
+.hp-row{font-size:15px;font-weight:700;color:#eaf4ff;line-height:1.7}
+.hp-sub{font-size:12.5px;color:#9fb3cc;margin-top:4px}
 .fchero-helpwrap{margin:8px 0 0}
 .fc-help{font-family:inherit;font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid rgba(127,227,240,.28);background:transparent;color:#9fe0ff;cursor:pointer}
 .fc-help:hover{background:rgba(127,227,240,.12)}
@@ -933,6 +935,10 @@ details.panel[open]{padding-bottom:6px}
 </main>
 <!-- ===================== الأسهم (قسم الدول) ===================== -->
 <section class="view" id="view-markets">
+<div class="panel" id="homePulse" hidden>
+<h3><span>نبض النهاردة</span><small id="hpStamp">من آخر حساب للتوقعات</small></h3>
+<div id="hpBody"></div>
+</div>
 <div class="sec-head">
 <div>
 <h1>أسهم</h1>
@@ -3749,6 +3755,7 @@ pr.textContent = fmtUsd(a.price);
 var _hw = (typeof window.__shWin === "function") ? window.__shWin(a.hs[1]) : "";
 var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (_hw ? " (" + _hw + ")" : "") : "حالات قليلة — مفيش نسبة موثوقة";
 meta.textContent = "التوقع الأساسي خلال 7 أيام — " + acc;
+try { renderHomePulse(); } catch (e) {}
 var best = null, above = 0, rated = 0;
 COINS.forEach(function (z) {
 var v = coinCacheGet(z[0]);
@@ -4379,7 +4386,45 @@ if (el) { e.preventDefault(); openCoin(el.getAttribute("data-coin")); }
 });
 document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeCoin(); });
 }
+function renderHomePulse() {
+var box = $("hpBody"), wrap = $("homePulse"), st = $("hpStamp");
+if (!box || !wrap) return;
+var cache = readCacheAny();
+function val(id) {
+var v = coinCacheGet(id);
+if (v) return v;
+if (cache && cache.list) {
+for (var k = 0; k < cache.list.length; k++) {
+if (cache.list[k] && cache.list[k].c && cache.list[k].c[0] === id && cache.list[k].a) return cache.list[k].a;
+}
+}
+return null;
+}
+var btc = val("bitcoin");
+if (!btc && !cache) { wrap.hidden = true; return; }
+var rated = 0, above = 0;
+COINS.forEach(function (z) {
+var v = val(z[0]); if (!v || !v.hs) return;
+var h7 = v.hs.filter(function (q) { return q.h === 7; })[0];
+if (!h7 || h7.rate == null) return;
+rated++;
+if (h7.rate >= 0.6) above++;
+});
+var lb = btc ? (btc.call === "up" ? "صاعد" : (btc.call === "down" ? "هابط" : "عرضي")) : "";
+var acc = (btc && btc.rate != null) ? "نجاح تاريخي " + Math.round(btc.rate * 100) + "% · " + btc.hs[1].n + " حالة" + (window.__shWin && window.__shWin(btc.hs[1]) ? " (" + window.__shWin(btc.hs[1]) + ")" : "") : "";
+var head = btc ? ("Bitcoin " + lb + (acc ? " · " + acc : "")) : "";
+box.innerHTML = '<div class="hp-row">' + (head || "افتح التوقعات عشان تشوف نبض النهاردة") + "</div>" +
+(rated ? '<div class="hp-sub"><b>' + above + "</b> من " + rated + " عملة نسبة نجاحها التاريخية فوق 60%</div>" : "") +
+'<div style="margin-top:10px"><button type="button" class="fc-help primary" id="hpGo">افتح تبويب التوقعات ›</button></div>';
+wrap.hidden = false;
+if (st) {
+st.textContent = cache ? ("آخر حساب: " + new Date(cache.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false })) : "";
+}
+var go = $("hpGo");
+if (go) go.addEventListener("click", function () { location.hash = "forecast"; });
+}
 window.__fcStart = function () { load(false); };
+try { if ($("view-markets") && !$("view-markets").hidden) renderHomePulse(); } catch (e) {}
 (function () {
 function wantId() {
 if (window.__pendingCoin) return window.__pendingCoin;
