@@ -1098,6 +1098,10 @@ details.panel[open]{padding-bottom:6px}
 <button class="back" id="fcRefresh" type="button" style="font-size:13px;margin-top:12px">حدّث التوقعات</button>
 <p class="note" style="margin-top:12px">النسبة دي مقياس اتفاق المؤشرات (اتجاه السعر مع المتوسطات وRSI والزخم)، مش احتمال إحصائي مدروس ولا وعد. المدى المتوقع محسوب من تقلب السعر اليومي في آخر 30 يومًا. السوق بيتحرك بأخبار وأحداث مفيش مؤشر بيشوفها.</p>
 </div>
+<div class="panel" id="fcStrongPanel">
+<h3><span>إشارات قوية النهاردة</span><small id="fcStrongStamp">آخر حساب</small></h3>
+<div id="fcStrong"><p class="note">بيتحسب لما الكروت تحمّل…</p></div>
+</div>
 <div class="panel" id="fcIdxPanel">
 <h3><span>المؤشرات والبورصات</span><small>مفيش بيانات كافية للتنبؤ</small></h3>
 <div id="fcIdx"></div>
@@ -3295,7 +3299,7 @@ var g = $("fcGrid"); if (!g) return;
 lastList = list || [];
 var map = {};
 list.forEach(function (x) { map[x.c[0]] = x; });
-setTimeout(function () { try { checkAlerts(); } catch (e) {} try { renderHero(); } catch (e) {} try { renderBreadth(); } catch (e) {} try { renderAcc(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
+setTimeout(function () { try { checkAlerts(); } catch (e) {} try { renderHero(); } catch (e) {} try { renderBreadth(); } catch (e) {} try { renderStrong(); } catch (e) {} try { renderAcc(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
 var wl = watchGet();
 var order = COINS.slice();
 if (onlyWatched && wl.length) order = order.filter(function (c) { return wl.indexOf(c[0]) >= 0; });
@@ -3633,6 +3637,40 @@ return '<div class="mrow"><span class="k">' + hzLabel(h) +
 '<br><small style="color:#7f93b0">أقوى: ' + a.best.n + " " + Math.round(a.best.r * 100) + "% · أضعف: " + a.worst.n + " " + Math.round(a.worst.r * 100) + "%</small></span></div>";
 }).join("");
 box.innerHTML = rows + '<p class="note" style="margin-top:10px">دي نسبة نجاح القاعدة نفسها على كل الأسواق اللي عندنا بياناتها، محسوبة بتقييم كل يوم على آخر سنة. مش مؤشر أداء استثماري، ومش وعد بنفس النتيجة في المستقبل.</p>';
+}
+function renderStrong() {
+var box = $("fcStrong"); if (!box) return;
+var up = [], down = [], n = 0;
+COINS.forEach(function (c) {
+var v = coinCacheGet(c[0]);
+if (!v) return;
+n++;
+var h7 = v.hs ? v.hs.filter(function (q) { return q.h === 7; })[0] : null;
+if (!h7 || h7.rate == null || h7.n < 15) return;
+if (h7.rate < 0.6) return;
+var row = { c: c, a: v, rate: h7.rate, cases: h7.n, lo: h7.lo, hi: h7.hi };
+if (h7.call === "up") up.push(row); else if (h7.call === "down") down.push(row);
+});
+up.sort(function (a, b) { return b.rate - a.rate; });
+down.sort(function (a, b) { return b.rate - a.rate; });
+function block(title, arr, cls) {
+if (!arr.length) return '<p class="note" style="margin:6px 0">مفيش إشارات ' + title + ' فوق 60% دلوقتي.</p>';
+return '<div class="cd-h" style="margin:10px 0 6px">' + title + " (" + arr.length + ")</div>" +
+'<div class="cd-alist">' + arr.map(function (r) {
+return '<div class="cd-arow" data-coin="' + r.c[0] + '" role="button" tabindex="0" style="cursor:pointer">' +
+'<span>' + r.c[1] + " <small style='color:#7f93b0'>" + r.c[2] + "</small></span>" +
+'<span style="display:flex;gap:10px;align-items:center"><span class="sent ' + cls + '">' + Math.round(r.rate * 100) + "%</span>" +
+'<small style="color:#8ba0bd">' + r.cases + " حالة · " + fmtUsd(r.lo) + " – " + fmtUsd(r.hi) + "</small></span></div>";
+}).join("") + "</div>";
+}
+if (!n) { box.innerHTML = '<p class="note">بيتحسب لما الكروت تحمّل…</p>'; return; }
+box.innerHTML = block("صاعد", up, "pos") + block("هابط", down, "neg") +
+'<p class="note" style="margin-top:10px">الفلتر: نسبة نجاح 7 أيام 60% أو أكتر، وعدد حالات 15 على الأقل — من ' + n + ' سوق محسوبين. ده مش ترشيح ولا توصية: دي أسواق قاعدتها طلعت صح أكتر من غيرها في آخر سنة، وممكن تفشل بعد كده عادي.</p>';
+Array.prototype.forEach.call(box.querySelectorAll("[data-coin]"), function (el) {
+el.addEventListener("click", function () { openCoin(el.getAttribute("data-coin")); });
+});
+var st = $("fcStrongStamp");
+if (st) st.textContent = "آخر حساب: " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 function renderBreadth() {
 var box = $("fcBreadth"); if (!box) return;
