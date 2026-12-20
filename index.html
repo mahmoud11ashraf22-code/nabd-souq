@@ -1098,6 +1098,14 @@ details.panel[open]{padding-bottom:6px}
 <button class="back" id="fcRefresh" type="button" style="font-size:13px;margin-top:12px">حدّث التوقعات</button>
 <p class="note" style="margin-top:12px">النسبة دي مقياس اتفاق المؤشرات (اتجاه السعر مع المتوسطات وRSI والزخم)، مش احتمال إحصائي مدروس ولا وعد. المدى المتوقع محسوب من تقلب السعر اليومي في آخر 30 يومًا. السوق بيتحرك بأخبار وأحداث مفيش مؤشر بيشوفها.</p>
 </div>
+<div class="panel" id="fcComparePanel">
+<h3><span>قارن سوقين</span><small>أداء نسبي آخر 90 يوم</small></h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+<select id="cmpA" aria-label="السوق الأول" style="flex:1;min-width:130px;background:rgba(12,24,44,.9);border:1px solid rgba(47,216,234,.3);color:#e6f1ff;border-radius:10px;padding:9px;font-family:inherit"></select>
+<select id="cmpB" aria-label="السوق التاني" style="flex:1;min-width:130px;background:rgba(12,24,44,.9);border:1px solid rgba(47,216,234,.3);color:#e6f1ff;border-radius:10px;padding:9px;font-family:inherit"></select>
+</div>
+<div id="cmpOut"><p class="note">اختار سوقين من القايمتين.</p></div>
+</div>
 <div class="panel" id="fcStrongPanel">
 <h3><span>إشارات قوية النهاردة</span><small id="fcStrongStamp">آخر حساب</small></h3>
 <div id="fcStrong"><p class="note">بيتحسب لما الكروت تحمّل…</p></div>
@@ -3299,7 +3307,7 @@ var g = $("fcGrid"); if (!g) return;
 lastList = list || [];
 var map = {};
 list.forEach(function (x) { map[x.c[0]] = x; });
-setTimeout(function () { try { checkAlerts(); } catch (e) {} try { renderHero(); } catch (e) {} try { renderBreadth(); } catch (e) {} try { renderStrong(); } catch (e) {} try { renderAcc(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
+setTimeout(function () { try { checkAlerts(); } catch (e) {} try { renderHero(); } catch (e) {} try { renderBreadth(); } catch (e) {} try { renderStrong(); } catch (e) {} try { if (cmpInit) renderCompare(); } catch (e) {} try { renderAcc(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
 var wl = watchGet();
 var order = COINS.slice();
 if (onlyWatched && wl.length) order = order.filter(function (c) { return wl.indexOf(c[0]) >= 0; });
@@ -3638,6 +3646,75 @@ return '<div class="mrow"><span class="k">' + hzLabel(h) +
 }).join("");
 box.innerHTML = rows + '<p class="note" style="margin-top:10px">دي نسبة نجاح القاعدة نفسها على كل الأسواق اللي عندنا بياناتها، محسوبة بتقييم كل يوم على آخر سنة. مش مؤشر أداء استثماري، ومش وعد بنفس النتيجة في المستقبل.</p>';
 }
+var cmpInit = false;
+function cmpFill() {
+var A = $("cmpA"), B = $("cmpB");
+if (!A || !B) return;
+A.innerHTML = COINS.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + " · " + c[2] + "</option>"; }).join("");
+B.innerHTML = A.innerHTML;
+A.value = "bitcoin"; B.value = "ethereum";
+A.addEventListener("change", renderCompare);
+B.addEventListener("change", renderCompare);
+cmpInit = true;
+}
+function cmpSeries(id) {
+var s1 = coinCacheSeries(id, 90);
+if (s1 && s1.length > 20) return s1;
+return null;
+}
+function renderCompare() {
+var A = $("cmpA"), B = $("cmpB"), out = $("cmpOut");
+if (!A || !B || !out) return;
+var idA = A.value, idB = B.value;
+if (idA === idB) { out.innerHTML = '<p class="note">اختار سوقين مختلفين.</p>'; return; }
+var sa = cmpSeries(idA), sb = cmpSeries(idB);
+if (!sa || !sb) {
+out.innerHTML = '<p class="note">بجيب بيانات السوقين…</p>';
+var need = [];
+if (!sa) need.push(idA);
+if (!sb) need.push(idB);
+Promise.all(need.map(function (id) { return fcFetchChart(id).catch(function () {}); })).then(function () { renderCompare(); });
+return;
+}
+var n = Math.min(sa.length, sb.length);
+var a2 = sa.slice(-n), b2 = sb.slice(-n);
+function norm(arr) { var base = arr[0] || 1; return arr.map(function (v) { return v / base * 100; }); }
+var na = norm(a2), nb = norm(b2);
+var all = na.concat(nb);
+var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), sp = (mx - mn) || 1;
+var W = 600, H = 180, P = 8;
+function X(i) { return (P + (W - 2 * P) * (i / (n - 1))).toFixed(1); }
+function Y(v) { return (P + (H - 2 * P) * (1 - (v - mn) / sp)).toFixed(1); }
+var pa = na.map(function (v, i) { return X(i) + "," + Y(v); }).join(" ");
+var pb = nb.map(function (v, i) { return X(i) + "," + Y(v); }).join(" ");
+function nm(id) { var o = id; COINS.forEach(function (c) { if (c[0] === id) o = c[1]; }); return o; }
+function perf(arr) { return (arr[arr.length - 1] / arr[0] - 1) * 100; }
+var pA = perf(a2), pB = perf(b2);
+function cell(vA, vB, label, fmt) {
+var a1 = fmt ? fmt(vA) : vA, b1 = fmt ? fmt(vB) : vB;
+return '<div class="mrow"><span class="k">' + label + '</span><span class="v"><bdi dir="ltr">' + a1 + '</bdi> · <bdi dir="ltr">' + b1 + "</bdi></span></div>";
+}
+var aA = coinCacheGet(idA), aB = coinCacheGet(idB);
+var rows = "";
+if (aA && aB) {
+function hz(a, h) { var x = a.hs.filter(function (q) { return q.h === h; })[0]; return x ? (x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي")) + " " + (x.rate != null ? Math.round(x.rate * 100) + "%" : "—") : "—"; }
+rows = cell(aA.price, aB.price, "السعر", fmtUsd) +
+cell(aA.chg1, aB.chg1, "تغيّر آخر يوم %", function (v) { return v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%"; }) +
+cell(aA.trend, aB.trend, "قوة الاتجاه", function (v) { return v == null ? "—" : v + "/100"; }) +
+cell(aA.rsi, aB.rsi, "RSI(14)", function (v) { return v == null ? "—" : v.toFixed(0); }) +
+'<div class="mrow"><span class="k">توقع 7 أيام</span><span class="v">' + hz(aA, 7) + " · " + hz(aB, 7) + "</span></div>" +
+'<div class="mrow"><span class="k">توقع 30 يوم</span><span class="v">' + hz(aA, 30) + " · " + hz(aB, 30) + "</span></div>";
+}
+out.innerHTML =
+'<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" style="width:100%;height:170px;display:block" role="img" aria-label="مقارنة الأداء">' +
+'<polyline points="' + pa + '" fill="none" stroke="#2fd8ea" stroke-width="2.2"></polyline>' +
+'<polyline points="' + pb + '" fill="none" stroke="#ffc36b" stroke-width="2.2"></polyline></svg>' +
+'<div class="cd-legend" style="display:flex;gap:14px;font-size:11.5px;color:#8ba0bd;margin:6px 0 10px">' +
+'<span><i style="display:inline-block;width:14px;height:2px;background:#2fd8ea;vertical-align:middle;margin-inline-end:5px"></i>' + nm(idA) + ' <bdi dir="ltr">' + (pA >= 0 ? "+" : "") + pA.toFixed(1) + "%</bdi></span>" +
+'<span><i style="display:inline-block;width:14px;height:2px;background:#ffc36b;vertical-align:middle;margin-inline-end:5px"></i>' + nm(idB) + ' <bdi dir="ltr">' + (pB >= 0 ? "+" : "") + pB.toFixed(1) + "%</bdi></span></div>" +
+rows +
+'<p class="note" style="margin-top:10px">الاتنين متساويين عند 100 في أول الفترة، فالفايدة نسبة تغيّر مش سعر. المقارنة على ' + n + ' يوم من إغلاقات OKX اليومية، مش توصية بشراء واحد بدل التاني.</p>';
+}
 function renderStrong() {
 var box = $("fcStrong"); if (!box) return;
 var up = [], down = [], n = 0;
@@ -3774,6 +3851,7 @@ load(true);
 });
 var ix = $("fcIdx"); if (ix) ix.innerHTML = idxHTML();
 renderWatchBar();
+try { cmpFill(); renderCompare(); } catch (e) {}
 setInterval(function () { try { checkAlerts(); } catch (e) {} }, 60000);
 
 function cdChart(closes, days) {
