@@ -2480,14 +2480,17 @@ el.textContent = shown + " عنوان مطابق من " + all;
 })();
 var ar = newsLang === "إنجليزي" ? "" : colHTML(cols["عربي"], 12);
 var en = newsLang === "عربي" ? "" : colHTML(cols["إنجليزي"], 18);
-var empty = normAr(newsQ) ? '<p class="note">مفيش عنوان فيه «' + esc(newsQ) + '» في العناوين المحمّلة. جرّب كلمة تانية أو دوس «تحديث العناوين».</p>' : '<p class="note">مفيش عناوين في القسم ده الآن.</p>';
+var empty = normAr(newsQ) ? '<p class="note">مفيش عنوان فيه «' + esc(newsQ) + '» في العناوين المحمّلة. جرّب كلمة تانية أو دوس «تحديث العناوين». <button type="button" id="newsClear" class="newsshare" style="margin-inline-start:6px">امسح البحث</button></p>' : '<p class="note">مفيش عناوين في القسم ده الآن.</p>';
 if (newsSrc) { var one = cols["عربي"].concat(cols["إنجليزي"]); box.innerHTML = (one.length ? colHTML(one, 30) : "") || empty; }
 else if (newsLang === "عربي") box.innerHTML = ar || empty;
 else if (newsLang === "إنجليزي") box.innerHTML = en || empty;
 else {
 var colEmpty = normAr(newsQ) ? '<p class="note">مفيش عنوان مطابق في القسم ده.</p>' : empty;
-box.innerHTML = '<div class="newsgrid"><div>' + (ar || colEmpty) + "</div><div>" + (en || colEmpty) + "</div></div>";
+if (!ar && !en) box.innerHTML = empty;
+else box.innerHTML = '<div class="newsgrid"><div>' + (ar || colEmpty) + "</div><div>" + (en || colEmpty) + "</div></div>";
 }
+var ncl = $("newsClear");
+if (ncl) ncl.addEventListener("click", function () { var q = $("newsQ"); if (q) { q.value = ""; q.dispatchEvent(new Event("input", { bubbles: true })); } });
 if (NEWS_FAIL.length) box.insertAdjacentHTML("beforeend", '<p class="note" style="margin-top:12px">مصادر مش راجعة دلوقتي: ' + esc(NEWS_FAIL.join("، ")) + ". العناوين اللي فوق من المصادر الباقية، ومفيش عناوين بديلة من عندنا.</p>");
 }
 (function () {
