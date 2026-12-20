@@ -1075,8 +1075,8 @@ details.panel[open]{padding-bottom:6px}
 <section class="view" id="view-forecast" hidden>
 <div class="mkt-hero">
 <h1>تنبؤ 7 أيام</h1>
-<p>لكل عملة رقمية كبيرة: التوقّع (صاعد / هابط / عرضي) لمدة 7 أيام، بنسبة احتمالية ومدى سعري متوقع، محسوبين من بيانات تاريخية حقيقية (شموع يومية من OKX، وCoinGecko احتياطي). تحت كل توقّع سطر «على أي أساس» فيه الأرقام اللي اتبنى عليها: الاتجاه، متوسط 20 و50 يوم، RSI، والزخم.</p>
-<div class="badges"><span class="badge">قراءة احتمالية — مش ضمان ومش توصية بشراء أو بيع</span><span class="badge">المصدر: OKX — أسعار تاريخية يومية (CoinGecko احتياطي)</span><span class="badge">نافذة البيانات: ٣٠٠ شمعة يومية للعملات · أزواج العملات حتى ٢٠٠ يوم حسب المتاح</span></div>
+<p>لكل عملة رقمية كبيرة: التوقّع (صاعد / هابط / عرضي) لمدة 7 أيام، بنسبة نجاح تاريخية للقاعدة (ومعاها عدد الحالات والفترة) ومدى سعري متوقع، محسوبين من بيانات تاريخية حقيقية (شموع يومية من OKX، وCoinGecko احتياطي). تحت كل توقّع سطر «على أي أساس» فيه الأرقام اللي اتبنى عليها: الاتجاه، متوسط 20 و50 يوم، RSI، والزخم.</p>
+<div class="badges"><span class="badge">نسبة نجاح تاريخية — مش ضمان ومش توصية بشراء أو بيع</span><span class="badge">المصدر: OKX — أسعار تاريخية يومية (CoinGecko احتياطي)</span><span class="badge">نافذة البيانات: ٣٠٠ شمعة يومية للعملات · أزواج العملات حتى ٢٠٠ يوم حسب المتاح</span></div>
 </div>
 <div class="fchero" id="fcHero">
 <div class="fchero-top"><span id="fcHeroName">بيتكوين</span><span id="fcHeroPrice" class="fchero-price">—</span></div>
@@ -1085,7 +1085,7 @@ details.panel[open]{padding-bottom:6px}
 <div class="fchero-best" id="fcHeroBest"></div>
 <div class="fchero-hz" id="fcHeroHz"></div>
 <div class="fchero-chips" id="fcHeroChips"></div>
-<div class="fchero-note">قراءة احتمالية من أسعار يومية حقيقية — مش ضمان ومش توصية بشراء أو بيع.</div>
+<div class="fchero-note">الأرقام دي نسب نجاح تاريخية للقاعدة، مش تنبؤ مضمون — مش ضمان ومش توصية بشراء أو بيع.</div>
 </div>
 <div class="panel" id="fcBreadthPanel">
 <h3><span>ملخص السوق الآن</span><small id="fcBreadthStamp">بيتحسب من الكروت</small></h3>
@@ -1109,7 +1109,7 @@ details.panel[open]{padding-bottom:6px}
 <div class="fcprog" id="fcProg" hidden><div class="fcprog-bar"><i></i></div><span></span></div>
 <div class="fcgrid" id="fcGrid"><p class="note">جارٍ تحميل البيانات التاريخية وحساب التوقعات…</p></div>
 <button class="back" id="fcRefresh" type="button" style="font-size:13px;margin-top:12px">حدّث التوقعات</button>
-<p class="note" style="margin-top:12px">النسبة دي مقياس اتفاق المؤشرات (اتجاه السعر مع المتوسطات وRSI والزخم)، مش احتمال إحصائي مدروس ولا وعد. المدى المتوقع محسوب من تقلب السعر اليومي في آخر 30 يومًا. السوق بيتحرك بأخبار وأحداث مفيش مؤشر بيشوفها.</p>
+<p class="note" style="margin-top:12px">في رقمين مختلفين ومتخلطوش: <b>نسبة النجاح التاريخية</b> = قد إيه نفس القاعدة (نفس إشارة المؤشرات) طلعت صح على أسعار فعلية في الفترة المكتوبة جنبها، ومعاها عدد الحالات. و<b>توافق المؤشرات (0–100)</b> = مقياس اتفاق مؤشرات النهاردة مع بعض، مش نسبة نجاح ولا احتمال. المدى السعري محسوب من تقلب السعر اليومي في آخر 30 يومًا. السوق بيتحرك بأخبار وأحداث مفيش مؤشر بيشوفها.</p>
 </div>
 <div class="panel" id="fcComparePanel">
 <h3><span>قارن سوقين</span><small>أداء نسبي آخر 90 يوم</small></h3>
@@ -1172,7 +1172,7 @@ details.panel[open]{padding-bottom:6px}
 <li><b>الإشارة:</b> صاعد / هابط / عرضي من مزيج: السعر مقابل متوسط ٢٠ و٥٠ يوم، RSI(14)، الزخم ٣٠ يوم، وMACD — ولازم أغلبهم يتفقوا.</li>
 <li><b>نسبة النجاح:</b> نفس القاعدة بتتقيّم على كل يوم في الفترة المتاحة، والرقم هو نسبة الحالات اللي القاعدة طلعت فيها صح. أقل من ١٥ حالة بنكتب «حالات قليلة»، وأقل من ٤٥٪ بنكتب «إشارة ضعيفة».</li>
 <li><b>المدى المتوقع:</b> السعر الحالي × تقلب آخر ٣٠ يوم × جذر المدة.</li>
-<li><b>الأعلى والأدنى والدعم والمقاومة وقوة الاتجاه:</b> كلها محسوبة من إغلاقات الشموع اليومية، مش أعلى وأدنى لحظي جوه اليوم.</li>
+<li><b>الأعلى والأدنى والدعم والمقاومة وتوافق المؤشرات:</b> كلها محسوبة من إغلاقات الشموع اليومية، مش أعلى وأدنى لحظي جوه اليوم.</li>
 </ul>
 </div>
 </div>
@@ -1207,7 +1207,7 @@ details.panel[open]{padding-bottom:6px}
 <ul>
 <li>مفيش شراء أو بيع أو تنفيذ أوامر أو ربط محفظة.</li>
 <li>مفيش توصيات "اشتري" أو "بيع" ولا توقيت دخول وخروج.</li>
-<li>مفيش توصيات دخول أو خروج، ومفيش نسب «احتمال» مخترعة: الرقم اللي في تبويب «تنبؤ» هو نسبة نجاح نفس القاعدة على أسعار تاريخية حقيقية، ومكتوب جنبه عدد الحالات، ومكتوب فوقه صريح إنه توقع احتمالي مش ضمان.</li>
+<li>مفيش توصيات دخول أو خروج ومفيش نسب «احتمال» مخترعة: الرقم اللي في تبويب «تنبؤ» هو <b>نسبة نجاح تاريخية</b> لنفس القاعدة على أسعار حقيقية، ومكتوب جنبه عدد الحالات والفترة اللي اتحسبت عليها. الرقم التاني «توافق المؤشرات» مقياس منفصل لاتفاق المؤشرات الحالية، ومش نسبة نجاح.</li>
 <li>مفيش حسابات ولا تسجيل دخول ولا بيانات شخصية.</li>
 </ul>
 </div>
@@ -3067,7 +3067,7 @@ return score >= 3 ? "up" : (score <= 1 ? "down" : "flat");
 }
 function fcBacktest(a, horizon) {
 horizon = horizon || 7;
-var res = { up: { w: 0, n: 0 }, down: { w: 0, n: 0 }, flat: { w: 0, n: 0 } };
+var res = { up: { w: 0, n: 0, first: null, last: null }, down: { w: 0, n: 0, first: null, last: null }, flat: { w: 0, n: 0, first: null, last: null } };
 var start = Math.max(60, a.length - 365);
 for (var t = start; t <= a.length - 1 - horizon; t++) {
 var sig = fcSignal(a.slice(Math.max(0, t - 130), t + 1));
@@ -3077,10 +3077,23 @@ if (!(now > 0)) continue;
 var ch = later / now - 1;
 var ok = sig === "up" ? ch > 0 : (sig === "down" ? ch < 0 : Math.abs(ch) <= 0.02);
 res[sig].n++;
+if (res[sig].first == null) res[sig].first = t;
+res[sig].last = t;
 if (ok) res[sig].w++;
 }
 return res;
 }
+function fcBarDate(len, t) {
+var d = new Date(); d.setHours(12, 0, 0, 0);
+d.setDate(d.getDate() - (len - 1 - t));
+return d;
+}
+function fcDateShort(d) {
+if (!d) return "";
+try { return d.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }); }
+catch (e) { return d.getDate() + "/" + (d.getMonth() + 1); }
+}
+function fcWin(x) { return (x && x.fromDate && x.toDate) ? (fcDateShort(x.fromDate) + " → " + fcDateShort(x.toDate)) : ""; }
 function fcHorizon(a, h) {
 var call = fcSignal(a) || "flat";
 var bt = fcBacktest(a, h);
@@ -3089,6 +3102,8 @@ var price = a[a.length - 1], sd = fcSd(a, 30);
 var w = sd != null ? sd * Math.sqrt(h) : null;
 return {
 h: h, call: call, n: mine.n, w: mine.w,
+fromDate: mine.first != null ? fcBarDate(a.length, mine.first) : null,
+toDate: mine.last != null ? fcBarDate(a.length, mine.last) : null,
 rate: mine.n >= 15 ? mine.w / mine.n : null,
 lo: w != null ? price * Math.exp(-w) : null,
 hi: w != null ? price * Math.exp(w) : null
@@ -3139,7 +3154,7 @@ return "الاتجاه " + trend + "؛ السعر " + (a.price > a.ma20 ? "فو�
 (atrTxt ? "؛ " + atrTxt : "") + "؛ " +
 (a.mom == null ? "الزخم غير متاح" : "الزخم 30 يوم " + (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%") + "؛ " +
 (a.sup != null && a.res != null ? "أقرب دعم 20 يوم " + fmtUsd(a.sup) + " (" + (a.supPct >= 0 ? "+" : "") + a.supPct.toFixed(1) + "%) ومقاومة " + fmtUsd(a.res) + " (+" + a.resPct.toFixed(1) + "%)؛ " : "") +
-(a.trend != null ? "قوة الاتجاه " + a.trend + "/100 (" + (a.trend >= 65 ? "قوي" : (a.trend >= 45 ? "متوسط" : "ضعيف")) + ")." : "");
+(a.trend != null ? "توافق المؤشرات " + a.trend + "/100 (" + (a.trend >= 65 ? "قوي" : (a.trend >= 45 ? "متوسط" : "ضعيف")) + ")." : "");
 }
 function hzLabel(h) { return h === 1 ? "24 ساعة" : (h === 7 ? "7 أيام" : "30 يوم"); }
 function hzRows(a) {
@@ -3147,7 +3162,7 @@ return a.hs.map(function (x) {
 var lb = x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي");
 var cls = x.call === "up" ? "up" : (x.call === "down" ? "down" : "flat");
 var acc = x.rate != null
-? "نجاح " + Math.round(x.rate * 100) + "% · " + x.n + " حالة" + (x.rate < 0.45 ? " ⚠ إشارة ضعيفة" : "")
+? "نجاح تاريخي " + Math.round(x.rate * 100) + "% · " + x.n + " حالة" + (fcWin(x) ? " (" + fcWin(x) + ")" : "") + (x.rate < 0.45 ? " ⚠ إشارة ضعيفة" : "")
 : "حالات قليلة (" + x.n + ") — مفيش نسبة";
 var rng = (x.lo != null && x.hi != null) ? fmtUsd(x.lo) + " – " + fmtUsd(x.hi) : "غير متاح";
 return '<div class="fc-hrow"><span class="hl">' + hzLabel(x.h) + '</span>' +
@@ -3276,11 +3291,11 @@ var cls = a.call === "up" ? "up" : (a.call === "down" ? "down" : "flat");
 var pct = (a.lo != null && a.hi != null && a.hi > a.lo)
 ? Math.max(2, Math.min(98, ((a.price - a.lo) / (a.hi - a.lo)) * 100)) : 50;
 var accTop = a.rate != null
-? "نجاح " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (a.rate < 0.45 ? " ⚠" : "")
+? "نجاح تاريخي " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (a.rate < 0.45 ? " ⚠" : "")
 : "حالات قليلة — مفيش نسبة موثوقة";
 var chips = [
 "RSI " + a.rsi.toFixed(0),
-a.trend != null ? "قوة الاتجاه " + a.trend + "/100" : null,
+a.trend != null ? "توافق المؤشرات " + a.trend + "/100" : null,
 (a.price > a.ma20 ? "فوق" : "تحت") + " متوسط 20",
 (a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50",
 a.macd ? "MACD " + (a.macd.hist >= 0 ? "+" : "") + fcNum(a.macd.hist) : null,
@@ -3332,7 +3347,7 @@ srHTML +
 '<div class="fc-basis">على أي أساس: ' + basisText(a) + "</div>" +
 '<span class="fc-det">التفاصيل والشارت ›</span>' +
 staleNote +
-'<div class="fc-note">نسبة النجاح = نجاح نفس القاعدة على أسعار آخر سنة (' + (a.bars || "—") + ' شمعة يومية من OKX)، محسوبة بتقييم كل يوم (حالات متداخلة). قراءة احتمالية، مش ضمان ومش توصية بشراء أو بيع.</div>' +
+'<div class="fc-note">نسبة النجاح = نجاح نفس القاعدة على أسعار آخر سنة (' + (a.bars || "—") + ' شمعة يومية من OKX)، محسوبة بتقييم كل يوم (حالات متداخلة). نسبة نجاح تاريخية، مش ضمان ومش توصية بشراء أو بيع.</div>' +
 "</article>";
 }
 function render(list) {
@@ -3662,7 +3677,7 @@ bestEl.innerHTML = (best && worst)
 hz.innerHTML = a.hs.map(function (x) {
 var l2 = x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي");
 var cls = x.call === "up" ? "up" : (x.call === "down" ? "down" : "flat");
-var acc2 = x.rate != null ? "نجاح " + Math.round(x.rate * 100) + "% · " + x.n + " حالة" : "حالات قليلة (" + x.n + ")";
+var acc2 = x.rate != null ? "نجاح تاريخي " + Math.round(x.rate * 100) + "% · " + x.n + " حالة" + (fcWin(x) ? " (" + fcWin(x) + ")" : "") : "حالات قليلة (" + x.n + ")";
 var rng = (x.lo != null && x.hi != null) ? fmtUsd(x.lo) + " – " + fmtUsd(x.hi) : "—";
 return '<div class="hzb"><div class="hzt">' + hzLabel(x.h) + '</div><div class="hzc ' + cls + '">' + l2 + '</div><div class="hzs">' + acc2 + '</div><div class="hzr">' + rng + "</div></div>";
 }).join("");
@@ -3691,7 +3706,7 @@ if (a.rate == null) return '<div class="mrow"><span class="k">' + hzLabel(h) + '
 var cls = a.rate >= 0.55 ? "pos" : (a.rate >= 0.45 ? "neu" : "neg");
 return '<div class="mrow"><span class="k">' + hzLabel(h) +
 '<br><small style="color:#7f93b0;font-size:11.5px">' + a.markets + " سوق · " + a.n + " حالة</small></span>" +
-'<span class="v" style="text-align:start"><span class="sent ' + cls + '">نجاح ' + Math.round(a.rate * 100) + "%</span>" +
+'<span class="v" style="text-align:start"><span class="sent ' + cls + '">نجاح تاريخي ' + Math.round(a.rate * 100) + "%</span>" +
 '<br><small style="color:#7f93b0">أقوى: ' + a.best.n + " " + Math.round(a.best.r * 100) + "% · أضعف: " + a.worst.n + " " + Math.round(a.worst.r * 100) + "%</small></span></div>";
 }).join("");
 box.innerHTML = rows + '<p class="note" style="margin-top:10px">دي نسبة نجاح القاعدة نفسها على كل الأسواق اللي عندنا بياناتها، محسوبة بتقييم كل يوم على آخر سنة. مش مؤشر أداء استثماري، ومش وعد بنفس النتيجة في المستقبل.</p>';
@@ -3750,7 +3765,7 @@ if (aA && aB) {
 function hz(a, h) { var x = a.hs.filter(function (q) { return q.h === h; })[0]; return x ? (x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي")) + " " + (x.rate != null ? Math.round(x.rate * 100) + "%" : "—") : "—"; }
 rows = cell(aA.price, aB.price, "السعر", fmtUsd) +
 cell(aA.chg1, aB.chg1, "تغيّر آخر يوم %", function (v) { return v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%"; }) +
-cell(aA.trend, aB.trend, "قوة الاتجاه", function (v) { return v == null ? "—" : v + "/100"; }) +
+cell(aA.trend, aB.trend, "توافق المؤشرات", function (v) { return v == null ? "—" : v + "/100"; }) +
 cell(aA.rsi, aB.rsi, "RSI(14)", function (v) { return v == null ? "—" : v.toFixed(0); }) +
 '<div class="mrow"><span class="k">توقع 7 أيام</span><span class="v">' + hz(aA, 7) + " · " + hz(aB, 7) + "</span></div>" +
 '<div class="mrow"><span class="k">توقع 30 يوم</span><span class="v">' + hz(aA, 30) + " · " + hz(aB, 30) + "</span></div>";
@@ -3809,7 +3824,7 @@ if (down && down.length) cand.push({ r: down[0], dir: "هابط" });
 if (!cand.length) { el.style.display = "none"; return; }
 cand.sort(function (a, b) { return b.r.rate - a.r.rate; });
 var t = cand[0];
-txt.innerHTML = "أقوى إشارة النهاردة: <b>" + t.r.c[1] + "</b> " + t.dir + ' <bdi dir="ltr">' + Math.round(t.r.rate * 100) + "%</bdi> · " + t.r.cases + " حالة";
+txt.innerHTML = "أقوى إشارة النهاردة: <b>" + t.r.c[1] + "</b> " + t.dir + ' · نجاح تاريخي <bdi dir="ltr">' + Math.round(t.r.rate * 100) + "%</bdi> على " + t.r.cases + " حالة";
 el.style.display = "flex";
 }
 var __tsAt = 0;
@@ -3889,7 +3904,7 @@ box3("صاعد خلال 7 أيام", up, "#4be3a4") + box3("عرضي", flat, "#f
 '</div>' +
 '<div style="display:flex;height:9px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.06);margin-bottom:12px">' +
 '<i style="width:' + pctUp + '%;background:#4be3a4"></i><i style="width:' + pctFlat + '%;background:#ffdd85"></i><i style="width:' + Math.max(0, 100 - pctUp - pctFlat) + '%;background:#ff9aa5"></i></div>' +
-'<div class="mrow"><span class="k">متوسط قوة الاتجاه</span><span class="v"><span class="sent ' + (avgT != null && avgT >= 65 ? "pos" : (avgT != null && avgT >= 45 ? "neu" : "neg")) + '">' + (avgT == null ? "—" : avgT + "/100") + "</span> " + tWord + "</span></div>" +
+'<div class="mrow"><span class="k">متوسط توافق المؤشرات</span><span class="v"><span class="sent ' + (avgT != null && avgT >= 65 ? "pos" : (avgT != null && avgT >= 45 ? "neu" : "neg")) + '">' + (avgT == null ? "—" : avgT + "/100") + "</span> " + tWord + "</span></div>" +
 '<div class="mrow"><span class="k">متوسط نسبة نجاح قاعدة 7 أيام</span><span class="v">' + (avgW == null ? "—" : avgW + "%") + ' <small style="color:#7f93b0">(' + wN + ' حالة)</small></span></div>' +
 '<div class="mrow"><span class="k">أسواق بنسبة نجاح 60% أو أكتر</span><span class="v">' + strong + " من " + n + "</span></div>" +
 '<div class="mrow"><span class="k">أقوى اتجاه</span><span class="v">' + (best ? best.c[1] + " · " + best.a.trend + "/100" : "—") + "</span></div>" +
@@ -3997,8 +4012,8 @@ return "نبض السوق — " + c[1] + " (" + c[2] + ")\n" +
 "السعر: " + fmtUsd(a.price) + "\n" +
 "التوقع: " + lb + " خلال ٧ أيام · " + acc + "\n" +
 row(a.hs[0], f4) + "\n" + row(a.hs[1], f4) + "\n" + row(a.hs[2], f4) + "\n" +
-"دعم ٢٠ يوم: " + fmtUsd(a.sup) + " · مقاومة: " + fmtUsd(a.res) + " · قوة الاتجاه: " + a.trend + "/100\n" +
-"محسوب من شموع OKX اليومية. توقع احتمالي مش ضمان ومش توصية بشراء أو بيع.\n" +
+"دعم ٢٠ يوم: " + fmtUsd(a.sup) + " · مقاومة: " + fmtUsd(a.res) + " · توافق المؤشرات: " + a.trend + "/100\n" +
+"محسوب من شموع OKX اليومية. استقراء لقاعدة تاريخية، مش ضمان ومش توصية بشراء أو بيع.\n" +
 "https://mahmoud11ashraf22-code.github.io/nabd-souq/#forecast";
 }
 function roundRect(ctx, x, y, w, h, r) {
@@ -4025,7 +4040,7 @@ var F = "Tahoma, 'Segoe UI', Arial, sans-serif";
 ctx.fillStyle = "#2fd8ea"; ctx.font = "700 34px " + F;
 ctx.fillText("نبض السوق", x, 96);
 ctx.fillStyle = "#7f93b0"; ctx.font = "400 26px " + F;
-ctx.fillText("قراءة احتمالية من أسعار يومية حقيقية", x, 140);
+ctx.fillText("نسبة نجاح تاريخية من أسعار يومية حقيقية", x, 140);
 ctx.fillStyle = "#eaf4ff"; ctx.font = "700 56px " + F;
 ctx.fillText(c[1] + " · " + c[2], x, 236);
 ctx.fillStyle = "#eaf4ff"; ctx.font = "700 84px " + F;
@@ -4063,10 +4078,10 @@ ctx.direction = "rtl"; ctx.textAlign = "right";
 });
 ctx.textAlign = "right";
 ctx.fillStyle = "#9fb3cc"; ctx.font = "400 26px " + F;
-ctx.fillText("دعم ٢٠ يوم " + fmtUsd(a.sup) + " · مقاومة " + fmtUsd(a.res) + " · قوة الاتجاه " + a.trend + "/100", x, 918);
+ctx.fillText("دعم ٢٠ يوم " + fmtUsd(a.sup) + " · مقاومة " + fmtUsd(a.res) + " · توافق المؤشرات " + a.trend + "/100", x, 918);
 ctx.fillStyle = "#7f93b0"; ctx.font = "400 24px " + F;
 ctx.fillText("من تطوير محمود أشرف · نبض السوق", x, 976);
-ctx.fillText("توقع احتمالي مش ضمان ومش توصية بشراء أو بيع", x, 1012);
+ctx.fillText("استقراء لقاعدة تاريخية مش ضمان ومش توصية بشراء أو بيع", x, 1012);
 ctx.fillStyle = "#2fd8ea"; ctx.font = "400 22px " + F;
 ctx.direction = "ltr"; ctx.textAlign = "right";
 ctx.fillText("mahmoud11ashraf22-code.github.io/nabd-souq", x, 1048);
@@ -4168,7 +4183,7 @@ cdCell("أدنى 30 يوم", w30[1] != null ? fmtUsd(w30[1]) : "—") +
 cdCell("أعلى سنة", w365[0] != null ? fmtUsd(w365[0]) : "—") +
 cdCell("أدنى سنة", w365[1] != null ? fmtUsd(w365[1]) : "—") +
 cdCell("RSI (14)", a.rsi.toFixed(0)) +
-cdCell("قوة الاتجاه", a.trend != null ? a.trend + "/100 (" + (a.trend >= 65 ? "قوي" : (a.trend >= 45 ? "متوسط" : "ضعيف")) + ")" : "—") +
+cdCell("توافق المؤشرات", a.trend != null ? a.trend + "/100 (" + (a.trend >= 65 ? "قوي" : (a.trend >= 45 ? "متوسط" : "ضعيف")) + ")" : "—") +
 cdCell("متوسط 20 يوم", fmtUsd(a.ma20)) +
 cdCell("متوسط 50 يوم", fmtUsd(a.ma50)) +
 cdCell("دعم 20 يوم", a.sup != null ? fmtUsd(a.sup) + " (" + (a.supPct >= 0 ? "+" : "") + a.supPct.toFixed(1) + "%)" : "—") +
@@ -4190,7 +4205,7 @@ hzRows(a) +
 '<p class="note" style="margin:8px 0 0">التنبيه بيتحقق كل دقيقة طول ما الصفحة مفتوحة، وبيوصلك إشعار في المتصفح لو وافقت على الإشعارات. مفيش سيرفر بيبعتلك وانت قافل الموقع، فمتعتبرهوش منبه موبايل.</p>' +
 '<div style="margin-top:12px"><button type="button" id="cdShareBtn" style="border:1px solid rgba(47,216,234,.45);background:rgba(47,216,234,.12);color:#dff9fd;border-radius:10px;padding:8px 13px;font-size:13px;cursor:pointer;font-family:inherit">📤 شارك التوقع</button> <button class="fc-star" type="button" id="cdStar" data-star="' + id + '" aria-pressed="' + (onW2 ? "true" : "false") + '" style="font-size:15px">' + (onW2 ? "★" : "☆") + '</button> <span style="font-size:12.5px;color:#8ba0bd">' + (onW2 ? "في متابعتي" : "ضيف لمتابعتي") + "</span></div>" +
 '<div class="fc-basis" style="margin-top:12px">على أي أساس: ' + basisText(a) + "</div>" +
-'<div class="fc-note" style="margin-top:10px">الأعلى والأدنى محسوبين من إغلاقات الشموع اليومية (' + (a.bars || "—") + ' شمعة من OKX)، مش أعلى وأدنى لحظي جوه اليوم. الشارت لآخر 120 يوم. قراءة احتمالية مش ضمان ومش توصية بشراء أو بيع.</div>');
+'<div class="fc-note" style="margin-top:10px">الأعلى والأدنى محسوبين من إغلاقات الشموع اليومية (' + (a.bars || "—") + ' شمعة من OKX)، مش أعلى وأدنى لحظي جوه اليوم. الشارت لآخر 120 يوم. نسبة نجاح تاريخية، مش ضمان ومش توصية بشراء أو بيع.</div>');
 var cl3 = $("cdClose"); if (cl3) cl3.addEventListener("click", closeCoin);
 var sb = $("cdShareBtn");
 if (sb) sb.addEventListener("click", function () { openShare(id); });
@@ -4500,7 +4515,7 @@ return score >= 3 ? "up" : (score <= 1 ? "down" : "flat");
 }
 function fcBacktest(a, horizon) {
 horizon = horizon || 7;
-var res = { up: { w: 0, n: 0 }, down: { w: 0, n: 0 }, flat: { w: 0, n: 0 } };
+var res = { up: { w: 0, n: 0, first: null, last: null }, down: { w: 0, n: 0, first: null, last: null }, flat: { w: 0, n: 0, first: null, last: null } };
 var start = Math.max(60, a.length - 365);
 for (var t = start; t <= a.length - 1 - horizon; t++) {
 var sig = fcSignal(a.slice(Math.max(0, t - 130), t + 1));
@@ -4510,10 +4525,23 @@ if (!(now > 0)) continue;
 var ch = later / now - 1;
 var ok = sig === "up" ? ch > 0 : (sig === "down" ? ch < 0 : Math.abs(ch) <= 0.02);
 res[sig].n++;
+if (res[sig].first == null) res[sig].first = t;
+res[sig].last = t;
 if (ok) res[sig].w++;
 }
 return res;
 }
+function fcBarDate(len, t) {
+var d = new Date(); d.setHours(12, 0, 0, 0);
+d.setDate(d.getDate() - (len - 1 - t));
+return d;
+}
+function fcDateShort(d) {
+if (!d) return "";
+try { return d.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }); }
+catch (e) { return d.getDate() + "/" + (d.getMonth() + 1); }
+}
+function fcWin(x) { return (x && x.fromDate && x.toDate) ? (fcDateShort(x.fromDate) + " → " + fcDateShort(x.toDate)) : ""; }
 function fcHorizon(a, h) {
 var call = fcSignal(a) || "flat";
 var bt = fcBacktest(a, h);
@@ -4522,6 +4550,8 @@ var price = a[a.length - 1], sd = fcSd(a, 30);
 var w = sd != null ? sd * Math.sqrt(h) : null;
 return {
 h: h, call: call, n: mine.n, w: mine.w,
+fromDate: mine.first != null ? fcBarDate(a.length, mine.first) : null,
+toDate: mine.last != null ? fcBarDate(a.length, mine.last) : null,
 rate: mine.n >= 15 ? mine.w / mine.n : null,
 lo: w != null ? price * Math.exp(-w) : null,
 hi: w != null ? price * Math.exp(w) : null
@@ -4581,12 +4611,12 @@ return "الاتجاه " + trend + "؛ السعر " + (a.price > a.ma20 ? "فو�
 [macdTxt, bollTxt, volTxt].filter(Boolean).join("؛ ") + "؛ الزخم 30 يوم " +
 (a.mom == null ? "غير متاح" : (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%") +
 (a.sup != null && a.res != null ? "؛ دعم 20 يوم " + fmtUsd(a.sup) + " ومقاومة " + fmtUsd(a.res) : "") +
-(a.trend != null ? "؛ قوة الاتجاه " + a.trend + "/100 (" + (a.trend >= 65 ? "قوي" : (a.trend >= 45 ? "متوسط" : "ضعيف")) + ")" : "");
+(a.trend != null ? "؛ توافق المؤشرات " + a.trend + "/100 (" + (a.trend >= 65 ? "قوي" : (a.trend >= 45 ? "متوسط" : "ضعيف")) + ")" : "");
 }
 function hzWord(h) { return h === 1 ? "24 ساعة" : (h === 7 ? "7 أيام" : "30 يوم"); }
 function hzLine(x, fmt) {
 var lb = x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي");
-var acc = x.rate != null ? ("نسبة نجاح " + Math.round(x.rate * 100) + "% (" + x.n + " حالة)" + (x.rate < 0.45 ? " — إشارة ضعيفة على السوق ده" : "")) : "حالات قليلة (" + x.n + ") — مفيش نسبة موثوقة";
+var acc = x.rate != null ? ("نجاح تاريخي " + Math.round(x.rate * 100) + "% (" + x.n + " حالة" + (fcWin(x) ? " · " + fcWin(x) : "") + ")" + (x.rate < 0.45 ? " — إشارة ضعيفة على السوق ده" : "")) : "حالات قليلة (" + x.n + ") — مفيش نسبة موثوقة";
 var rng = (x.lo != null && x.hi != null) ? (fmt(x.lo) + " – " + fmt(x.hi)) : "غير متاح";
 return "• " + hzWord(x.h) + ": <b>" + lb + "</b> — " + acc + " — المدى " + rng;
 }
@@ -4602,7 +4632,7 @@ return "«" + c[0] + "» (" + c[1] + ") — السعر الآن " + fmtUsd(a.pri
 "<br>" + a.hs.map(function (x) { return hzLine(x, fmtUsd); }).join("<br>") +
 "<br><span class='fcbs'>على أي أساس: " + basisLine(a) + ".</span>" +
 goldNote +
-"<br><span class='fcnb'>الدقة التاريخية = نسبة نجاح نفس القاعدة على أسعار آخر سنة من OKX (" + (a.bars || "—") + " يوم متاح)، محسوبة بتقييم كل يوم. المصدر OKX — آخر حساب " + t + ". ده توقع احتمالي مش ضمان ومش توصية بشراء أو بيع.</span>";
+"<br><span class='fcnb'>الدقة التاريخية = نسبة نجاح نفس القاعدة على أسعار آخر سنة من OKX (" + (a.bars || "—") + " يوم متاح)، محسوبة بتقييم كل يوم. المصدر OKX — آخر حساب " + t + ". ده استقراء لقاعدة تاريخية، مش ضمان ومش توصية بشراء أو بيع.</span>";
 }
 function priceReply(id, a) {
 var c = COINS[id];
@@ -4614,7 +4644,7 @@ return "«" + c[0] + "» (" + c[1] + ") السعر الآن " + fmtUsd(a.price) 
 function coinName(id) { return COINS[id] ? COINS[id][0] : id; }
 function shortReply(id, a) {
 var label = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
-var acc = a.rate != null ? "نجاح " + Math.round(a.rate * 100) + "%" : "حالات قليلة";
+var acc = a.rate != null ? "نجاح تاريخي " + Math.round(a.rate * 100) + "%" : "حالات قليلة";
 return coinName(id) + ": " + label + " — " + acc + " خلال 7 أيام (المدى " + fmtUsd(a.lo) + " – " + fmtUsd(a.hi) + ")";
 }
 function rankReply(kind) {
@@ -4629,11 +4659,11 @@ if (!match.length) {
 var other = kind === "up" ? "هابط" : "صاعد";
 return "مفيش ولا عملة " + (kind === "up" ? "صاعدة" : "هابطة") + " في اللي عندي دلوقتي (" + rows.length + " عملة محسوبة)، كلهم " + other + " أو عرضي.<br>" +
 "أقربهم للحالة المعاكسة: " + shortReply(rows[0].id, rows[0].a) +
-"<br><span class='fcnb'>ده ترتيب احتمالي من نفس المؤشرات، مش ضمان ومش توصية.</span>";
+"<br><span class='fcnb'>ده ترتيب على نفس المؤشرات الحالية، مش نسبة نجاح تاريخية ومش ضمان ومش توصية.</span>";
 }
 return "أقرب " + (kind === "down" ? "الهابط" : "الصاعد") + " دلوقتي حسب المؤشرات:<br>" +
 match.slice(0, 3).map(function (r) { return "• " + shortReply(r.id, r.a); }).join("<br>") +
-"<br><span class='fcnb'>ده ترتيب احتمالي من نفس المؤشرات، مش ضمان ومش توصية.</span>";
+"<br><span class='fcnb'>ده ترتيب على نفس المؤشرات الحالية، مش نسبة نجاح تاريخية ومش ضمان ومش توصية.</span>";
 }
 function compareReply(a1, a2) {
 return "مقارنة سريعة:<br>• " + shortReply(a1, mem[a1]) + "<br>• " + shortReply(a2, mem[a2]) +
@@ -4697,7 +4727,7 @@ return "«" + name + "» — السعر الآن " + a.price.toFixed(4) + fxChg 
 "<br>" + a.hs.map(function (x) { return hzLine(x, f4); }).join("<br>") +
 "<br><span class='fcbs'>على أي أساس: " + basisLine(a) + ".</span>" +
 (note ? "<br><span class='fcnb'>" + note + "</span>" : "") +
-"<br><span class='fcnb'>الدقة التاريخية محسوبة على أسعار يومية حقيقية (currency-api عبر jsDelivr) — الفترة المتاحة عندك الآن " + (a.bars || "—") + " يوم، وبتزيد كل مرة تفتح الصفحة. الفترة أقصر من العملات الرقمية، فخد النسبة بحذر. آخر حساب " + t + ". ده توقع احتمالي مش ضمان ومش توصية.</span>";
+"<br><span class='fcnb'>الدقة التاريخية محسوبة على أسعار يومية حقيقية (currency-api عبر jsDelivr) — الفترة المتاحة عندك الآن " + (a.bars || "—") + " يوم، وبتزيد كل مرة تفتح الصفحة. الفترة أقصر من العملات الرقمية، فخد النسبة بحذر. آخر حساب " + t + ". ده استقراء لقاعدة تاريخية مش ضمان ومش توصية.</span>";
 }
 function askFx(pairKey, label) {
 var p = FXPAIRS[pairKey];
