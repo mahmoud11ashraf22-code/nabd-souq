@@ -3451,6 +3451,17 @@ return '<article class="fc fc-sk"><div class="fc-top"><span>' + c[1] +
 return cardHTML(x.c, x.a, x.stale, x.at);
 }).join("");
 } catch (e) {}
+try {
+var chNames = [], prevKnown = 0;
+COINS.forEach(function (z) {
+var x = map[z[0]];
+if (!x || !x.a || !x.a.call) return;
+var pc = prevCall(z[0]);
+if (pc) { prevKnown++; if (pc !== x.a.call) chNames.push(z[1]); }
+});
+window.__changedNow = chNames;
+window.__prevKnown = prevKnown;
+} catch (e) { window.__changedNow = []; window.__prevKnown = 0; }
 try { saveCalls(list); } catch (e) {}
 }
 function stamp(txt) { var s = $("fcStamp"); if (s) s.textContent = txt; }
@@ -4005,6 +4016,12 @@ box3("صاعد خلال 7 أيام", up, "#4be3a4") + box3("عرضي", flat, "#f
 '<div class="mrow"><span class="k">متوسط توافق المؤشرات</span><span class="v"><span class="sent ' + (avgT != null && avgT >= 65 ? "pos" : (avgT != null && avgT >= 45 ? "neu" : "neg")) + '">' + (avgT == null ? "—" : avgT + "/100") + "</span> " + tWord + "</span></div>" +
 '<div class="mrow"><span class="k">متوسط نسبة النجاح التاريخية (7 أيام)</span><span class="v">' + (avgW == null ? "—" : avgW + "%") + ' <small style="color:#7f93b0">(' + wN + ' حالة)</small></span></div>' +
 '<div class="mrow"><span class="k">أسواق بنسبة نجاح تاريخية 60% أو أكتر</span><span class="v">' + strong + " من " + n + "</span></div>" +
+'<div class="mrow"><span class="k">إشارتها اتغيرت من آخر حساب</span><span class="v">' + (function () {
+var chg = window.__changedNow || [];
+if (!window.__prevKnown) return "أول حساب — مفيش مقارنة";
+if (!chg.length) return "مفيش تغيير";
+return chg.length + " (" + chg.slice(0, 3).join("، ") + (chg.length > 3 ? "…" : "") + ")";
+})() + "</span></div>" +
 '<div class="mrow"><span class="k">أعلى توافق مؤشرات</span><span class="v">' + (best ? best.c[1] + " · " + best.a.trend + "/100" : "—") + "</span></div>" +
 '<div class="mrow"><span class="k">أضعف اتجاه</span><span class="v">' + (worst ? worst.c[1] + " · " + worst.a.trend + "/100" : "—") + "</span></div>" +
 '<p class="note" style="margin-top:10px">محسوب من ' + n + ' سوق من ' + COINS.length + ' اللي بياناتهم اتحملت لحد دلوقتي — بيتحدّث مع كل كارت بيوصل. التصنيف مبني على إشارة القاعدة نفسها (متوسطات + RSI + زخم)، مش على توصية من حد.</p>';
