@@ -3802,12 +3802,12 @@ return '<div class="cd-h" style="margin:10px 0 6px">' + title + " (" + arr.lengt
 return '<div class="cd-arow" data-coin="' + r.c[0] + '" role="button" tabindex="0" style="cursor:pointer">' +
 '<span>' + r.c[1] + " <small style='color:#7f93b0'>" + r.c[2] + "</small></span>" +
 '<span style="display:flex;gap:10px;align-items:center"><span class="sent ' + cls + '">' + Math.round(r.rate * 100) + "%</span>" +
-'<small style="color:#8ba0bd">' + r.cases + ' حالة · <bdi dir="ltr">' + fmtUsd(r.lo) + " – " + fmtUsd(r.hi) + "</bdi></small></span></div>";
+'<small style="color:#8ba0bd">نجاح تاريخي · ' + r.cases + ' حالة · <bdi dir="ltr">' + fmtUsd(r.lo) + " – " + fmtUsd(r.hi) + "</bdi></small></span></div>";
 }).join("") + "</div>";
 }
 if (!n) { box.innerHTML = '<p class="note">بيتحسب لما الكروت تحمّل…</p>'; return; }
 box.innerHTML = block("صاعد", up, "pos") + block("هابط", down, "neg") +
-'<p class="note" style="margin-top:10px">الفلتر: نسبة نجاح 7 أيام 60% أو أكتر، وعدد حالات 15 على الأقل — من ' + n + ' سوق محسوبين. ده مش ترشيح ولا توصية: دي أسواق قاعدتها طلعت صح أكتر من غيرها في آخر سنة، وممكن تفشل بعد كده عادي.</p>';
+'<p class="note" style="margin-top:10px">الفلتر: نسبة نجاح تاريخية 7 أيام 60% أو أكتر، وعدد حالات 15 على الأقل — من ' + n + ' سوق محسوبين. ده مش ترشيح ولا توصية: دي أسواق قاعدتها طلعت صح أكتر من غيرها في آخر سنة، وممكن تفشل بعد كده عادي.</p>';
 Array.prototype.forEach.call(box.querySelectorAll("[data-coin]"), function (el) {
 el.addEventListener("click", function () { openCoin(el.getAttribute("data-coin")); });
 });
@@ -3905,9 +3905,9 @@ box3("صاعد خلال 7 أيام", up, "#4be3a4") + box3("عرضي", flat, "#f
 '<div style="display:flex;height:9px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.06);margin-bottom:12px">' +
 '<i style="width:' + pctUp + '%;background:#4be3a4"></i><i style="width:' + pctFlat + '%;background:#ffdd85"></i><i style="width:' + Math.max(0, 100 - pctUp - pctFlat) + '%;background:#ff9aa5"></i></div>' +
 '<div class="mrow"><span class="k">متوسط توافق المؤشرات</span><span class="v"><span class="sent ' + (avgT != null && avgT >= 65 ? "pos" : (avgT != null && avgT >= 45 ? "neu" : "neg")) + '">' + (avgT == null ? "—" : avgT + "/100") + "</span> " + tWord + "</span></div>" +
-'<div class="mrow"><span class="k">متوسط نسبة نجاح قاعدة 7 أيام</span><span class="v">' + (avgW == null ? "—" : avgW + "%") + ' <small style="color:#7f93b0">(' + wN + ' حالة)</small></span></div>' +
-'<div class="mrow"><span class="k">أسواق بنسبة نجاح 60% أو أكتر</span><span class="v">' + strong + " من " + n + "</span></div>" +
-'<div class="mrow"><span class="k">أقوى اتجاه</span><span class="v">' + (best ? best.c[1] + " · " + best.a.trend + "/100" : "—") + "</span></div>" +
+'<div class="mrow"><span class="k">متوسط نسبة النجاح التاريخية (7 أيام)</span><span class="v">' + (avgW == null ? "—" : avgW + "%") + ' <small style="color:#7f93b0">(' + wN + ' حالة)</small></span></div>' +
+'<div class="mrow"><span class="k">أسواق بنسبة نجاح تاريخية 60% أو أكتر</span><span class="v">' + strong + " من " + n + "</span></div>" +
+'<div class="mrow"><span class="k">أعلى توافق مؤشرات</span><span class="v">' + (best ? best.c[1] + " · " + best.a.trend + "/100" : "—") + "</span></div>" +
 '<div class="mrow"><span class="k">أضعف اتجاه</span><span class="v">' + (worst ? worst.c[1] + " · " + worst.a.trend + "/100" : "—") + "</span></div>" +
 '<p class="note" style="margin-top:10px">محسوب من ' + n + ' سوق من ' + COINS.length + ' اللي بياناتهم اتحملت لحد دلوقتي — بيتحدّث مع كل كارت بيوصل. التصنيف مبني على إشارة القاعدة نفسها (متوسطات + RSI + زخم)، مش على توصية من حد.</p>';
 var st = $("fcBreadthStamp");
