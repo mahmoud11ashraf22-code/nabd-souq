@@ -538,6 +538,8 @@ tr.fxsep td{background:rgba(127,227,240,.07);font-size:11.5px;font-weight:800;co
 .newstools input:focus{outline:2px solid rgba(127,227,240,.5);outline-offset:1px}
 .newsshare{margin-inline-start:6px;font:inherit;font-size:11px;font-weight:700;color:#9fe0ff;background:transparent;border:1px solid rgba(127,227,240,.35);border-radius:999px;padding:2px 8px;cursor:pointer}
 .newsshare:hover{background:rgba(127,227,240,.14)}
+.newsclear{margin-inline-start:6px;font:inherit;font-size:11px;font-weight:700;color:#9fe0ff;background:transparent;border:1px solid rgba(127,227,240,.35);border-radius:999px;padding:2px 8px;cursor:pointer}
+.newsclear:hover{background:rgba(127,227,240,.14)}
 .symrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06);text-decoration:none;color:#dbe9ff;font-size:13px}
 .symrow:last-child{border-bottom:0}
 .symrow:hover{background:rgba(127,227,240,.06)}
@@ -2480,7 +2482,7 @@ el.textContent = shown + " عنوان مطابق من " + all;
 })();
 var ar = newsLang === "إنجليزي" ? "" : colHTML(cols["عربي"], 12);
 var en = newsLang === "عربي" ? "" : colHTML(cols["إنجليزي"], 18);
-var empty = normAr(newsQ) ? '<p class="note">مفيش عنوان فيه «' + esc(newsQ) + '» في العناوين المحمّلة. جرّب كلمة تانية أو دوس «تحديث العناوين». <button type="button" id="newsClear" class="newsshare" style="margin-inline-start:6px">امسح البحث</button></p>' : '<p class="note">مفيش عناوين في القسم ده الآن.</p>';
+var empty = normAr(newsQ) ? '<p class="note">مفيش عنوان فيه «' + esc(newsQ) + '» في العناوين المحمّلة. جرّب كلمة تانية أو دوس «تحديث العناوين». <button type="button" id="newsClear" class="newsclear" style="margin-inline-start:6px">امسح البحث</button></p>' : '<p class="note">مفيش عناوين في القسم ده الآن.</p>';
 if (newsSrc) { var one = cols["عربي"].concat(cols["إنجليزي"]); box.innerHTML = (one.length ? colHTML(one, 30) : "") || empty; }
 else if (newsLang === "عربي") box.innerHTML = ar || empty;
 else if (newsLang === "إنجليزي") box.innerHTML = en || empty;
