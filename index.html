@@ -3661,7 +3661,7 @@ var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عر�
 callEl.className = "fchero-call " + (a.call === "up" ? "up" : (a.call === "down" ? "down" : "flat"));
 callEl.textContent = lb;
 pr.textContent = fmtUsd(a.price);
-var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" : "حالات قليلة — مفيش نسبة موثوقة";
+var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (shWin(a.hs[1]) ? " (" + shWin(a.hs[1]) + ")" : "") : "حالات قليلة — مفيش نسبة موثوقة";
 meta.textContent = "التوقع الأساسي خلال 7 أيام — " + acc;
 var best = null, worst = null;
 COINS.forEach(function (z) {
@@ -4005,11 +4005,17 @@ return '<svg class="cd-chart" viewBox="0 0 ' + W + " " + H + '" preserveAspectRa
 "</svg>";
 }
 function cdCell(k, v) { return '<div class="cd-cell"><div class="cd-k">' + k + '</div><div class="cd-v">' + v + "</div></div>"; }
+function shWin(x) {
+if (!x || !x.fromDate || !x.toDate) return "";
+function f(d) { var dt = (d instanceof Date) ? d : new Date(d); if (!dt || isNaN(dt.getTime())) return ""; try { return dt.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }); } catch (e) { return dt.getDate() + "/" + (dt.getMonth() + 1); } }
+var p1 = f(x.fromDate), p2 = f(x.toDate);
+return (p1 && p2) ? (p1 + " → " + p2) : "";
+}
 function shareTextFor(id, a) {
 var c = null;
 COINS.forEach(function (z) { if (z[0] === id) c = z; });
 var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
-var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% (" + a.hs[1].n + " حالة)" : "حالات قليلة — مفيش نسبة موثوقة";
+var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% (" + a.hs[1].n + " حالة" + (shWin(a.hs[1]) ? " · " + shWin(a.hs[1]) : "") + ")" : "حالات قليلة — مفيش نسبة موثوقة";
 function row(x, f) { return (x.h === 1 ? "٢٤ ساعة" : (x.h === 7 ? "٧ أيام" : "٣٠ يوم")) + ": " + (x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي")) + " — " + f(x.lo) + " – " + f(x.hi); }
 function f4(v) { return v == null ? "—" : Number(v).toFixed(4); }
 return "نبض السوق — " + c[1] + " (" + c[2] + ")\n" +
@@ -4062,7 +4068,7 @@ var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عر�
 var col = a.call === "up" ? "#31d0a5" : (a.call === "down" ? "#ff6b81" : "#ffdd85");
 ctx.fillStyle = col; ctx.font = "700 46px " + F;
 ctx.fillText("التوقع: " + lb + " خلال ٧ أيام", x, 470);
-var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" : "حالات قليلة — مفيش نسبة موثوقة";
+var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (shWin(a.hs[1]) ? " (" + shWin(a.hs[1]) + ")" : "") : "حالات قليلة — مفيش نسبة موثوقة";
 ctx.fillStyle = "#9fb3cc"; ctx.font = "400 30px " + F;
 ctx.fillText(acc, x, 522);
 var rows = a.hs.map(function (z) {
@@ -4638,7 +4644,7 @@ return "«" + c[0] + "» (" + c[1] + ") — السعر الآن " + fmtUsd(a.pri
 "<br>" + a.hs.map(function (x) { return hzLine(x, fmtUsd); }).join("<br>") +
 "<br><span class='fcbs'>على أي أساس: " + basisLine(a) + ".</span>" +
 goldNote +
-"<br><span class='fcnb'>الدقة التاريخية = نسبة نجاح نفس القاعدة على أسعار آخر سنة من OKX (" + (a.bars || "—") + " يوم متاح)، محسوبة بتقييم كل يوم. المصدر OKX — آخر حساب " + t + ". ده استقراء لقاعدة تاريخية، مش ضمان ومش توصية بشراء أو بيع.</span>";
+"<br><span class='fcnb'>نسبة النجاح التاريخية = نسبة المرات اللي السعر اتحرك فيها في نفس الاتجاه بعد نفس الإشارة، على أسعار آخر سنة من OKX (" + (a.bars || "—") + " يوم متاح)، محسوبة بتقييم كل يوم. المصدر OKX — آخر حساب " + t + ". ده استقراء لقاعدة تاريخية، مش ضمان ومش توصية بشراء أو بيع.</span>";
 }
 function priceReply(id, a) {
 var c = COINS[id];
@@ -4733,7 +4739,7 @@ return "«" + name + "» — السعر الآن " + a.price.toFixed(4) + fxChg 
 "<br>" + a.hs.map(function (x) { return hzLine(x, f4); }).join("<br>") +
 "<br><span class='fcbs'>على أي أساس: " + basisLine(a) + ".</span>" +
 (note ? "<br><span class='fcnb'>" + note + "</span>" : "") +
-"<br><span class='fcnb'>الدقة التاريخية محسوبة على أسعار يومية حقيقية (currency-api عبر jsDelivr) — الفترة المتاحة عندك الآن " + (a.bars || "—") + " يوم، وبتزيد كل مرة تفتح الصفحة. الفترة أقصر من العملات الرقمية، فخد النسبة بحذر. آخر حساب " + t + ". ده استقراء لقاعدة تاريخية مش ضمان ومش توصية.</span>";
+"<br><span class='fcnb'>نسبة النجاح التاريخية محسوبة على أسعار يومية حقيقية (currency-api عبر jsDelivr) — الفترة المتاحة عندك الآن " + (a.bars || "—") + " يوم، وبتزيد كل مرة تفتح الصفحة. الفترة أقصر من العملات الرقمية، فخد النسبة بحذر. آخر حساب " + t + ". ده استقراء لقاعدة تاريخية مش ضمان ومش توصية.</span>";
 }
 function askFx(pairKey, label) {
 var p = FXPAIRS[pairKey];
