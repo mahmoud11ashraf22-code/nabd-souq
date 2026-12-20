@@ -3448,6 +3448,15 @@ return cardHTML(x.c, x.a, x.stale, x.at);
 try { saveCalls(list); } catch (e) {}
 }
 function stamp(txt) { var s = $("fcStamp"); if (s) s.textContent = txt; }
+function readCacheAny() {
+try {
+var raw = localStorage.getItem(CACHE_KEY);
+if (!raw) return null;
+var o = JSON.parse(raw);
+if (!o || !o.at || !o.list || !o.list.length) return null;
+return o;
+} catch (e) { return null; }
+}
 function readCache() {
 try {
 var raw = localStorage.getItem(CACHE_KEY);
@@ -3499,10 +3508,31 @@ var d = new Date(cached.at);
 stamp("آخر حساب: " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " — من بيانات OKX");
 return;
 }
+var stale = force ? null : readCacheAny();
 busy = true;
+var out = [], fails = 0;
+if (stale) {
+out = stale.list.slice();
+loaded = true;
+render(out);
+var d0 = new Date(stale.at);
+stamp("آخر حساب: " + d0.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " — بيتحدّث دلوقتي…");
+} else {
 render([]);
 stamp("جارٍ التحميل…");
-var out = [], fails = 0;
+}
+function putOut(c, a, isStale, at) {
+for (var k = 0; k < out.length; k++) {
+if (out[k].c[0] === c[0]) {
+out[k].a = a;
+if (isStale) { out[k].stale = true; out[k].at = at; }
+else { try { delete out[k].stale; delete out[k].at; } catch (e) {} }
+return;
+}
+}
+if (isStale) out.push({ c: c, a: a, stale: true, at: at });
+else out.push({ c: c, a: a });
+}
 var i = 0;
 var failed = [];
 function retryPass() {
@@ -3531,7 +3561,7 @@ setTimeout(retryPass, 2000);
 var t = new Date();
 stamp("آخر حساب: " + t.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) +
 " — من أسعار OKX اليومية" + (fails ? " (" + fails + " عملة بدون بيانات كافية)" : ""));
-if (!fails) writeCache(out);
+if (!fails && !out.some(function (x) { return x && x.stale; })) writeCache(out);
 return;
 }
 var c = COINS[i++];
@@ -3539,7 +3569,7 @@ var url = "https://api.coingecko.com/api/v3/coins/" + c[0] + "/market_chart?vs_c
 var cached = coinCacheGet(c[0]);
 if (cached !== undefined) {
 if (!cached) fails++;
-out.push({ c: c, a: cached });
+putOut(c, cached);
 render(out);
 setTimeout(next, 200);
 return;
@@ -3549,7 +3579,7 @@ fcFetchChart(c[0]).then(function (closes) {
 var a = analyze(closes);
 if (!a && attempt < 2) { setTimeout(function () { once(attempt + 1); }, 2500); return; }
 if (!a) { fails++; failed.push(c); } else { coinCacheSet(c[0], a); try { if (window.__topSignal) window.__topSignal(); } catch (e) {} }
-out.push({ c: c, a: a });
+putOut(c, a);
 render(out);
 FC_GAP = Math.max(450, FC_GAP - 60);
 setTimeout(next, FC_GAP);
@@ -3559,10 +3589,8 @@ FC_PAUSE = Date.now() + 20000;
 var wait = /429/.test(String(e && e.message)) ? 9000 : 3500;
 if (attempt < 2) { setTimeout(function () { once(attempt + 1); }, wait); return; }
 var st = coinCacheStale(c[0]);
-if (st) { out.push({ c: c, a: st.a, stale: true, at: st.at }); render(out); }
-else { fails++; failed.push(c); }
-out.push({ c: c, a: null });
-render(out);
+if (st) { putOut(c, st.a, true, st.at); render(out); }
+else { fails++; failed.push(c); putOut(c, null); render(out); }
 setTimeout(next, 1400);
 });
 }
