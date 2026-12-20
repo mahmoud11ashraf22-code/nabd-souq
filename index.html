@@ -739,6 +739,7 @@ details.panel[open]{padding-bottom:6px}
 .fchero-helpwrap{margin:8px 0 0}
 .fc-help{font-family:inherit;font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid rgba(127,227,240,.28);background:transparent;color:#9fe0ff;cursor:pointer}
 .fc-help:hover{background:rgba(127,227,240,.12)}
+.fc-help.primary{background:rgba(47,216,234,.16);border-color:rgba(47,216,234,.55);color:#dff9fd;font-weight:700}
 .fc-helpbox{margin-top:8px;font-size:12.5px;line-height:1.75;color:#b8cbe4;background:rgba(12,24,44,.6);border:1px solid rgba(127,227,240,.18);border-radius:12px;padding:10px 12px}
 .fc-watchbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px}
 .fc-watchbar button{border:1px solid rgba(47,216,234,.35);background:rgba(12,24,44,.9);color:#cfe0f5;border-radius:999px;padding:6px 13px;font-size:12.5px;cursor:pointer;font-family:inherit}
@@ -1096,7 +1097,7 @@ details.panel[open]{padding-bottom:6px}
 <div class="fchero-call" id="fcHeroCall">جارٍ الحساب…</div>
 <div class="fchero-meta" id="fcHeroMeta">التوقع الأساسي خلال 7 أيام</div>
 <div class="fchero-best" id="fcHeroBest"></div>
-<div class="fchero-helpwrap"><button class="fc-help" id="fcRateHelp" type="button" aria-expanded="false" aria-controls="fcRateHelpBox">؟ إيه معنى الرقم ده</button><div class="fc-helpbox" id="fcRateHelpBox" hidden>نسبة النجاح التاريخية = نسبة المرات اللي السعر اتحرك فيها في نفس اتجاه الإشارة بعد المدة المذكورة، على كل الحالات اللي ظهرت فيها نفس الإشارة في آخر سنة. العدد والفترة اللي جنب النسبة هما العينة اللي اتحسبت عليها. الرقم ده مش معايرة على بيانات مستقبلية، ومش تنبؤ مضمون.</div></div>
+<div class="fchero-helpwrap"><button class="fc-help primary" id="fcHeroOpen" type="button">افتح صفحة العملة ›</button> <button class="fc-help" id="fcRateHelp" type="button" aria-expanded="false" aria-controls="fcRateHelpBox">؟ إيه معنى الرقم ده</button><div class="fc-helpbox" id="fcRateHelpBox" hidden>نسبة النجاح التاريخية = نسبة المرات اللي السعر اتحرك فيها في نفس اتجاه الإشارة بعد المدة المذكورة، على كل الحالات اللي ظهرت فيها نفس الإشارة في آخر سنة. العدد والفترة اللي جنب النسبة هما العينة اللي اتحسبت عليها. الرقم ده مش معايرة على بيانات مستقبلية، ومش تنبؤ مضمون.</div></div>
 <div class="fchero-best" id="fcHeroBest"></div>
 <div class="fchero-hz" id="fcHeroHz"></div>
 <div class="fchero-chips" id="fcHeroChips"></div>
@@ -4026,6 +4027,8 @@ return '<div style="display:flex;justify-content:space-between;gap:10px;font-siz
 }
 var grid = $("fcGrid");
 if (grid) {
+var ho = $("fcHeroOpen");
+if (ho) ho.addEventListener("click", function () { try { openCoin(heroSel); } catch (e) {} });
 var rh = $("fcRateHelp");
 if (rh) rh.addEventListener("click", function () {
 var bx = $("fcRateHelpBox"); if (!bx) return;
