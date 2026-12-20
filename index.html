@@ -2947,7 +2947,7 @@ var COINS = [
 var CACHE_KEY = "nabd.fc.v3", TTL = 30 * 60 * 1000, busy = false, loaded = false;
 function fmtUsd(v) {
 if (v == null || isNaN(v)) return "—";
-var a = Math.abs(v), d = a >= 1000 ? 0 : (a >= 1 ? 2 : 4);
+var a = Math.abs(v), d = a >= 1000 ? 0 : (a >= 1 ? 2 : (a >= 0.01 ? 4 : (a >= 0.0001 ? 6 : 8)));
 return "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 function sma(arr, n) {
@@ -4221,7 +4221,7 @@ return { type: "unknown" };
 }
 function fmtUsd(v) {
 if (v == null || isNaN(v)) return "—";
-var a = Math.abs(v), d = a >= 1000 ? 0 : (a >= 1 ? 2 : 4);
+var a = Math.abs(v), d = a >= 1000 ? 0 : (a >= 1 ? 2 : (a >= 0.01 ? 4 : (a >= 0.0001 ? 6 : 8)));
 return "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 function sma(arr, n) {
