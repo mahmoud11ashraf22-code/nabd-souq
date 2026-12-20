@@ -1502,6 +1502,7 @@ return '<div class="chart-box"><div><h4>' + esc(c.name) + ' — آخر 7 أيا�
 '<div><span class="muted">أدنى 7 أيام</span><b>' + (lo7 == null ? "—" : fmtPrice(lo7)) + '</b></div>' +
 '<div><span class="muted">أعلى 24س</span><b>' + fmtPrice(c.high) + '</b></div>' +
 '<div><span class="muted">أدنى 24س</span><b>' + fmtPrice(c.low) + '</b></div>' +
+'<div style="margin-top:10px"><button type="button" class="btn" data-fcgo="' + esc(c.id) + '" style="font-size:12.5px;padding:7px 12px">توقعات 7 أيام ›</button></div>' +
 '<div><span class="muted">تغيّر 7 أيام</span><b class="' + cls(c.chg7) + '">' + pct(c.chg7) + '</b></div>' +
 '<div><span class="muted">آخر تحديث</span><b style="font-size:11.5px">' + (c.updated ? new Date(c.updated).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", hour12:false}) : "—") + '</b></div>' +
 '</div></div>';
@@ -1623,11 +1624,15 @@ render();
 });
 });
 $("tableBody").addEventListener("click", function(e){
+var go1 = e.target.closest("[data-fcgo]");
+if (go1) { e.stopPropagation(); location.hash = "c/" + go1.getAttribute("data-fcgo"); return; }
 var st = e.target.closest("[data-coinfav]");
 if (st) { e.stopPropagation(); toggleCFav(st.getAttribute("data-coinfav")); return; }
 var tr = e.target.closest("tr[data-id]"); if (tr) toggle(tr.getAttribute("data-id"));
 });
 $("cardList").addEventListener("click", function(e){
+var go2 = e.target.closest("[data-fcgo]");
+if (go2) { e.stopPropagation(); location.hash = "c/" + go2.getAttribute("data-fcgo"); return; }
 var st = e.target.closest("[data-coinfav]");
 if (st) { e.stopPropagation(); toggleCFav(st.getAttribute("data-coinfav")); return; }
 var el = e.target.closest("[data-id]"); if (el) toggle(el.getAttribute("data-id"));
