@@ -2499,7 +2499,7 @@ if (NEWS_FAIL.length) box.insertAdjacentHTML("beforeend", '<p class="note" style
 var q = $("newsQ");
 if (q) q.addEventListener("input", function () { newsQ = q.value; renderNewsList(); });
 document.addEventListener("click", function (e) {
-var b = e.target && e.target.closest ? e.target.closest(".newsshare") : null;
+var b = e.target && e.target.closest ? e.target.closest(".newsshare[data-u]") : null;
 if (!b) return;
 e.preventDefault(); e.stopPropagation();
 var url = b.getAttribute("data-u"), title = b.getAttribute("data-t") || document.title;
@@ -3232,7 +3232,9 @@ var c = document.getElementById("fcAlertClose");
 if (c) c.addEventListener("click", function () { b.hidden = true; });
 }
 function checkAlerts() {
+window.__lastAlertCheck = Date.now();
 var list = alertsGet();
+try { var cdet = $("coinDet"); if (cdet && !cdet.hidden && list.length) renderAlertList(); } catch (e) {}
 if (!list.length) return;
 var fired = [], keep = [];
 list.forEach(function (al) {
@@ -3281,6 +3283,8 @@ alertRemove(b.getAttribute("data-adel"));
 renderAlertList();
 });
 });
+var lt = window.__lastAlertCheck ? new Date(window.__lastAlertCheck).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) : null;
+box.insertAdjacentHTML("beforeend", '<p class="note" style="margin:6px 0 0;font-size:11.5px">' + (lt ? "آخر فحص للتنبيهات: " + lt + " — بيتحقق كل دقيقة طول ما الصفحة مفتوحة." : "التنبيه بيتحقق كل دقيقة طول ما الصفحة مفتوحة.") + "</p>");
 }
 function watchGet() {
 try { var a = JSON.parse(localStorage.getItem(WATCH_KEY) || "[]"); return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }) : []; } catch (e) { return []; }
