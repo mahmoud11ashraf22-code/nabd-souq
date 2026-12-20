@@ -1068,7 +1068,7 @@ details.panel[open]{padding-bottom:6px}
 <button class="back" id="newsRefresh" type="button" style="font-size:13px;margin-bottom:12px">تحديث العناوين</button>
 <div id="newsList" aria-live="polite"><p class="note">جارٍ تحميل العناوين…</p></div>
 </div>
-<p class="note">العناوين بتتحمّل من RSS الخاص بكل مصدر عبر rss2json، وكل عنوان بيفتح عند مصدره. دي أخبار عامة واقتصادية، مش إفصاحات بورصة، ومفيش تعديل على نصها. التصنيف (إيجابي/سلبي/محايد) آلي بكلمات مفتاحية في العنوان وسبب التصنيف مكتوب جنبه — مش تحليل ولا توصية.</p>
+<p class="note">العناوين بتتحمّل من RSS الخاص بكل مصدر عبر rss2json، وكل عنوان بيفتح عند مصدره. دي أخبار عامة واقتصادية، مش إفصاحات بورصة، ومفيش تعديل على نصها. التصنيف (إيجابي/سلبي/محايد) آلي بكلمات مفتاحية في العنوان وسبب التصنيف مكتوب جنبه — مش تحليل ولا توصية. ولو العنوان مفيهوش كلمات دالة، مفيش تصنيف خالص — بنسيب العنوان من غير لافتة.</p>
 <div class="panel">
 <h3><span>المصادر الرسمية للأسواق الثلاثة الأولى</span><small>لينكات اتفتحت</small></h3>
 <div id="newsOfficial"></div>
@@ -2409,7 +2409,7 @@ for (i = 0; i < SENT_NEG.length; i++) if (t.indexOf(SENT_NEG[i]) >= 0) neg.push(
 if (pos.length > neg.length) return { label: "إيجابي", cls: "pos", why: "كلمات: " + pos.slice(0, 2).join("، ") };
 if (neg.length > pos.length) return { label: "سلبي", cls: "neg", why: "كلمات: " + neg.slice(0, 2).join("، ") };
 if (pos.length && neg.length) return { label: "محايد", cls: "neu", why: "كلمات متعارضة: " + pos[0] + " / " + neg[0] };
-return { label: "محايد", cls: "neu", why: "مفيش كلمات دالة" };
+return { label: "محايد", cls: "neu", why: "", none: true };
 }
 function renderNewsList() {
 var box = $("newsList"); if (!box) return;
@@ -2442,7 +2442,7 @@ var list = grp.items.slice(0, room);
 used += list.length;
 out += '<div class="newscol"><h4>' + esc(grp.name) + "</h4>" + list.map(function (it) {
 return '<div class="newsitem"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title) + "</a>" +
-'<div class="newsmeta"><span class="sent ' + it.sent.cls + '">' + it.sent.label + '</span> <span class="sentwhy">' + esc(it.sent.why) + "</span> " + esc(grp.name) + " • " + esc(it.when) +
+'<div class="newsmeta">' + (it.sent.none ? "" : '<span class="sent ' + it.sent.cls + '">' + it.sent.label + '</span> <span class="sentwhy">' + esc(it.sent.why) + "</span> ") + esc(grp.name) + " • " + esc(it.when) +
 ' <button class="newsshare" type="button" data-u="' + esc(it.url) + '" data-t="' + esc(it.title) + '">شارك</button></div></div>';
 }).join("") + "</div>";
 });
