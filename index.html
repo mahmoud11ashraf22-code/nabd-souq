@@ -727,6 +727,9 @@ details.panel[open]{padding-bottom:6px}
 /* متابعتي */
 .fc-star{background:none;border:0;color:#f5c451;font-size:17px;line-height:1;cursor:pointer;padding:0 3px;font-family:inherit}
 .fc-star[aria-pressed="false"]{color:#3f5573}
+.fcsort{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.fcsort button{font-family:inherit;font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid rgba(127,227,240,.3);background:transparent;color:#9fb3cc;cursor:pointer}
+.fcsort button[aria-pressed="true"]{background:rgba(47,216,234,.16);border-color:rgba(47,216,234,.55);color:#dff9fd;font-weight:700}
 .fc-watchbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px}
 .fc-watchbar button{border:1px solid rgba(47,216,234,.35);background:rgba(12,24,44,.9);color:#cfe0f5;border-radius:999px;padding:6px 13px;font-size:12.5px;cursor:pointer;font-family:inherit}
 .fc-watchbar button[aria-pressed="true"]{background:rgba(47,216,234,.16);border-color:rgba(47,216,234,.7);color:#dff9fd}
@@ -1105,6 +1108,7 @@ details.panel[open]{padding-bottom:6px}
 </div>
 <div class="panel">
 <h3><span>التوقعات</span><small id="fcStamp">جارٍ التحميل…</small></h3>
+<div class="fcsort" id="fcSort" role="group" aria-label="ترتيب التوقعات"><button type="button" data-sort="def" aria-pressed="true">الافتراضي</button><button type="button" data-sort="rate" aria-pressed="false">أعلى نسبة نجاح</button><button type="button" data-sort="vol" aria-pressed="false">الأكثر حركة</button></div>
 <div class="fc-watchbar" id="fcWatchBar" hidden></div>
 <div class="fcprog" id="fcProg" hidden><div class="fcprog-bar"><i></i></div><span></span></div>
 <div class="fcgrid" id="fcGrid"><p class="note">جارٍ تحميل البيانات التاريخية وحساب التوقعات…</p></div>
@@ -3352,6 +3356,24 @@ staleNote +
 '<div class="fc-note">نسبة النجاح = نجاح نفس القاعدة على أسعار آخر سنة (' + (a.bars || "—") + ' شمعة يومية من OKX)، محسوبة بتقييم كل يوم (حالات متداخلة). نسبة نجاح تاريخية، مش ضمان ومش توصية بشراء أو بيع.</div>' +
 "</article>";
 }
+var sortMode = (function () { try { return localStorage.getItem("nabd.fcsort") || "def"; } catch (e) { return "def"; } })();
+function bindSort() {
+var box = $("fcSort"); if (!box || box.dataset.done) return;
+box.dataset.done = "1";
+Array.prototype.forEach.call(box.querySelectorAll("[data-sort]"), function (x) {
+x.setAttribute("aria-pressed", String(x.getAttribute("data-sort") === sortMode));
+});
+box.addEventListener("click", function (e) {
+var b = e.target.closest ? e.target.closest("[data-sort]") : null;
+if (!b) return;
+sortMode = b.getAttribute("data-sort");
+try { localStorage.setItem("nabd.fcsort", sortMode); } catch (e2) {}
+Array.prototype.forEach.call(box.querySelectorAll("[data-sort]"), function (x) {
+x.setAttribute("aria-pressed", String(x.getAttribute("data-sort") === sortMode));
+});
+try { render(lastList); } catch (e3) {}
+});
+}
 function render(list) {
 var g = $("fcGrid"); if (!g) return;
 try {
@@ -3376,6 +3398,24 @@ var wl = watchGet();
 var order = COINS.slice();
 if (onlyWatched && wl.length) order = order.filter(function (c) { return wl.indexOf(c[0]) >= 0; });
 else order.sort(function (a, b) { return (wl.indexOf(a[0]) >= 0 ? 0 : 1) - (wl.indexOf(b[0]) >= 0 ? 0 : 1); });
+try { bindSort(); } catch (e) {}
+if (sortMode !== "def") {
+var keyOf = function (c) {
+var x = map[c[0]];
+if (!x || !x.a) return null;
+if (sortMode === "rate") return (x.a.hs && x.a.hs[1] && x.a.hs[1].rate != null) ? x.a.hs[1].rate : null;
+return (x.a.vol7 != null) ? Math.abs(x.a.vol7) : null;
+};
+order.sort(function (a, b) {
+var ga = (wl.indexOf(a[0]) >= 0 ? 0 : 1), gb = (wl.indexOf(b[0]) >= 0 ? 0 : 1);
+if (ga !== gb) return ga - gb;
+var ka = keyOf(a), kb = keyOf(b);
+if (ka == null && kb == null) return 0;
+if (ka == null) return 1;
+if (kb == null) return -1;
+return kb - ka;
+});
+}
 try {
 g.innerHTML = order.map(function (c) {
 var x = map[c[0]];
