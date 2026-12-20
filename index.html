@@ -3808,8 +3808,8 @@ setInterval(topSignalFromCache, 20000);
 function go() {
 try { show("forecast"); } catch (e) {}
 if (location.hash !== "#forecast") location.hash = "forecast";
-var p = $("fcStrongPanel");
-if (p) setTimeout(function () { p.scrollIntoView({ block: "center", behavior: "smooth" }); }, 120);
+function land() { var p = $("fcStrongPanel"); if (p) p.scrollIntoView({ block: "start" }); }
+setTimeout(land, 500); setTimeout(land, 1200); setTimeout(land, 2200);
 }
 el.addEventListener("click", go);
 el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
