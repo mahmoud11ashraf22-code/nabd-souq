@@ -2881,6 +2881,7 @@ if (target) { e.preventDefault(); target.focus(); target.select && target.select
 });
 window.addEventListener("hashchange", function () {
 var h = location.hash.replace("#", "");
+if (h.indexOf("c/") !== 0) { try { window.__closeCoin && window.__closeCoin(); } catch (e) {} }
 if (h.indexOf("c/") === 0) { window.__pendingCoin = h.slice(2); show("forecast"); try { history.replaceState(null, "", "#c/" + h.slice(2)); } catch (e) {} return; }
 if (h.indexOf("m/") === 0) {
 var code = h.slice(2);
@@ -4202,6 +4203,7 @@ var box = $("coinDet"); if (!box) return;
 box.hidden = true;
 document.body.style.overflow = "";
 }
+try { window.__closeCoin = closeCoin; } catch (e) {}
 function cdShell(id, inner) {
 var c = null;
 COINS.forEach(function (z) { if (z[0] === id) c = z; });
