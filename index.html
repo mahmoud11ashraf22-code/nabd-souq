@@ -3258,8 +3258,17 @@ var cur = document.getElementById("coinDet");
 var coin = box.getAttribute("data-coin");
 var list = alertsGet().filter(function (x) { return x.coin === coin; });
 if (!list.length) { box.innerHTML = '<p class="note" style="margin:6px 0 0">مفيش تنبيهات على العملة دي.</p>'; return; }
+var pa = coinCacheGet(coin), curP = pa && pa.price ? pa.price : null;
 box.innerHTML = list.map(function (al) {
-return '<div class="cd-arow"><span>' + (al.dir === "above" ? "فوق" : "تحت") + " " + fmtNum(al.price) + '</span><button type="button" data-adel="' + al.id + '" aria-label="امسح التنبيه">✕</button></div>';
+var extra = "";
+if (curP) {
+if (al.dir === "above") {
+extra = (curP >= al.price) ? " · السعر عدّاه" : " · فاضل " + ((al.price / curP - 1) * 100).toFixed(1) + "%";
+} else {
+extra = (curP <= al.price) ? " · السعر عدّاه" : " · فاضل " + ((curP / al.price - 1) * 100).toFixed(1) + "%";
+}
+}
+return '<div class="cd-arow"><span>' + (al.dir === "above" ? "فوق" : "تحت") + " " + fmtNum(al.price) + '<small style="color:#8ba0bd;font-size:11.5px">' + extra + '</small></span><button type="button" data-adel="' + al.id + '" aria-label="امسح التنبيه">✕</button></div>';
 }).join("");
 Array.prototype.forEach.call(box.querySelectorAll("[data-adel]"), function (b) {
 b.addEventListener("click", function () {
