@@ -3661,7 +3661,8 @@ var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عر�
 callEl.className = "fchero-call " + (a.call === "up" ? "up" : (a.call === "down" ? "down" : "flat"));
 callEl.textContent = lb;
 pr.textContent = fmtUsd(a.price);
-var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (shWin(a.hs[1]) ? " (" + shWin(a.hs[1]) + ")" : "") : "حالات قليلة — مفيش نسبة موثوقة";
+var _hw = (typeof window.__shWin === "function") ? window.__shWin(a.hs[1]) : "";
+var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (_hw ? " (" + _hw + ")" : "") : "حالات قليلة — مفيش نسبة موثوقة";
 meta.textContent = "التوقع الأساسي خلال 7 أيام — " + acc;
 var best = null, worst = null;
 COINS.forEach(function (z) {
@@ -4011,6 +4012,7 @@ function f(d) { var dt = (d instanceof Date) ? d : new Date(d); if (!dt || isNaN
 var p1 = f(x.fromDate), p2 = f(x.toDate);
 return (p1 && p2) ? (p1 + " → " + p2) : "";
 }
+try { window.__shWin = shWin; } catch (e) {}
 function shareTextFor(id, a) {
 var c = null;
 COINS.forEach(function (z) { if (z[0] === id) c = z; });
