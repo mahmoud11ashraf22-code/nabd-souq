@@ -730,6 +730,8 @@ details.panel[open]{padding-bottom:6px}
 .fcsort{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 .fcsort button{font-family:inherit;font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid rgba(127,227,240,.3);background:transparent;color:#9fb3cc;cursor:pointer}
 .fcsort button[aria-pressed="true"]{background:rgba(47,216,234,.16);border-color:rgba(47,216,234,.55);color:#dff9fd;font-weight:700}
+.fc-why{font-family:inherit;font-size:11.5px;padding:4px 10px;margin:6px 0 0;border-radius:999px;border:1px solid rgba(127,227,240,.28);background:transparent;color:#9fe0ff;cursor:pointer}
+.fc-why:hover{background:rgba(127,227,240,.12)}
 .fc-watchbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px}
 .fc-watchbar button{border:1px solid rgba(47,216,234,.35);background:rgba(12,24,44,.9);color:#cfe0f5;border-radius:999px;padding:6px 13px;font-size:12.5px;cursor:pointer;font-family:inherit}
 .fc-watchbar button[aria-pressed="true"]{background:rgba(47,216,234,.16);border-color:rgba(47,216,234,.7);color:#dff9fd}
@@ -1137,7 +1139,7 @@ details.panel[open]{padding-bottom:6px}
 <div id="fcVol"></div>
 </div>
 <div class="panel" id="fcAccPanel">
-<h3><span>دقة القواعد على كل الأسواق</span><small>آخر سنة — محسوبة لكل سوق لوحده</small></h3>
+<h3><span>نسبة النجاح التاريخية على كل الأسواق</span><small>آخر سنة — محسوبة لكل سوق لوحده</small></h3>
 <div id="fcAcc"></div>
 </div>
 <div class="panel" id="fcCorrPanel">
@@ -3350,7 +3352,8 @@ sparkHTML +
 '<div class="fc-ends"><span>' + fmtUsd(a.lo) + "</span><span>" + fmtUsd(a.hi) + "</span></div>" +
 srHTML +
 '<div class="fc-chips">' + chips + "</div>" +
-'<div class="fc-basis">على أي أساس: ' + basisText(a) + "</div>" +
+'<button class="fc-why" type="button" data-why="1" aria-expanded="false">ليه؟ الأسباب</button>' +
+'<div class="fc-basis" hidden>على أي أساس: ' + basisText(a) + "</div>" +
 '<span class="fc-det">التفاصيل والشارت ›</span>' +
 staleNote +
 '<div class="fc-note">نسبة النجاح = نجاح نفس القاعدة على أسعار آخر سنة (' + (a.bars || "—") + ' شمعة يومية من OKX)، محسوبة بتقييم كل يوم (حالات متداخلة). نسبة نجاح تاريخية، مش ضمان ومش توصية بشراء أو بيع.</div>' +
@@ -4301,12 +4304,24 @@ st.textContent = on ? "★" : "☆";
 render(lastList);
 return;
 }
+var wy = e.target && e.target.closest ? e.target.closest("[data-why]") : null;
+if (wy) {
+e.stopPropagation();
+var bx = wy.nextElementSibling;
+if (bx) {
+var hid = bx.hasAttribute("hidden");
+if (hid) bx.removeAttribute("hidden"); else bx.setAttribute("hidden", "");
+wy.setAttribute("aria-expanded", String(hid));
+wy.textContent = hid ? "إخفاء الأسباب" : "ليه؟ الأسباب";
+}
+return;
+}
 var el = e.target && e.target.closest ? e.target.closest("[data-coin]") : null;
 if (el) openCoin(el.getAttribute("data-coin"));
 });
 grid.addEventListener("keydown", function (e) {
 if (e.key !== "Enter" && e.key !== " ") return;
-if (e.target && e.target.getAttribute && e.target.getAttribute("data-star")) return;
+if (e.target && e.target.getAttribute && (e.target.getAttribute("data-star") || e.target.getAttribute("data-why"))) return;
 var el = e.target && e.target.closest ? e.target.closest("[data-coin]") : null;
 if (el) { e.preventDefault(); openCoin(el.getAttribute("data-coin")); }
 });
