@@ -462,6 +462,17 @@ return nm + " وصل " + fmtUsd(f.now) + " (" + (f.al.dir === "above" ? "فوق"
 }).join(" · ");
 showAlertBanner("🔔 تنبيه السعر: " + msg);
 try {
+if (document.hidden) {
+document.title = "🔔 " + fired.length + " تنبيه سعر اشتغل — نبض السوق";
+if (!window.__titleWatch) {
+window.__titleWatch = true;
+document.addEventListener("visibilitychange", function () {
+if (!document.hidden) document.title = "نبض السوق — أسعار وتوقعات الأسواق";
+});
+}
+}
+} catch (e) {}
+try {
 if (window.Notification && Notification.permission === "granted") {
 new Notification("نبض السوق — تنبيه سعر", { body: msg });
 }
