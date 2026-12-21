@@ -767,6 +767,11 @@ details.panel[open]{padding-bottom:6px}
 #fcTable thead th[aria-sort="ascending"]::after{content:" \2191";color:var(--cyan)}
 #fcTable thead th[aria-sort="descending"]::after{content:" \2193";color:var(--cyan)}
 #fcTable thead th[data-fcsort]:focus-visible{outline:2px solid rgba(47,216,234,.6);outline-offset:-2px}
+.fcjump{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:0 0 6px;scrollbar-width:none}
+.fcjump::-webkit-scrollbar{display:none}
+.fcjump button{font-family:inherit;font-size:12.5px;padding:7px 12px;border-radius:999px;border:1px solid rgba(127,227,240,.28);background:rgba(12,24,44,.7);color:#bcd3ec;cursor:pointer;white-space:nowrap}
+.fcjump button:hover{background:rgba(47,216,234,.14);color:#dff9fd;border-color:rgba(47,216,234,.5)}
+.fcjump button:focus-visible{outline:2px solid rgba(47,216,234,.6);outline-offset:2px}
 .fct-short{display:none}
 @media(max-width:700px){#fcTable{min-width:0}.fct-sm{display:none!important}.fct-long{display:none}.fct-short{display:inline}#fcTable thead th,#fcTable td{padding:9px 6px;font-size:11.5px}#fcTable{font-size:11.5px}}
 .fc-why{font-family:inherit;font-size:11.5px;padding:4px 10px;margin:6px 0 0;border-radius:999px;border:1px solid rgba(127,227,240,.28);background:transparent;color:#9fe0ff;cursor:pointer}
@@ -1152,6 +1157,13 @@ details.panel[open]{padding-bottom:6px}
 <div class="fchero-chips" id="fcHeroChips"></div>
 <div class="fchero-note">الأرقام دي نسب نجاح تاريخية للقاعدة، مش تنبؤ مضمون — مش ضمان ومش توصية بشراء أو بيع.</div>
 </div>
+<nav class="fcjump" id="fcJump" aria-label="روابط سريعة داخل التوقعات">
+<button type="button" data-jump="fcGrid">التوقعات</button>
+<button type="button" data-jump="fcStrongPanel">إشارات قوية</button>
+<button type="button" data-jump="fcAlertsPanel">تنبيهاتي</button>
+<button type="button" data-jump="fcComparePanel">قارن سوقين</button>
+<button type="button" data-jump="fcChatPanel">مساعد التنبؤ</button>
+</nav>
 <div class="panel" id="fcAlertsPanel" hidden>
 <h3><span>تنبيهاتي</span><small>محفوظة على الجهاز ده — بتتحقق كل دقيقة طول ما الصفحة مفتوحة</small></h3>
 <div id="fcAlertsBox"></div>
