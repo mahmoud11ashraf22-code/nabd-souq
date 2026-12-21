@@ -2647,7 +2647,9 @@ return '<div class="excard"><div class="exh"><span>' + esc(e.n) + "</span>" +
 '<span class="exst ' + (st.open ? "open" : "shut") + '"><span class="exdot ' + (st.open ? "open" : "shut") + '"></span>' + (st.open ? "مفتوح الآن" : "مقفول") + "</span></div>" +
 '<div class="exm">' + esc(e.city) + " — الساعة عندهم " + st.local +
 "<br>التداول بتوقيت مصر: " + st.oC + " – " + st.cC +
-(st.dayOk ? "" : "<br>النهارده مش يوم تداول عندهم") + "</div></div>";
+(st.dayOk ? "" : "<br>النهارده مش يوم تداول عندهم") +
+(st.open ? "<br>يقفل بعد " + exDur(closeIn) : (openIn != null ? "<br>يفتح بعد " + exDur(openIn) : "")) +
+"</div></div>";
 }).join("");
 var s2 = $("exStamp");
 if (s2) s2.textContent = openCount + " من " + EXCH.length + " مفتوح دلوقتي — " + now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " بتوقيت مصر";
