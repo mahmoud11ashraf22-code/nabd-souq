@@ -400,6 +400,21 @@ chip.innerHTML = '<span aria-hidden="true">\uD83D\uDD14</span><span>' + n + ' ت
 chip.setAttribute("aria-label", "عندك " + n + " تنبيه سعر محفوظ — افتحهم في تبويب التنبؤ");
 } catch (e) {}
 }
+function notifState() {
+if (!window.Notification) return "unsupported";
+return Notification.permission;
+}
+function renderNotifRow() {
+var btn = document.getElementById("fcNotifBtn"), st = document.getElementById("fcNotifState");
+if (!btn || !st) return;
+var s = notifState();
+if (s === "unsupported") { btn.hidden = true; st.textContent = "المتصفح ده مش بيدعم إشعارات الويب، فالتنبيه هيظهر جوه الصفحة بس."; return; }
+if (s === "granted") { btn.hidden = true; st.textContent = "إشعارات المتصفح شغالة — التنبيه بيوصلك كإشعار على الجهاز طول ما الصفحة مفتوحة، حتى لو في تبويب تاني. مفيش حاجة بتوصل وانت قافل الموقع."; return; }
+if (s === "denied") { btn.hidden = true; st.textContent = "المتصفح رافض الإشعارات للموقع ده. تقدر تسمحها من إعدادات الموقع في المتصفح (أيقونة القفل جنب العنوان)."; return; }
+btn.hidden = false;
+btn.textContent = "شغّل إشعارات المتصفح";
+st.textContent = "من غير الإشعارات، التنبيه بيظهر جوه الصفحة بس.";
+}
 function renderAlertsPanel() {
 var panel = $("fcAlertsPanel"), box = $("fcAlertsBox");
 try { updateTopChip(); } catch (e) {}
@@ -408,6 +423,7 @@ var list = alertsGet();
 var firedLog = firedGet();
 if (!list.length && !firedLog.length) { panel.hidden = true; box.innerHTML = ""; renderFiredLog([]); return; }
 panel.hidden = false;
+try { renderNotifRow(); } catch (e) {}
 renderFiredLog(firedLog);
 list = list.slice().sort(function (x, y) {
 function d(al) {
@@ -1339,6 +1355,17 @@ return '<div class="hzb"><div class="hzt">' + hzLabel(x.h) + '</div><div class="
 }).join("");
 }
 window.__fcWatchSync = function () { try { renderWatchBar(); render(lastList); } catch (e) {} };
+try {
+var nbtn = document.getElementById("fcNotifBtn");
+if (nbtn) nbtn.addEventListener("click", function () {
+try {
+var pr = Notification.requestPermission();
+if (pr && pr.then) pr.then(function () { renderNotifRow(); }, function () { renderNotifRow(); });
+else renderNotifRow();
+} catch (e) { renderNotifRow(); }
+});
+} catch (e) {}
+
 window.__fcChart = fcFetchChart;
 window.__fcHero = renderHero;
 function renderAcc() {
