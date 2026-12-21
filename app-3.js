@@ -682,20 +682,46 @@ staleNote +
 '<div class="fc-note">نسبة النجاح = نجاح نفس القاعدة على أسعار آخر سنة (' + (a.bars || "—") + ' شمعة يومية من OKX)، محسوبة بتقييم كل يوم (حالات متداخلة)' + (fcWin(a.hs[1]) ? " · فترة العينة: " + fcWin(a.hs[1]) : "") + '. نسبة نجاح تاريخية، مش ضمان ومش توصية بشراء أو بيع.</div>' +
 "</article>";
 }
+var tableSort = (function () { try { var v = JSON.parse(localStorage.getItem("nabd.fctsort") || "null"); return (v && v.key) ? v : null; } catch (e) { return null; } })();
+function fcSortVal(r, key) {
+if (key === "name") return r.name;
+if (key === "call") { var m = { "صاعد": 0, "عرضي": 1, "هابط": 2 }; return (m[r.call] != null) ? m[r.call] : 3; }
+if (key === "rate") return (r.rate === "") ? null : r.rate;
+if (key === "n") return (r.n === "") ? null : r.n;
+if (key === "trend") return (r.trend === "") ? null : r.trend;
+return null;
+}
+function markFcHeads() {
+var ths = document.querySelectorAll("#fcTable thead th[data-fcsort]");
+Array.prototype.forEach.call(ths, function (th) {
+var k = th.getAttribute("data-fcsort");
+var on = tableSort && tableSort.key === k;
+th.setAttribute("aria-sort", on ? (tableSort.dir === "asc" ? "ascending" : "descending") : "none");
+});
+}
 function renderFcTable(order, map) {
 var tb = $("fcTableBody"); if (!tb) return;
-window.__fcRows = order.map(function (c) {
+window.__fcLast = { order: order, map: map };
+var rows = order.map(function (c) {
 var x = map[c[0]];
-if (!x || !x.a) return { name: c[1], sym: c[2], call: "مفيش بيانات كافية", rate: "", n: "", win: "", trend: "", price: "", lo: "", hi: "" };
+if (!x || !x.a) return { id: c[0], name: c[1], sym: c[2], call: "مفيش بيانات كافية", cls: "flat", rateTxt: '<span class="muted" style="font-size:11.5px">مفيش بيانات</span>', rate: "", n: "", win: "", trend: "", price: "", lo: "", hi: "" };
 var a = x.a;
 var hs = (a.hs && a.hs[1]) ? a.hs[1] : null;
+var n = (hs && hs.n != null) ? hs.n : null;
 var win = "";
 try { win = hs ? fcWin(hs) : ""; } catch (e) { win = ""; }
+var rateTxt, lowMark = "";
+if (a.rate != null && n != null && n >= 15) {
+rateTxt = Math.round(a.rate * 100) + "%";
+if (a.rate < 0.45) lowMark = ' <span class="fct-low">إشارة ضعيفة</span>';
+} else { rateTxt = '<span class="muted" style="font-size:11.5px">حالات قليلة</span>'; }
 return {
-name: c[1], sym: c[2],
+id: c[0], name: c[1], sym: c[2],
 call: a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي"),
-rate: (a.rate != null && hs && hs.n != null && hs.n >= 15) ? Math.round(a.rate * 100) : "",
-n: (hs && hs.n != null) ? hs.n : "",
+cls: a.call === "up" ? "up" : (a.call === "down" ? "down" : "flat"),
+rateTxt: rateTxt + lowMark,
+rate: (a.rate != null && n != null && n >= 15) ? Math.round(a.rate * 100) : "",
+n: n != null ? n : "",
 win: win,
 trend: a.trend != null ? a.trend : "",
 price: a.price != null ? a.price : "",
@@ -703,35 +729,33 @@ lo: a.lo != null ? a.lo : "",
 hi: a.hi != null ? a.hi : ""
 };
 });
-tb.innerHTML = order.map(function (c) {
-var x = map[c[0]];
-var name = '<td><span class="fct-coin">' + c[1] + ' <span class="fct-sym">' + c[2] + "</span></span></td>";
-if (!x || !x.a) {
-return '<tr data-coin="' + c[0] + '" role="button" tabindex="0" aria-label="' + c[1] + ' — مفيش بيانات كافية">' + name +
-'<td colspan="6" class="muted">مفيش بيانات كافية للتنبؤ</td></tr>';
+if (tableSort) {
+var k = tableSort.key, dir = tableSort.dir === "asc" ? 1 : -1;
+rows.sort(function (a, b) {
+var va = fcSortVal(a, k), vb = fcSortVal(b, k);
+if (va == null && vb == null) return 0;
+if (va == null) return 1;
+if (vb == null) return -1;
+if (typeof va === "string") return dir * va.localeCompare(vb, "ar");
+return dir * (va - vb);
+});
 }
-var a = x.a;
-var label = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
-var cls = a.call === "up" ? "up" : (a.call === "down" ? "down" : "flat");
-var hs = (a.hs && a.hs[1]) ? a.hs[1] : null;
-var n = (hs && hs.n != null) ? hs.n : null;
-var rateTxt, lowMark = "";
-if (a.rate != null && n != null && n >= 15) {
-rateTxt = Math.round(a.rate * 100) + "%";
-if (a.rate < 0.45) lowMark = ' <span class="fct-low">إشارة ضعيفة</span>';
-} else { rateTxt = '<span class="muted" style="font-size:11.5px">حالات قليلة</span>'; }
-var win = "";
-try { win = hs ? fcWin(hs) : ""; } catch (e) { win = ""; }
-return '<tr data-coin="' + c[0] + '" role="button" tabindex="0" aria-label="' + c[1] + ' — ' + label + '، تفاصيل العملة">' +
-name +
-'<td><span class="fct-pill ' + cls + '">' + label + "</span></td>" +
-'<td class="fct-num">' + rateTxt + lowMark + "</td>" +
-'<td class="fct-num">' + (n != null ? n : "—") + "</td>" +
-'<td class="fct-sm" style="font-size:11.5px;color:#8ba0bd">' + (win || "—") + "</td>" +
-'<td class="fct-num">' + (a.trend != null ? a.trend + "/100" : "—") + "</td>" +
-'<td class="fct-num fct-sm">' + (a.lo != null && a.hi != null ? fmtUsd(a.lo) + " – " + fmtUsd(a.hi) : "—") + "</td>" +
-"</tr>";
+window.__fcRows = rows;
+tb.innerHTML = rows.map(function (r) {
+if (r.call === "مفيش بيانات كافية") {
+return '<tr data-coin="' + r.id + '" role="button" tabindex="0" aria-label="' + r.name + ' — مفيش بيانات كافية"><td><span class="fct-coin">' + r.name + ' <span class="fct-sym">' + r.sym + '</span></span></td><td colspan="6" class="muted">مفيش بيانات كافية للتنبؤ</td></tr>';
+}
+return '<tr data-coin="' + r.id + '" role="button" tabindex="0" aria-label="' + r.name + ' — ' + r.call + '، تفاصيل العملة">' +
+'<td><span class="fct-coin">' + r.name + ' <span class="fct-sym">' + r.sym + '</span></span></td>' +
+'<td><span class="fct-pill ' + r.cls + '">' + r.call + '</span></td>' +
+'<td class="fct-num">' + r.rateTxt + '</td>' +
+'<td class="fct-num">' + (r.n !== "" ? r.n : "—") + '</td>' +
+'<td class="fct-sm" style="font-size:11.5px;color:#8ba0bd">' + (r.win || "—") + '</td>' +
+'<td class="fct-num">' + (r.trend !== "" ? r.trend + "/100" : "—") + '</td>' +
+'<td class="fct-num fct-sm">' + (r.lo !== "" && r.hi !== "" ? fmtUsd(r.lo) + " – " + fmtUsd(r.hi) : "—") + '</td>' +
+'</tr>';
 }).join("");
+try { markFcHeads(); } catch (e) {}
 }
 function fcCsvText() {
 var rows = window.__fcRows || [];
@@ -804,6 +828,24 @@ var el = e.target && e.target.closest ? e.target.closest("[data-coin]") : null;
 if (el) { e.preventDefault(); goCoin(el.getAttribute("data-coin")); }
 });
 }
+try {
+var ths = document.querySelectorAll("#fcTable thead th[data-fcsort]");
+Array.prototype.forEach.call(ths, function (th) {
+th.setAttribute("tabindex", "0");
+th.setAttribute("role", "button");
+var go = function () {
+var k = th.getAttribute("data-fcsort");
+var dir = (tableSort && tableSort.key === k && tableSort.dir === "desc") ? "asc" : "desc";
+tableSort = { key: k, dir: dir };
+try { localStorage.setItem("nabd.fctsort", JSON.stringify(tableSort)); } catch (e) {}
+if (window.__fcLast) { try { renderFcTable(window.__fcLast.order, window.__fcLast.map); } catch (e) {} }
+try { markFcHeads(); } catch (e) {}
+};
+th.addEventListener("click", go);
+th.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+});
+try { markFcHeads(); } catch (e) {}
+} catch (e) {}
 }
 var sortMode = (function () { try { return localStorage.getItem("nabd.fcsort") || "def"; } catch (e) { return "def"; } })();
 function bindSort() {
