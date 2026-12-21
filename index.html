@@ -2879,9 +2879,25 @@ from.add(new Option(o[1], o[0]));
 to.add(new Option(o[1], o[0]));
 });
 from.value = "USD"; to.value = "EGP";
+try {
+var __fxSaved = JSON.parse(localStorage.getItem("nabd.fxpair.v1") || "null");
+if (__fxSaved && __fxSaved.f && __fxSaved.t) {
+var hasF = Array.prototype.some.call(from.options, function (o) { return o.value === __fxSaved.f; });
+var hasT = Array.prototype.some.call(to.options, function (o) { return o.value === __fxSaved.t; });
+if (hasF) from.value = __fxSaved.f;
+if (hasT) to.value = __fxSaved.t;
+if (__fxSaved.a != null && isFinite(__fxSaved.a)) $("fxAmt").value = __fxSaved.a;
+}
+} catch (e) {}
 ["fxAmt", "fxFrom", "fxTo"].forEach(function (id) {
-var el = $(id); if (el) el.addEventListener("input", fxConvert);
+var el = $(id); if (el) el.addEventListener("input", function () { fxConvert(); fxSavePair(); });
 });
+function fxSavePair() {
+try {
+var a = parseFloat(($("fxAmt") || {}).value);
+localStorage.setItem("nabd.fxpair.v1", JSON.stringify({ f: ($("fxFrom") || {}).value, t: ($("fxTo") || {}).value, a: isFinite(a) ? a : null }));
+} catch (e) {}
+}
 var sw = $("fxSwap");
 if (sw && !sw.__b) {
 sw.__b = 1;
@@ -2889,6 +2905,7 @@ sw.addEventListener("click", function () {
 var a = from.value, b = to.value;
 from.value = b; to.value = a;
 fxConvert();
+fxSavePair();
 });
 }
 var cp = $("fxCopy");
