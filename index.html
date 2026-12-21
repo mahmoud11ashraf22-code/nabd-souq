@@ -1220,7 +1220,13 @@ details.panel[open]{padding-bottom:6px}
 <p class="note" style="margin-top:12px">في رقمين مختلفين ومتخلطوش: <b>نسبة النجاح التاريخية</b> = قد إيه نفس القاعدة (نفس إشارة المؤشرات) طلعت صح على أسعار فعلية في الفترة المكتوبة جنبها، ومعاها عدد الحالات. و<b>توافق المؤشرات (0–100)</b> = مقياس اتفاق مؤشرات النهاردة مع بعض، مش نسبة نجاح ولا احتمال. المدى السعري محسوب من تقلب السعر اليومي في آخر 30 يومًا. السوق بيتحرك بأخبار وأحداث مفيش مؤشر بيشوفها.</p>
 </div>
 <div class="panel" id="fcComparePanel">
-<h3><span>قارن سوقين</span><small>أداء نسبي آخر 90 يوم</small></h3>
+<h3><span>قارن سوقين</span><small id="cmpSub">أداء نسبي آخر 90 يوم</small></h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px" id="cmpRange" role="group" aria-label="مدة المقارنة">
+<button type="button" data-cmpp="30">30 يوم</button>
+<button type="button" data-cmpp="90" aria-pressed="true">90 يوم</button>
+<button type="button" data-cmpp="180">180 يوم</button>
+<button type="button" data-cmpp="365">سنة</button>
+</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
 <select id="cmpA" aria-label="السوق الأول" style="flex:1;min-width:130px;background:rgba(12,24,44,.9);border:1px solid rgba(47,216,234,.3);color:#e6f1ff;border-radius:10px;padding:9px;font-family:inherit"></select>
 <select id="cmpB" aria-label="السوق التاني" style="flex:1;min-width:130px;background:rgba(12,24,44,.9);border:1px solid rgba(47,216,234,.3);color:#e6f1ff;border-radius:10px;padding:9px;font-family:inherit"></select>
@@ -1345,7 +1351,7 @@ details.panel[open]{padding-bottom:6px}
 <button id="toTop" type="button" aria-label="رجوع لأعلى الصفحة" title="رجوع لأعلى">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
 </button>
-<script src="app-3.js?v=20261221a"></script>
+<script src="app-3.js?v=20261222a"></script>
 
 <script src="app-4.js?v=20261221a"></script>
 </body>
