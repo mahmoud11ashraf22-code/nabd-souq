@@ -795,6 +795,7 @@ $("newsStamp").textContent = "آخر تحميل " + new Date().toLocaleTimeStrin
 " — " + ok.length + " من " + FEEDS.length + " مصادر";
 });
 }
+window.__newsLoad = loadNews;
 function newsRefreshClick() {
 if (newsBusy) return;
 NEWS = null; NEWS_FAIL = [];
