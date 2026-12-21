@@ -1123,6 +1123,10 @@ details.panel[open]{padding-bottom:6px}
 <div class="fchero-chips" id="fcHeroChips"></div>
 <div class="fchero-note">الأرقام دي نسب نجاح تاريخية للقاعدة، مش تنبؤ مضمون — مش ضمان ومش توصية بشراء أو بيع.</div>
 </div>
+<div class="panel" id="fcAlertsPanel" hidden>
+<h3><span>تنبيهاتي</span><small>محفوظة على الجهاز ده — بتتحقق كل دقيقة طول ما الصفحة مفتوحة</small></h3>
+<div id="fcAlertsBox"></div>
+</div>
 <div class="panel" id="fcBreadthPanel">
 <h3><span>ملخص السوق الآن</span><small id="fcBreadthStamp">بيتحسب من الكروت</small></h3>
 <div id="fcBreadth"><p class="note">بيتحسب لما الكروت تحمّل…</p></div>
@@ -3351,9 +3355,45 @@ function alertAdd(coin, dir, price) {
 var a = alertsGet();
 a.push({ id: "al" + Date.now() + Math.floor(Math.random() * 999), coin: coin, dir: dir, price: price, at: Date.now() });
 alertsSet(a);
+try { renderAlertsPanel(); } catch (e) {}
 }
 function alertRemove(id) {
 alertsSet(alertsGet().filter(function (x) { return x.id !== id; }));
+try { renderAlertsPanel(); } catch (e) {}
+}
+function renderAlertsPanel() {
+var panel = $("fcAlertsPanel"), box = $("fcAlertsBox");
+if (!panel || !box) return;
+var list = alertsGet();
+if (!list.length) { panel.hidden = true; box.innerHTML = ""; return; }
+panel.hidden = false;
+box.innerHTML = list.map(function (al) {
+var nm = al.coin;
+COINS.forEach(function (z) { if (z[0] === al.coin) nm = z[1]; });
+var a = coinCacheGet(al.coin);
+var cur = a && a.price != null ? a.price : null;
+var dist = (cur != null && cur > 0) ? ((al.price / cur - 1) * 100) : null;
+return '<div class="cd-arow" data-alert-coin="' + al.coin + '" role="button" tabindex="0" style="cursor:pointer">' +
+'<span>' + nm + ' <small style="color:#7f93b0">' + (al.dir === "above" ? "فوق" : "تحت") + " " + fmtNum(al.price) + "</small></span>" +
+'<span style="display:flex;gap:10px;align-items:center">' +
+(dist != null
+? '<small style="color:#8ba0bd">السعر الآن ' + fmtUsd(cur) + " · فاضل " + (dist >= 0 ? "+" : "") + dist.toFixed(1) + "%</small>"
+: '<small style="color:#8ba0bd">مفيش سعر محسوب دلوقتي</small>') +
+'<button type="button" data-adel2="' + al.id + '" aria-label="امسح التنبيه">✕</button></span></div>';
+}).join("");
+Array.prototype.forEach.call(box.querySelectorAll("[data-alert-coin]"), function (el) {
+el.addEventListener("click", function (e) {
+if (e.target && e.target.closest && e.target.closest("[data-adel2]")) return;
+openCoin(el.getAttribute("data-alert-coin"));
+});
+});
+Array.prototype.forEach.call(box.querySelectorAll("[data-adel2]"), function (b) {
+b.addEventListener("click", function (e) {
+e.stopPropagation();
+alertRemove(b.getAttribute("data-adel2"));
+try { renderAlertList(); } catch (err) {}
+});
+});
 }
 function fmtNum(v) { return Number(v).toLocaleString("en-US", { maximumFractionDigits: 6 }); }
 function showAlertBanner(html) {
@@ -3654,6 +3694,7 @@ window.__prevKnown = prevKnown;
 } catch (e) { window.__changedNow = []; window.__changedPairs = []; window.__prevKnown = 0; }
 try { saveCalls(list); } catch (e) {}
 try { renderWatchBar(); } catch (e) {}
+try { renderAlertsPanel(); } catch (e) {}
 }
 function stamp(txt) { var s = $("fcStamp"); if (s) s.textContent = txt; }
 function readCacheAny() {
@@ -4518,6 +4559,7 @@ var cl = box.querySelector("[data-crec-clr]");
 if (cl) cl.addEventListener("click", function () { try { localStorage.removeItem(COINREC_KEY); } catch (e) {} renderCoinRecent(); });
 }
 try { renderCoinRecent(); } catch (e) {}
+try { renderAlertsPanel(); } catch (e) {}
 function cdShell(id, inner) {
 var c = null;
 COINS.forEach(function (z) { if (z[0] === id) c = z; });
