@@ -1463,15 +1463,35 @@ if (hasB) B.value = savedCmp.b;
 A.addEventListener("change", function () { try { localStorage.setItem("nabd.cmp.v1", JSON.stringify({ a: A.value, b: B.value })); } catch (e) {} renderCompare(); });
 B.addEventListener("change", function () { try { localStorage.setItem("nabd.cmp.v1", JSON.stringify({ a: A.value, b: B.value })); } catch (e) {} renderCompare(); });
 cmpInit = true;
+var rng = document.getElementById("cmpRange");
+if (rng) rng.addEventListener("click", function (e) {
+var b = e.target && e.target.closest ? e.target.closest("[data-cmpp]") : null;
+if (!b) return;
+var v = parseInt(b.getAttribute("data-cmpp"), 10);
+if (!v) return;
+cmpDays = v;
+try { localStorage.setItem("nabd.cmpdays", String(v)); } catch (e2) {}
+renderCompare();
+});
 }
 function cmpSeries(id) {
 var s1 = coinCacheSeries(id, 90);
 if (s1 && s1.length > 20) return s1;
 return null;
 }
+var cmpDays = 90;
+try { var cd0 = parseInt(localStorage.getItem("nabd.cmpdays") || "", 10); if (cd0 === 30 || cd0 === 90 || cd0 === 180 || cd0 === 365) cmpDays = cd0; } catch (e) {}
+function cmpRangeSync() {
+var sub = document.getElementById("cmpSub");
+if (sub) sub.textContent = "أداء نسبي آخر " + cmpDays + " يوم" + (cmpDays === 365 ? " (سنة)" : "");
+Array.prototype.forEach.call(document.querySelectorAll("#cmpRange [data-cmpp]"), function (b) {
+b.setAttribute("aria-pressed", String(parseInt(b.getAttribute("data-cmpp"), 10) === cmpDays));
+});
+}
 function renderCompare() {
 var A = $("cmpA"), B = $("cmpB"), out = $("cmpOut");
 if (!A || !B || !out) return;
+cmpRangeSync();
 var idA = A.value, idB = B.value;
 if (idA === idB) { out.innerHTML = '<p class="note">اختار سوقين مختلفين.</p>'; return; }
 var sa = cmpSeries(idA), sb = cmpSeries(idB);
@@ -1483,8 +1503,9 @@ if (!sb) need.push(idB);
 Promise.all(need.map(function (id) { return fcFetchChart(id).catch(function () {}); })).then(function () { renderCompare(); });
 return;
 }
-var n = Math.min(sa.length, sb.length);
-var a2 = sa.slice(-n), b2 = sb.slice(-n);
+var want = Math.min(cmpDays + 1, sa.length, sb.length);
+var n = want;
+var a2 = sa.slice(-want), b2 = sb.slice(-want);
 function norm(arr) { var base = arr[0] || 1; return arr.map(function (v) { return v / base * 100; }); }
 var na = norm(a2), nb = norm(b2);
 var all = na.concat(nb);
