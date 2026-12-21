@@ -299,10 +299,12 @@ var a = alertsGet();
 a.push({ id: "al" + Date.now() + Math.floor(Math.random() * 999), coin: coin, dir: dir, price: price, at: Date.now() });
 alertsSet(a);
 try { renderAlertsPanel(); } catch (e) {}
+try { if (typeof render === "function") render(); } catch (e) {}
 }
 function alertRemove(id) {
 alertsSet(alertsGet().filter(function (x) { return x.id !== id; }));
 try { renderAlertsPanel(); } catch (e) {}
+try { if (typeof render === "function") render(); } catch (e) {}
 }
 function renderAlertsPanel() {
 var panel = $("fcAlertsPanel"), box = $("fcAlertsBox");
