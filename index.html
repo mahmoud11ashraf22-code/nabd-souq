@@ -3993,7 +3993,7 @@ return '<div class="cd-h" style="margin:10px 0 6px">' + title + " (" + arr.lengt
 return '<div class="cd-arow" data-coin="' + r.c[0] + '" role="button" tabindex="0" style="cursor:pointer">' +
 '<span>' + r.c[1] + " <small style='color:#7f93b0'>" + r.c[2] + "</small></span>" +
 '<span style="display:flex;gap:10px;align-items:center"><span class="sent ' + cls + '">' + Math.round(r.rate * 100) + "%</span>" +
-'<small style="color:#8ba0bd">نجاح تاريخي · ' + r.cases + ' حالة · <bdi dir="ltr">' + fmtUsd(r.lo) + " – " + fmtUsd(r.hi) + "</bdi></small></span></div>";
+'<small style="color:#8ba0bd">نجاح تاريخي · ' + r.cases + ' حالة' + (fcWin(r) ? " · " + fcWin(r) : "") + ' · <bdi dir="ltr">' + fmtUsd(r.lo) + " – " + fmtUsd(r.hi) + "</bdi></small></span></div>";
 }).join("") + "</div>";
 }
 if (!n) { box.innerHTML = '<p class="note">بيتحسب لما الكروت تحمّل…</p>'; return; }
