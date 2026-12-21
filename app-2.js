@@ -545,7 +545,9 @@ var FEEDS = [
 { g: "إنجليزي", name: "Sky News Business", n: 4, url: "https://feeds.skynews.com/feeds/rss/business.xml" },
 { g: "إنجليزي", name: "WSJ Markets", n: 4, url: "https://feeds.a.dj.com/rss/RSSMarketsMain.xml" },
 { g: "إنجليزي", name: "Investing.com", n: 4, url: "https://www.investing.com/rss/news_25.rss" },
-{ g: "إنجليزي", name: "Arab News", n: 4, url: "https://www.arabnews.com/rss.xml" }
+{ g: "إنجليزي", name: "Arab News", n: 4, url: "https://www.arabnews.com/rss.xml" },
+{ g: "إنجليزي", name: "CoinDesk (عملات رقمية)", n: 4, url: "https://www.coindesk.com/arc/outboundfeeds/rss/" },
+{ g: "إنجليزي", name: "Cointelegraph (عملات رقمية)", n: 4, url: "https://cointelegraph.com/rss" }
 ];
 function relTime(pub) {
 var t = Date.parse(pub);
