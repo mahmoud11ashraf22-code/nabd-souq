@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://s3.tradingview.com" crossorigin>
+<link rel="preconnect" href="https://www.tradingview-widget.com" crossorigin>
+<link rel="dns-prefetch" href="https://api.rss2json.com">
+<link rel="preconnect" href="https://api.coingecko.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://api.coingecko.com">
+<link rel="dns-prefetch" href="https://open.er-api.com">
+<title>نبض السوق — أسعار وتوقعات الأسواق</title>
+<meta name="description" content="نبض السوق: أسعار أسهم 30 سوقًا عبر ويدجت TradingView، ودليل بورصات 52 سوقًا، وأسعار العملات والأخبار، وتوقع 7 أيام لكل عملة رقمية مع نسبة نجاح تاريخية وعدد الحالات والفترة. للمتابعة فقط، بدون توصيات شراء أو بيع وبدون تداول أو إيداع.">
+<meta name="theme-color" content="#050a17">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23050a17'/><path d='M9 34h11l5-13 8 26 6-13h16' fill='none' stroke='%232fd8ea' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="apple-touch-icon" href="https://mahmoud11ashraf22-code.github.io/nabd-souq/icon-512.png">
+<link rel="manifest" href="manifest.json">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="نبض السوق">
+<meta property="og:title" content="نبض السوق — أسعار وتوقعات الأسواق">
+<meta property="og:description" content="أسعار الأسواق والعملات والأخبار، وتوقع 7 أيام لكل عملة رقمية مع نسبة نجاح تاريخية وعدد الحالات. للمتابعة فقط، بدون توصيات.">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:url" content="https://mahmoud11ashraf22-code.github.io/nabd-souq/">
+<meta property="og:image" content="https://mahmoud11ashraf22-code.github.io/nabd-souq/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="نبض السوق — أسعار وتوقعات الأسواق">
+<meta name="twitter:description" content="أسعار وأخبار وتوقع 7 أيام مع نسبة نجاح تاريخية وعدد الحالات.">
+<meta name="twitter:image" content="https://mahmoud11ashraf22-code.github.io/nabd-souq/preview.png">
+<link rel="canonical" href="https://mahmoud11ashraf22-code.github.io/nabd-souq/">
+<link rel="preconnect" href="https://s3.tradingview.com" crossorigin>
+<link rel="preconnect" href="https://www.tradingview-widget.com" crossorigin>
+<link rel="preconnect" href="https://api.rss2json.com" crossorigin>
+<link rel="preconnect" href="https://open.er-api.com" crossorigin>
+<link rel="dns-prefetch" href="https://api.coingecko.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#050a17;
+--bg2:#0a1428;
+--panel:rgba(16,32,58,.72);
+--panel-solid:#0e1b31;
+--line:rgba(120,190,255,.16);
+--line-strong:rgba(120,190,255,.32);
+--text:#eaf2ff;
+--muted:#9db2cf;
+--cyan:#2fd8ea;
+--cyan-dim:#1a8fa3;
+--gold:#f2c86b;
+--up:#34d399;
+--down:#ff7b8a;
+--radius:18px;
+--shadow:0 18px 50px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+font-family:"Cairo","Segoe UI",Tahoma,system-ui,sans-serif;
+background:
+radial-gradient(1100px 620px at 85% -10%, rgba(47,216,234,.16), transparent 60%),
+radial-gradient(900px 520px at 8% 8%, rgba(88,120,255,.14), transparent 62%),
+linear-gradient(180deg,var(--bg) 0%,var(--bg2) 55%,#060d1c 100%);
+color:var(--text);
+min-height:100vh;
+line-height:1.6;
+-webkit-font-smoothing:antialiased;
+}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+/* ---------- top bar ---------- */
+.topbar{
+position:sticky;top:0;z-index:40;
+background:rgba(5,10,23,.82);
+backdrop-filter:blur(12px);
+border-bottom:1px solid var(--line);
+}
+.topbar-in{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px;letter-spacing:.2px}
+.brand svg{flex:0 0 auto}
+.brand small{display:block;font-weight:600;font-size:11.5px;color:var(--muted);letter-spacing:0}
+.top-actions{margin-inline-start:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{
+display:inline-flex;align-items:center;gap:8px;
+padding:7px 12px;border-radius:999px;
+border:1px solid var(--line-strong);
+background:rgba(14,27,49,.85);
+font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap;
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 4px rgba(52,211,153,.16)}
+.dot.stale{background:var(--gold);box-shadow:0 0 0 4px rgba(242,200,107,.16)}
+.dot.demo{background:var(--down);box-shadow:0 0 0 4px rgba(255,123,138,.16)}
+.btn{
+display:inline-flex;align-items:center;gap:8px;
+padding:9px 16px;border-radius:12px;cursor:pointer;
+border:1px solid rgba(47,216,234,.45);
+background:linear-gradient(180deg,rgba(47,216,234,.18),rgba(47,216,234,.06));
+color:#dff9fd;font-family:inherit;font-weight:700;font-size:13.5px;
+transition:transform .15s ease, background .2s ease;
+}
+.btn:hover{background:linear-gradient(180deg,rgba(47,216,234,.28),rgba(47,216,234,.1))}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.55;cursor:progress}
+.btn.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ---------- hero ---------- */
+.hero{
+display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:center;
+padding:40px 0 26px;
+}
+.hero h1{margin:0 0 10px;font-size:clamp(26px,3.4vw,40px);line-height:1.25;font-weight:900}
+.hero h1 span{color:var(--cyan)}
+.hero p{margin:0;color:var(--muted);font-size:15px;max-width:46ch}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.badge{
+font-size:12px;font-weight:700;padding:6px 11px;border-radius:999px;
+border:1px solid var(--line-strong);color:#cfe3ff;background:rgba(20,38,66,.6);
+}
+.badge.gold{color:#ffe6ad;border-color:rgba(242,200,107,.45);background:rgba(242,200,107,.1)}
+.watchonly{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px;padding:9px 12px;border-radius:12px;border:1px solid rgba(242,200,107,.32);background:rgba(242,200,107,.07);color:#ffe6ad;font-size:12.5px;font-weight:700;line-height:1.6}
+.globe-box{position:relative;display:flex;justify-content:center;align-items:center;min-height:250px}
+.globe-box svg{filter:drop-shadow(0 0 26px rgba(47,216,234,.35))}
+.globe-orbit{animation:orbit 18s linear infinite;transform-origin:160px 160px}
+.globe-orbit.rev{animation-direction:reverse;animation-duration:26s}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.globe-dot{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.globe-orbit,.globe-dot,.dot{animation:none}}
+/* ---------- stat cards ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:30px}
+.stat{
+background:linear-gradient(180deg,rgba(20,38,66,.85),rgba(12,24,44,.9));
+border:1px solid var(--line);border-radius:var(--radius);
+padding:16px 16px 14px;position:relative;overflow:hidden;
+}
+.stat::after{
+content:"";position:absolute;inset-inline-start:0;top:0;height:2px;width:52%;
+background:linear-gradient(90deg,var(--cyan),transparent);
+}
+.stat h3{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.2px}
+.stat .val{font-size:clamp(18px,2vw,23px);font-weight:900;letter-spacing:.2px}
+.stat .sub{font-size:12px;font-weight:700;margin-top:6px;display:flex;align-items:center;gap:6px}
+.up{color:var(--up)}.down{color:var(--down)}
+/* ---------- market ---------- */
+.section-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.section-head h2{margin:0;font-size:20px;font-weight:900}
+.section-head .hint{font-size:12.5px;color:var(--muted)}
+.tools{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.search{
+display:flex;align-items:center;gap:8px;background:rgba(14,27,49,.9);
+border:1px solid var(--line-strong);border-radius:12px;padding:8px 12px;min-width:210px;
+}
+.search input{
+border:0;background:transparent;color:var(--text);font-family:inherit;font-size:13.5px;
+outline:none;width:100%;
+}
+.search input::placeholder{color:#7b8fae}
+.chip{
+border:1px solid var(--line-strong);background:rgba(14,27,49,.7);color:#cfe3ff;
+border-radius:999px;padding:8px 13px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
+}
+.chip[aria-pressed="true"]{background:rgba(47,216,234,.18);border-color:rgba(47,216,234,.6);color:#e6feff}
+.table-wrap{
+border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+background:linear-gradient(180deg,rgba(13,26,47,.92),rgba(9,18,34,.96));
+box-shadow:var(--shadow);
+}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{
+text-align:right;font-size:12px;font-weight:700;color:var(--muted);
+padding:13px 14px;border-bottom:1px solid var(--line);white-space:nowrap;
+background:rgba(8,16,31,.9);cursor:pointer;user-select:none;
+}
+thead th:hover{color:#dbe9ff}
+thead th[data-active="true"]{color:var(--cyan)}
+thead th[data-active="true"][data-dir="down"]::after{content:" \2193"}
+thead th[data-active="true"][data-dir="up"]::after{content:" \2191"}
+tbody tr{border-bottom:1px solid rgba(120,190,255,.09);cursor:pointer;transition:background .15s}
+tbody tr:hover{background:rgba(47,216,234,.06)}
+tbody tr:last-child{border-bottom:0}
+td{padding:12px 14px;vertical-align:middle}
+.coin{display:flex;align-items:center;gap:10px}
+.coin img{width:26px;height:26px;border-radius:50%;background:#0b1a30}
+.coin .nm{font-weight:700}
+.coin .sym{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase}
+.rank{color:var(--muted);font-weight:700;font-size:12.5px}
+.price{font-weight:800;letter-spacing:.2px;white-space:nowrap;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.chg{font-weight:800;white-space:nowrap;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.chg small{display:block;font-weight:600;font-size:11px;color:var(--muted)}
+.muted{color:var(--muted)}
+.num{white-space:nowrap;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.spark{width:104px;height:34px;display:block}
+.chart-row td{padding:0;background:rgba(6,14,28,.85)}
+.chart-box{padding:16px 18px 20px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+.chart-box h4{margin:0 0 6px;font-size:14px}
+.chart-box .meta{font-size:12.5px;color:var(--muted)}
+.chart-box .bigchart{width:100%;height:120px}
+.chart-box .facts{display:grid;gap:6px;font-size:12.5px;min-width:170px}
+.chart-box .facts div{display:flex;justify-content:space-between;gap:14px}
+.chart-box .facts b{font-weight:800;direction:ltr;unicode-bidi:isolate;display:inline-block}
+@media(max-width:560px){
+.chart-box{display:block;padding:14px}
+.chart-box .bigchart{height:96px;margin:6px 0 10px}
+.chart-box .facts{grid-template-columns:1fr 1fr;gap:6px 14px;min-width:0}
+.chart-box .facts div{display:flex;flex-direction:column;gap:2px}
+}
+/* mobile cards */
+.cards{display:none;gap:12px;grid-template-columns:1fr}
+.card{
+border:1px solid var(--line);border-radius:16px;padding:14px;
+background:linear-gradient(180deg,rgba(16,32,58,.9),rgba(10,20,38,.95));
+}
+.card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.card-top .price{margin-inline-start:auto;font-size:15px}
+.card-bottom{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.card-bottom .chg{margin-inline-start:auto;font-size:13px}
+/* footer */
+footer{margin:38px 0 26px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+footer .rows{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+.notice{
+margin:16px 0 0;padding:13px 15px;border-radius:14px;font-size:12.5px;line-height:1.7;
+border:1px solid rgba(242,200,107,.35);background:rgba(242,200,107,.07);color:#ffe9bd;
+}
+#demoBanner{
+position:sticky;top:0;z-index:50;display:none;gap:10px;align-items:center;
+padding:10px 16px;font-size:13px;font-weight:700;
+background:linear-gradient(90deg,rgba(255,123,138,.22),rgba(255,123,138,.08));
+border-bottom:1px solid rgba(255,123,138,.5);color:#ffd9de;
+}
+#demoBanner.show{display:flex}
+.skel{color:transparent!important;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.12),rgba(255,255,255,.06));border-radius:6px}
+.toast{
+position:fixed;inset-inline-start:50%;transform:translateX(50%);bottom:22px;z-index:60;
+background:#12233d;border:1px solid var(--line-strong);color:#e8f4ff;
+padding:11px 16px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:var(--shadow);
+opacity:0;pointer-events:none;transition:opacity .25s ease;
+}
+.toast.show{opacity:1}
+@media (max-width:960px){
+.hero{grid-template-columns:1fr;padding-top:26px}
+.globe-box{min-height:190px;order:-1}
+.stats{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:720px){
+.table-wrap{display:none}
+.cards{display:grid}
+.topbar-in{padding:10px 0}
+.brand{font-size:17px}
+.pill{font-size:11.5px;padding:6px 10px}
+.btn{padding:8px 13px;font-size:12.5px}
+.search{min-width:0;flex:1}
+.tools{width:100%}
+td,th{padding:10px}
+}
+/* ===== Nabd Souq — markets views (added) ===== */
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav button{
+font-family:inherit;font-size:14px;font-weight:700;color:#c8d8ef;background:rgba(255,255,255,.04);
+border:1px solid var(--line);border-radius:12px;padding:9px 14px;cursor:pointer;transition:.18s;
+}
+.nav button:hover{color:#fff;border-color:var(--line-strong);background:rgba(47,216,234,.10)}
+.nav button[aria-selected="true"]{color:#04121c;background:linear-gradient(180deg,#5fe6f4,#2fd8ea);border-color:#2fd8ea}
+.nav button .t{display:block}
+.nav button .s{display:block;font-size:10.5px;font-weight:600;opacity:.62;margin-top:1px;letter-spacing:0}
+.nav button[aria-selected="true"] .s{opacity:.75}
+.view[hidden]{display:none!important}
+/* hero */
+.mkt-hero{padding:6px 0 14px}
+.mkt-hero h1{font-size:clamp(26px,4.4vw,40px);margin:0 0 8px;letter-spacing:-.4px}
+.mkt-hero p{margin:0;color:var(--muted);max-width:70ch}
+.mkt-counts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.mkt-counts .b{
+background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;
+display:flex;flex-direction:column;gap:2px;min-width:118px;
+}
+.mkt-counts .b strong{font-size:22px;color:#eaf2ff;font-variant-numeric:tabular-nums}
+.mkt-counts .b span{font-size:12.5px;color:var(--muted)}
+/* tape */
+.tape{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(10,20,40,.6);margin:14px 0 6px;min-height:64px}
+.tape .tv-wrap{height:64px}
+/* filters */
+.mkt-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 14px}
+.mkt-tools input[type=search]{
+flex:1 1 260px;min-width:200px;background:rgba(8,18,34,.9);border:1px solid var(--line-strong);
+border-radius:12px;padding:11px 14px;color:var(--text);font-family:inherit;font-size:15px;outline:none;
+}
+.mkt-tools input[type=search]:focus{border-color:#2fd8ea;box-shadow:0 0 0 3px rgba(47,216,234,.18)}
+.mkt-tools input::placeholder{color:#8ba2c0}
+.fchips{display:flex;gap:6px;flex-wrap:wrap}
+.fchips button{
+font-family:inherit;font-size:13.5px;font-weight:600;color:#c8d8ef;background:rgba(255,255,255,.03);
+border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer
+}
+.fchips button[aria-pressed="true"]{color:#04121c;background:#9be8f2;border-color:#9be8f2}
+/* country grid */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:12px}
+.mcard{
+text-align:right;font-family:inherit;cursor:pointer;background:var(--panel);border:1px solid var(--line);
+border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:.18s;color:var(--text)
+}
+.mcard:hover{border-color:var(--line-strong);transform:translateY(-2px);box-shadow:var(--shadow)}
+.mcard .row1{display:flex;align-items:center;gap:9px}
+.mcard .flag{font-size:22px;line-height:1}
+.mcard .cname{font-weight:800;font-size:16.5px}
+.mcard .ex{font-size:12.5px;color:var(--muted)}
+.mcard .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.tag{font-size:11.5px;font-weight:700;border-radius:8px;padding:3px 8px;border:1px solid var(--line);color:#cfe0f7}
+.tag.live{color:#8ef0c4;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.10)}
+.tag.idx{color:#9fe0ff;border-color:rgba(47,216,234,.40);background:rgba(47,216,234,.10)}
+.tag.cur{color:#f2c86b;border-color:rgba(242,200,107,.35);background:rgba(242,200,107,.08)}
+.tag.px{color:#8ef0c4;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.10)}
+.tag.lnk{color:#b9c6d8;border-color:rgba(185,198,216,.30);background:rgba(185,198,216,.07)}
+.mcard .codes{font-size:11.5px;color:#8ba2c0;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+/* detail */
+.mdetail{margin-top:8px}
+.dhead{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;
+background:linear-gradient(180deg,rgba(47,216,234,.09),rgba(47,216,234,.02));border:1px solid var(--line-strong);
+border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.dhead h2{margin:0;font-size:clamp(20px,3vw,28px);display:flex;align-items:center;gap:10px}
+.dhead .sub{color:var(--muted);font-size:13.5px;margin-top:4px}
+.dgrid{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:start}
+@media (max-width:900px){.dgrid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.panel h3{margin:0 0 10px;font-size:15.5px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel h3 small{font-weight:600;color:var(--muted);font-size:12px}
+.tv-wrap{min-height:120px;position:relative}
+.tv-wrap .tv-fallback{display:none;padding:14px;font-size:13.5px;color:var(--muted);text-align:center}
+.tv-wrap.dead .tv-fallback{display:block}
+/* macro rows */
+.macro{display:flex;flex-direction:column;gap:9px}
+.mrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px dashed rgba(120,190,255,.14);padding-bottom:8px}
+.mrow:last-child{border:0;padding-bottom:0}
+.mrow .k{font-size:13.5px;color:#c8d8ef}
+.mrow .v{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.mrow .y{font-size:11.5px;color:#8ba2c0;margin-inline-start:6px;font-weight:600}
+.up{color:#34d399}.down{color:#ff7b8a}.flat{color:#c8d8ef}
+/* reading block */
+.read p{margin:0 0 9px;font-size:13.8px;color:#d5e3f7;line-height:1.75}
+.read ul{margin:0;padding-inline-start:18px;color:#d5e3f7;font-size:13.8px;line-height:1.8}
+.read li{margin-bottom:4px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.7}
+.disc{
+border:1px solid rgba(242,200,107,.38);background:rgba(242,200,107,.08);border-radius:14px;padding:12px 14px;
+font-size:13px;color:#f7e3b6;line-height:1.7
+}
+.disc strong{color:#ffd98a}
+.back{font-family:inherit;font-size:13.5px;font-weight:700;color:#04121c;background:#9be8f2;border:0;border-radius:11px;padding:9px 14px;cursor:pointer}
+.srcrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+.srcrow a{color:#7fe3f0}
+.srcrow a:hover{text-decoration:underline}
+/* about */
+.about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.about-grid .panel{margin:0}
+table.cov{width:100%;border-collapse:collapse;font-size:13.5px}
+.covwrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.covwrap::-webkit-scrollbar{height:6px}
+.covwrap::-webkit-scrollbar-thumb{background:rgba(120,190,255,.25);border-radius:99px}
+.covlist{display:none;list-style:none;margin:0;padding:0}
+.covlist li{padding:9px 2px;border-bottom:1px solid rgba(120,190,255,.14)}
+.covlist .cl-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;font-weight:700}
+.covlist .cl-st{font-size:11px;font-weight:600;color:#9db2cf;text-align:left;white-space:nowrap}
+.covlist .cl-meta{font-size:11.5px;color:#8ba2c0;margin-top:3px;line-height:1.6}
+.back.on{border-color:rgba(52,211,153,.5);color:#a9f0d0;background:rgba(52,211,153,.10)}
+.dnav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table.cov th,table.cov td{text-align:right;padding:8px 6px;border-bottom:1px solid rgba(120,190,255,.14)}
+table.cov th{color:#9db2cf;font-weight:700;font-size:12.5px}
+@media (max-width:640px){
+.covwrap{display:none}
+.covlist{display:block}
+table.cov{font-size:11.5px}
+table.cov th,table.cov td{padding:7px 4px;white-space:nowrap}
+table.cov th{font-size:11px}
+.mgrid{grid-template-columns:1fr 1fr}
+.mcard{padding:12px}
+.mcard .cname{font-size:15px}
+.dhead{padding:14px}
+.topbar-in{gap:10px}
+.nav{width:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;gap:5px;padding-bottom:2px}
+.nav button{flex:0 0 auto;padding:8px 11px;font-size:13px}
+.nav button .s{display:none}
+}
+@media (max-width:420px){.mgrid{grid-template-columns:1fr}
+.nav{gap:4px}
+.nav button{padding:7px 8px;font-size:12px;border-radius:10px}
+}
+/* quote table */
+.qtab{width:100%;border-collapse:collapse;font-size:13.5px}
+.qtab th{color:#9db2cf;font-weight:700;font-size:12px;text-align:right;padding:6px 4px;border-bottom:1px solid rgba(120,190,255,.18)}
+.qtab td{padding:7px 4px;border-bottom:1px solid rgba(120,190,255,.08);font-variant-numeric:tabular-nums}
+.qtab tr:first-child td{font-weight:800}
+.mcard .exlink{display:inline-block;margin-top:6px;text-decoration:none}
+.mcard .exlink:hover{text-decoration:underline}
+.qtab td:nth-child(3),.qtab td:nth-child(4),.qtab th:nth-child(3),.qtab th:nth-child(4){direction:ltr;text-align:right}
+/* news list */
+.newsitem{padding:9px 0;border-bottom:1px solid rgba(120,190,255,.10)}
+.newsitem:last-child{border-bottom:0}
+.nw-new{display:inline-block;font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(49,208,165,.18);color:#31d0a5;border:1px solid rgba(49,208,165,.45);margin-inline-end:6px;vertical-align:middle;font-weight:700}
+.newsitem a{color:#eaf2ff;text-decoration:none;font-weight:600;font-size:14px;line-height:1.6}
+.newsitem a:hover{color:#7fe3f0;text-decoration:underline}
+.newsmeta{font-size:12px;color:#9db2cf;margin-top:3px}
+.newscol h4{margin:6px 0 4px;font-size:13.5px;color:#9fe0ff}
+.newsgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.newsgrid{grid-template-columns:1fr}}
+/* stocks board + fx */
+.qwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.brow{cursor:pointer}
+.brow:hover{background:rgba(47,216,234,.07)}
+.ltrnum{direction:ltr;unicode-bidi:embed;font-variant-numeric:tabular-nums}
+@media (max-width:560px){
+.qwrap table{min-width:470px}
+#stockTable table{min-width:0}
+#stockTable .qtab th:nth-child(3),#stockTable .qtab td:nth-child(3){display:none}
+#stockTable .qtab{font-size:12.5px}
+#stockChips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+#stockChips::-webkit-scrollbar{display:none}
+#stockChips button{white-space:nowrap}
+}
+/* movers */
+.movers{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.mvrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mvlbl{font-size:12.5px;color:#9db2cf;font-weight:700;min-width:96px}
+.mv{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12.5px}
+.mvn{color:#dbe7f8}
+.mvp{font-weight:800;direction:ltr}
+@media (max-width: 560px){
+.qtab{font-size:12.5px}
+.qtab th,.qtab td{padding:7px 3px}
+.qtab td:nth-child(2){white-space:nowrap}
+}
+/* clean section head + compact counters */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:2px 0 12px;flex-wrap:wrap}
+.sec-head h1{font-size:clamp(22px,3.6vw,30px);margin:0;letter-spacing:-.3px}
+.sec-head .sub{font-size:12.5px;color:#9db2cf;margin:5px 0 0;max-width:58ch;line-height:1.7}
+.live{font-size:12px;font-weight:700;padding:7px 11px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(14,27,49,.9);color:#cfe4ff;white-space:nowrap}
+.live.ok{border-color:rgba(52,211,153,.5);color:#a9f0d0}
+.live.warn{border-color:rgba(242,200,107,.55);color:#f7dfa6}
+.live.bad{border-color:rgba(255,123,138,.55);color:#ffc2c9}
+.mkt-counts{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 12px;padding:0;background:none;border:0}
+.mkt-counts .b{display:inline-flex;align-items:baseline;gap:6px;background:none;border:0;padding:0;min-width:0}
+.mkt-counts .b strong{font-size:13px;color:#eaf2ff;font-variant-numeric:tabular-nums}
+.mkt-counts .b span{font-size:12px;color:#9db2cf}
+#stockPanel{padding:14px 14px 8px}
+#stockPanel .fchips{margin-bottom:10px}
+@media (max-width:560px){
+.sec-head{padding-bottom:8px}
+.sec-head h1{font-size:23px;margin-bottom:4px}
+.sec-head .sub{font-size:11.5px;line-height:1.6;margin-top:4px}
+.sec-head .badges{margin-top:9px;gap:6px}
+.sec-head .badge{font-size:10.5px;padding:4px 9px;line-height:1.35}
+.sec-head .live{font-size:10.5px;padding:5px 9px}
+#stockPanel{padding:12px 10px 6px}
+}
+/* ===== v2 skin: calmer surface, clearer hierarchy ===== */
+main{padding-top:6px}
+body{font-size:15px}
+.wrap{max-width:1080px;padding:0 16px}
+.topbar{background:rgba(5,10,23,.92);border-bottom:1px solid rgba(120,190,255,.12)}
+.topbar-in{padding:10px 0;gap:10px}
+.brand{font-size:16.5px}
+.brand small{font-size:10.5px;opacity:.8}
+.nav button{background:transparent;border:1px solid transparent;padding:8px 12px;font-size:13.5px;color:#9db2cf;border-radius:10px}
+.nav button:hover{background:rgba(255,255,255,.05);color:#eaf2ff;border-color:transparent}
+.nav button[aria-selected="true"]{background:rgba(47,216,234,.13);color:#8fe9f5;border-color:rgba(47,216,234,.38);box-shadow:none}
+.panel{background:rgba(12,24,44,.62);border:1px solid rgba(120,190,255,.13);border-radius:14px;padding:16px}
+.panel h3{margin:0 0 12px;font-size:12.5px;font-weight:700;color:#7f95b3;letter-spacing:0}
+.panel h3 span{color:#eaf2ff;font-size:14.5px;font-weight:800}
+.panel h3 small{font-size:11px;color:#7f95b3;font-weight:600}
+.qtab th{font-size:11px;color:#7f95b3;font-weight:600;padding:9px 8px;border-bottom:1px solid rgba(120,190,255,.14)}
+.qtab td{padding:10px 8px;border-bottom:1px solid rgba(120,190,255,.07)}
+.qtab tbody tr:nth-child(even){background:rgba(255,255,255,.016)}
+.qtab tbody tr:hover{background:rgba(47,216,234,.05)}
+.fchips button{background:transparent;border:1px solid rgba(120,190,255,.18);color:#9db2cf;border-radius:999px;padding:6px 12px;font-size:12.5px}
+.fchips button:hover{border-color:rgba(120,190,255,.4);color:#eaf2ff}
+.fchips button[aria-pressed="true"]{background:rgba(47,216,234,.14);border-color:rgba(47,216,234,.45);color:#8fe9f5}
+.mcard{background:rgba(12,24,44,.55);border:1px solid rgba(120,190,255,.12);border-radius:14px;box-shadow:none}
+.mcard:hover{border-color:rgba(47,216,234,.35);transform:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.note{font-size:11.5px;color:#7f95b3;line-height:1.85}
+.mkt-tools{gap:10px;padding:4px 0 12px}
+.mkt-tools input{background:rgba(12,24,44,.75);border:1px solid rgba(120,190,255,.16);border-radius:11px;padding:10px 12px;font-size:13px}
+.back{border-radius:10px;padding:8px 14px;font-size:13px}
+.mgrid{gap:12px}
+.mkt-hero h1{font-size:clamp(21px,3.4vw,27px);margin:0 0 6px}
+.mkt-hero p{font-size:13px;color:#9db2cf;line-height:1.8;margin:0 0 10px}
+.sec-sub{display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:800;color:#eaf2ff;margin:18px 0 4px}
+.sec-sub span{font-size:11.5px;font-weight:600;color:#7f95b3}
+.conv{margin-top:16px;border-top:1px solid rgba(120,190,255,.12);padding-top:14px}
+.conv h4{margin:0 0 10px;font-size:13px;color:#9fe0ff}
+.convrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.convrow input,.convrow select{background:rgba(12,24,44,.8);border:1px solid rgba(120,190,255,.18);color:#eaf2ff;border-radius:10px;padding:9px 10px;font-size:13.5px;font-family:inherit}
+.convrow input{width:120px;direction:ltr;text-align:left}
+.convto{font-size:12px;color:#7f95b3}
+.convres{margin-top:10px;font-size:19px;font-weight:800;color:#8fe9f5;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+/* ===== mobile nav: one row, no scroll, no clipping ===== */
+.nav{scrollbar-width:none;-ms-overflow-style:none}
+.nav::-webkit-scrollbar{display:none;height:0}
+@media (max-width:560px){
+.topbar-in{gap:8px}
+.nav{width:100%;flex-wrap:nowrap;overflow:visible;gap:3px;justify-content:space-between}
+.nav button{flex:1 1 auto;min-width:0;padding:6px 5px;font-size:11.5px;letter-spacing:-.2px;border-radius:9px;text-align:center;white-space:nowrap}
+.nav button .s{display:none}
+#tapeWrap{display:none}
+}
+@media (max-width:380px){
+.nav button{font-size:10.5px;padding:6px 4px}
+}
+:focus-visible{outline:2px solid #2fd8ea;outline-offset:2px;border-radius:6px}
+.mcard:focus-visible{outline-offset:3px}
+/* ===== crypto hero: match the calmer section scale ===== */
+.hero{padding:14px 0 18px;gap:18px;grid-template-columns:1.3fr .7fr}
+.hero h1{font-size:clamp(22px,3vw,30px);margin:0 0 8px;letter-spacing:-.3px}
+.hero p{font-size:13px;max-width:52ch;line-height:1.8}
+.badges{margin-top:12px}
+.badge{font-size:11.5px;padding:5px 10px}
+.globe-box svg{width:230px;height:230px}
+@media (max-width:960px){
+.hero{grid-template-columns:1fr;padding-top:8px;gap:10px}
+.globe-box{min-height:0;order:0;display:none}
+}
+.tvwrap{position:relative}
+.tvload{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#9db2cf;font-size:12.5px;font-weight:600;text-align:center;padding:14px}
+.tvload .sp{width:16px;height:16px;border-radius:50%;border:2px solid rgba(157,178,207,.28);border-top-color:#7fe3f0;animation:spin .9s linear infinite}
+.tvload small{font-weight:500;color:#7f93b0;font-size:11.5px}
+.tvfail{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;min-height:120px;padding:18px;text-align:center;border:1px dashed var(--line);border-radius:14px;background:rgba(255,255,255,.02)}
+.tvfail strong{font-size:14px}
+.tvfail p{margin:0;font-size:12.5px;line-height:1.7;color:var(--muted);max-width:34em}
+.tvfail a{font-size:13px;font-weight:700;color:#7fe3f0;text-decoration:none}
+.tvfail-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:4px}
+.tvfail-actions button{font:inherit;font-size:12.5px;font-weight:700;color:#cfe6ff;background:rgba(127,227,240,.10);border:1px solid rgba(127,227,240,.4);border-radius:999px;padding:7px 14px;cursor:pointer}
+.tvfail-actions button:hover{background:rgba(127,227,240,.18)}
+.fxstar{background:none;border:0;padding:0 4px 0 0;margin:0;font-size:15px;line-height:1;color:#ffcf5c;cursor:pointer;vertical-align:middle}
+tr.fxsep td{background:rgba(127,227,240,.07);font-size:11.5px;font-weight:800;color:#9fe0ff;letter-spacing:.2px;padding:6px 10px}
+.swapbtn{width:34px;height:34px;border-radius:10px;border:1px solid rgba(127,227,240,.35);background:rgba(127,227,240,.08);color:#cfe6ff;font-size:15px;font-weight:800;cursor:pointer;line-height:1}
+.swapbtn:hover{background:rgba(127,227,240,.18)}
+.copyres{margin-top:8px;font:inherit;font-size:12px;font-weight:700;color:#cfe6ff;background:rgba(127,227,240,.08);border:1px solid rgba(127,227,240,.3);border-radius:999px;padding:6px 12px;cursor:pointer}
+.copyres:hover{background:rgba(127,227,240,.16)}
+.newstools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.newstools input{flex:1;min-width:200px;background:rgba(9,20,36,.9);border:1px solid var(--line);border-radius:12px;color:#dbe9ff;font:inherit;font-size:13px;padding:10px 12px}
+.newstools input:focus{outline:2px solid rgba(127,227,240,.5);outline-offset:1px}
+.newsshare{margin-inline-start:6px;font:inherit;font-size:11px;font-weight:700;color:#9fe0ff;background:transparent;border:1px solid rgba(127,227,240,.35);border-radius:999px;padding:2px 8px;cursor:pointer}
+.newsshare:hover{background:rgba(127,227,240,.14)}
+.newsclear{margin-inline-start:6px;font:inherit;font-size:11px;font-weight:700;color:#9fe0ff;background:transparent;border:1px solid rgba(127,227,240,.35);border-radius:999px;padding:2px 8px;cursor:pointer}
+.newsclear:hover{background:rgba(127,227,240,.14)}
+.symrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06);text-decoration:none;color:#dbe9ff;font-size:13px}
+.symrow:last-child{border-bottom:0}
+.symrow:hover{background:rgba(127,227,240,.06)}
+.symname{font-weight:700}
+.symcode{font-size:11.5px;color:#9fe0ff;font-weight:700;white-space:nowrap}
+.fchips-lbl{font-size:12px;color:#8fa6c4;font-weight:700;align-self:center}
+.faved[aria-pressed="true"]{color:#ffcf5c;border-color:rgba(255,207,92,.5);background:rgba(255,207,92,.12)}
+.fcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.fc{border:1px solid var(--line);border-radius:16px;padding:14px;background:linear-gradient(180deg,rgba(16,32,58,.92),rgba(10,20,38,.96))}
+.fc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800}
+.fc-price{font-size:12.5px;color:#9db2cf;direction:ltr}
+.fc-call{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 6px;font-weight:800;font-size:15px}
+.fc-call .up{color:#34d399}
+.fc-call .down{color:#ff7b8a}
+.fc-call .flat{color:#ffcf5c}
+.fc-call b{font-size:12px;font-weight:700;color:#cfe6ff;background:rgba(127,227,240,.10);border:1px solid rgba(127,227,240,.3);border-radius:999px;padding:3px 9px}
+.fc-range{font-size:12.5px;color:#cfe6ff;margin-bottom:8px;direction:ltr;text-align:right}
+.fc-basis{font-size:12px;line-height:1.8;color:var(--muted);border-top:1px solid rgba(255,255,255,.07);padding-top:8px}
+.fc-note{font-size:11px;color:#7f93b0;margin-top:6px;line-height:1.7}
+.fc-sk{opacity:.72}
+.fc-pill{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:14px;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14)}
+.fc-pill.up{color:#0b1a12;background:linear-gradient(180deg,#4be3a4,#22b57e);border-color:transparent}
+.fc-pill.down{color:#2a0b10;background:linear-gradient(180deg,#ff9aa5,#ef5a6d);border-color:transparent}
+.fc-pill.flat{color:#2a2205;background:linear-gradient(180deg,#ffdd85,#f0b93c);border-color:transparent}
+.fc-prob{font-size:12px;font-weight:800;color:#cfe6ff;background:rgba(127,227,240,.10);border:1px solid rgba(127,227,240,.3);border-radius:999px;padding:4px 10px}
+.fc-bar{position:relative;height:8px;border-radius:999px;background:rgba(255,255,255,.10);margin:10px 0 6px;direction:ltr}
+.fc-bar i{position:absolute;top:-3px;width:3px;height:14px;border-radius:2px;background:#7fe3f0;box-shadow:0 0 8px rgba(127,227,240,.8);transform:translateX(-1.5px)}
+.fc-ends{display:flex;justify-content:space-between;font-size:11.5px;color:#9db2cf;direction:ltr;margin-bottom:8px}
+.fc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.fc-chip{font-size:11px;color:#cfe6ff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:3px 8px;direction:ltr}
+.fc-stale{font-size:11px;color:#ffcf5c;margin-top:4px}
+.fchero{border:1px solid rgba(127,227,240,.28);border-radius:22px;padding:20px 20px 16px;margin-bottom:16px;background:radial-gradient(120% 140% at 100% 0%,rgba(127,227,240,.14),rgba(10,20,38,.98) 60%),linear-gradient(180deg,rgba(16,32,58,.96),rgba(8,16,32,.99));box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.fchero-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#fcHeroName{font-size:19px;font-weight:900;letter-spacing:.2px}
+.fchero-price{font-size:17px;font-weight:800;color:#cfe6ff;direction:ltr}
+.fchero-call{font-size:44px;font-weight:900;line-height:1.15;margin:8px 0 4px;letter-spacing:-.5px}
+.fchero-call.up{color:#4be3a4;text-shadow:0 0 24px rgba(75,227,164,.35)}
+.fchero-call.down{color:#ff9aa5;text-shadow:0 0 24px rgba(255,154,165,.3)}
+.fchero-call.flat{color:#ffdd85;text-shadow:0 0 24px rgba(255,221,133,.3)}
+.fchero-meta{font-size:13.5px;color:#9db2cf;margin-bottom:12px}
+.fchero-hz{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.fchero-hz .hzb{border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:10px;background:rgba(255,255,255,.03)}
+.fchero-hz .hzt{font-size:11.5px;color:#9db2cf}
+.fchero-hz .hzc{font-size:16px;font-weight:900;margin:2px 0 3px}
+.fchero-hz .hzc.up{color:#4be3a4}.fchero-hz .hzc.down{color:#ff9aa5}.fchero-hz .hzc.flat{color:#ffdd85}
+.fchero-hz .hzs{font-size:11.5px;color:#cfe6ff;direction:ltr}
+.fchero-hz .hzr{font-size:11px;color:#8fa5c2;direction:ltr;margin-top:2px}
+.fchero-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fchero-chips button{font:inherit;font-size:11.5px;color:#cfe6ff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;cursor:pointer}
+.fchero-chips button[aria-pressed="true"]{background:rgba(127,227,240,.18);border-color:rgba(127,227,240,.5);color:#eaf7ff}
+.fchero-best{font-size:12px;color:#cfe6ff;margin:0 0 10px;line-height:1.8}
+.fchero-note{font-size:11px;color:#7f93b0;margin-top:10px}
+@media (max-width:560px){.fchero-call{font-size:38px}.fchero-hz{grid-template-columns:1fr}}
+.exmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.excard{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.02)}
+.excard .exh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:800}
+.excard .exm{font-size:11.5px;color:#9db2cf;margin-top:4px;line-height:1.7}
+.exdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:4px}
+.exdot.open{background:#4be3a4;box-shadow:0 0 8px rgba(75,227,164,.8)}
+.exdot.shut{background:#ff9aa5}
+.exnext{margin:8px 0 10px;font-size:12.5px;color:#9db2cf;display:flex;gap:6px 16px;flex-wrap:wrap;line-height:1.9}
+.exnext b{color:#e6f1ff;font-weight:700}
+.exlegend{font-size:11.5px;color:#9db2cf;margin-bottom:10px}
+.exst{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}
+.exst.open{background:rgba(75,227,164,.16);color:#4be3a4;border:1px solid rgba(75,227,164,.35)}
+.exst.shut{background:rgba(255,154,165,.14);color:#ff9aa5;border:1px solid rgba(255,154,165,.3)}
+@media (max-width:560px){.exmap{grid-template-columns:1fr}}
+.sent{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 7px;margin-inline-start:6px}
+.sent.pos{background:rgba(75,227,164,.16);color:#4be3a4;border:1px solid rgba(75,227,164,.35)}
+.sent.neg{background:rgba(255,154,165,.16);color:#ff9aa5;border:1px solid rgba(255,154,165,.35)}
+.sent.neu{background:rgba(255,255,255,.06);color:#9db2cf;border:1px solid rgba(255,255,255,.12)}
+.sentwhy{font-size:11px;color:#7f93b0;margin-top:2px}
+.fc-hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;padding:6px 0;border-top:1px dashed rgba(255,255,255,.08)}
+.fc-hrow .hl{color:#9db2cf;min-width:52px}
+.fc-hrow .hc{font-weight:800}
+.fc-hrow .hc.up{color:#4be3a4}.fc-hrow .hc.down{color:#ff9aa5}.fc-hrow .hc.flat{color:#ffdd85}
+.fc-hrow .ha{color:#cfe6ff;font-size:11.5px;direction:ltr}
+.fc-hrow .hr{color:#9db2cf;font-size:11.5px;direction:ltr}
+@media (max-width:560px){
+.fc-hrow{display:grid;grid-template-columns:auto 1fr;gap:3px 8px}
+.fc-hrow .hl{grid-column:1}
+.fc-hrow .hc{grid-column:2;justify-self:start}
+.fc-hrow .ha{grid-column:1 / span 2;font-size:11px}
+.fc-hrow .hr{grid-column:1 / span 2;text-align:right;direction:ltr}
+}
+@media(max-width:560px){.fcgrid{grid-template-columns:1fr}}
+.fclog{max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 8px}
+.fcmsg{max-width:92%;font-size:13px;line-height:1.85;padding:10px 12px;border-radius:14px}
+.fcmsg.bot{background:rgba(16,32,58,.9);border:1px solid var(--line);color:#dbe9ff;align-self:flex-start}
+.fcmsg.me{background:rgba(127,227,240,.12);border:1px solid rgba(127,227,240,.32);color:#eaf6ff;align-self:flex-end}
+.fcmsg .fcbs{color:#9db2cf;font-size:12px}
+.fcmsg .fcnb{color:#7f93b0;font-size:11.5px}
+.fcask{display:flex;gap:8px}
+.fcask input{flex:1;min-width:0;background:rgba(9,20,36,.9);border:1px solid var(--line);border-radius:12px;color:#dbe9ff;font:inherit;font-size:13px;padding:11px 12px}
+.fcask input:focus{outline:2px solid rgba(127,227,240,.5);outline-offset:1px}
+.fcask button{font:inherit;font-size:13px;font-weight:800;color:#04202b;background:linear-gradient(180deg,#7fe3f0,#39b8cc);border:0;border-radius:12px;padding:0 18px;cursor:pointer}
+@media(max-width:430px){.fcmsg{max-width:100%}}
+@media(max-width:560px){
+#fxBox .qtab{min-width:0;width:100%}
+#fxBox .qtab th,#fxBox .qtab td{padding:7px 5px;font-size:11.5px}
+#fxBox .qtab th:last-child,#fxBox .qtab td:last-child{white-space:nowrap}
+}
+.convpairs{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.convpairs select{flex:1;min-width:0}
+@media(max-width:560px){
+.convrow{display:grid;grid-template-columns:1fr;gap:8px}
+.convpairs{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;width:100%}
+.convto{display:none}
+}
+.symlinks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.symlinks a{font-size:12px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:rgba(255,255,255,.03)}
+.symlinks a:hover{border-color:var(--brand);color:#7fe3f0}
+details.panel>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;font-weight:700;font-size:15px}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary small{font-weight:400;font-size:12px;color:var(--mut)}
+details.panel>summary::after{content:"＋";color:var(--brand);font-size:16px;margin-inline-start:6px}
+details.panel[open]>summary::after{content:"－"}
+details.panel>summary~*{padding:0 16px 14px}
+details.panel[open]{padding-bottom:6px}
+.dirtoggle{display:block;width:100%;margin:14px 0 4px;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:center}
+.dirtoggle:hover{border-color:var(--brand)}
+.dirtoggle::after{content:"⌄";display:inline-block;margin-inline-start:8px;color:var(--muted);transition:transform .2s}
+.dirtoggle[aria-expanded="true"]::after{transform:rotate(180deg)}
+/* ===== favorites strip ===== */
+.cfav{background:none;border:0;color:#7f93b0;font-size:15px;line-height:1;cursor:pointer;padding:2px 4px;border-radius:7px;font-family:inherit;flex:0 0 auto}
+.cfav[aria-pressed="true"]{color:#f2c86b}
+.cfav:hover{color:#f2c86b;background:rgba(242,200,107,.12)}
+.favstrip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.favstrip .lbl{font-size:12px;color:#9db2cf;font-weight:700}
+.favstrip button{font-family:inherit;font-size:12.5px;font-weight:700;color:#f2c86b;background:rgba(242,200,107,.08);border:1px solid rgba(242,200,107,.35);border-radius:999px;padding:6px 11px;cursor:pointer}
+.favstrip button:hover{background:rgba(242,200,107,.16)}
+.favstrip.recent .lbl{color:#7f93b0}
+.favstrip.recent button{color:#bfe9f4;background:rgba(47,216,234,.07);border-color:rgba(47,216,234,.3)}
+.favstrip.recent button:hover{background:rgba(47,216,234,.16)}
+.favstrip .clr{color:#9db2cf!important;background:none!important;border-color:rgba(120,190,255,.2)!important;font-weight:600!important}
+@media (max-width:560px){.tools .chip{font-size:11.5px;padding:6px 9px}}
+/* ===== spacing: clearance under the sticky header ===== */
+#view-markets .sec-head{padding-top:16px}
+#toTop{position:fixed;bottom:22px;left:16px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(47,216,234,.45);background:rgba(12,24,44,.94);color:#dff9fd;font-size:17px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:55;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#toTop.show{display:flex}
+#toTop:hover{border-color:#2fd8ea;color:#7fe3f0}
+@media (max-width:560px){#toTop{bottom:84px;width:40px;height:40px}}
+@media (max-width:560px){#stockChips{flex-wrap:wrap;overflow:visible;white-space:normal}#stockChips button{flex:0 0 auto}}
+.panel,.dhead,.view,.mkt-hero{scroll-margin-top:100px}
+/* ===== favorites ===== */
+.mcard .fav{margin-inline-start:auto;background:none;border:0;color:#7f93b0;font-size:19px;line-height:1;cursor:pointer;padding:2px 5px;border-radius:8px;font-family:inherit}
+.mcard .fav[aria-pressed="true"]{color:#f2c86b}
+.mcard .fav:hover{color:#f2c86b;background:rgba(242,200,107,.12)}
+.favbtn[aria-pressed="true"]{border-color:rgba(242,200,107,.55);color:#f2c86b}
+#favToggle.on{border-color:rgba(242,200,107,.55);color:#f2c86b}
+/* ===== share ===== */
+.shbtn{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:11px;cursor:pointer;font-family:inherit;font-weight:700;font-size:12.5px;color:#dff9fd;border:1px solid rgba(47,216,234,.42);background:rgba(47,216,234,.1);transition:.18s;white-space:nowrap;margin-inline-start:auto}
+.shbtn:hover{background:rgba(47,216,234,.2);border-color:#2fd8ea}
+.shbtn:active{transform:scale(.97)}
+.shbtn svg{flex:0 0 auto}
+.dnav .shbtn{margin-inline-start:0;font-size:12px;padding:7px 11px}
+@media (max-width:560px){.shbtn span{display:none}.dnav .shbtn{padding:8px 10px}.brand{order:1}#shareTop{order:2}.nav{order:3}}
+.spkcell{display:flex;align-items:center;gap:7px;direction:ltr}
+.chg7txt{font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:640px){.spkcell svg{width:56px;height:22px}.chg7txt{font-size:12px}}
+@media(max-width:430px){
+#cryptoChips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-items:center}
+#cryptoChips label.search{grid-column:1/-1}
+#cryptoChips .chip{padding:8px 3px;font-size:11.5px;text-align:center;white-space:nowrap}
+}
+.card-chg{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.card-chg .lbl{font-size:10.5px;font-style:normal;color:#8fa6c4;font-weight:600}
+/* مشاركة التوقع */
+#cdShare{position:fixed;inset:0;z-index:90;background:rgba(4,9,17,.92);display:flex;align-items:center;justify-content:center;padding:14px}
+#cdShare[hidden]{display:none}
+.cds-box{background:#0b1220;border:1px solid rgba(47,216,234,.3);border-radius:16px;padding:12px;max-width:520px;width:100%;max-height:94vh;overflow:auto}
+.cds-box img{width:100%;height:auto;border-radius:10px;display:block;background:#0a1120}
+.cds-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cds-actions button{flex:1;min-width:110px;border:1px solid rgba(47,216,234,.45);background:rgba(47,216,234,.12);color:#dff9fd;border-radius:10px;padding:10px;font-size:13px;cursor:pointer;font-family:inherit}
+.cds-actions button.ghost{background:transparent;border-color:rgba(255,255,255,.18);color:#9fb3cc}
+/* شارت صغير على الكارت */
+.fc-spark{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+.fc-spark svg{width:104px;height:30px;flex:0 0 auto}
+.fc-spark .lbl{font-size:11.5px;color:#8ba0bd}
+.fc-spark .chg{font-size:12.5px;font-weight:700}
+/* تنبيهات السعر */
+.cd-alert{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.cd-alert input{flex:1;min-width:120px;background:rgba(12,24,44,.9);border:1px solid rgba(47,216,234,.3);color:#e6f1ff;border-radius:10px;padding:9px 11px;font-size:14px;font-family:inherit}
+.cd-alert button{border:1px solid rgba(47,216,234,.4);background:rgba(12,24,44,.9);color:#cfe0f5;border-radius:10px;padding:9px 12px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.cd-alert button.up{border-color:rgba(75,227,164,.55);color:#9df0cd}
+.cd-alert button.down{border-color:rgba(255,154,165,.55);color:#ffc3ca}
+.cd-alist{display:flex;flex-direction:column;gap:7px}
+.cd-arow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(16,28,48,.75);border:1px solid rgba(47,216,234,.16);border-radius:11px;padding:8px 11px;font-size:12.5px;color:#cfe0f5}
+.cd-arow button{background:none;border:0;color:#ff9aa5;cursor:pointer;font-size:15px;line-height:1;font-family:inherit}
+#fcAlertBanner{position:fixed;inset-inline:12px;bottom:14px;z-index:80;background:#0f2a3a;border:1px solid rgba(47,216,234,.6);border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:13px;color:#dff9fd}
+#fcAlertBanner[hidden]{display:none}
+#fcAlertBanner button{background:rgba(47,216,234,.18);border:1px solid rgba(47,216,234,.5);color:#dff9fd;border-radius:9px;padding:6px 11px;font-size:12px;cursor:pointer;font-family:inherit}
+/* متابعتي */
+.fc-star{background:none;border:0;color:#f5c451;font-size:17px;line-height:1;cursor:pointer;padding:0 3px;font-family:inherit}
+.fc-star[aria-pressed="false"]{color:#3f5573}
+.fcsort{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.fcsort button{font-family:inherit;font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid rgba(127,227,240,.3);background:transparent;color:#9fb3cc;cursor:pointer}
+.fcsort button[aria-pressed="true"]{background:rgba(47,216,234,.16);border-color:rgba(47,216,234,.55);color:#dff9fd;font-weight:700}
+.fc-why{font-family:inherit;font-size:11.5px;padding:4px 10px;margin:6px 0 0;border-radius:999px;border:1px solid rgba(127,227,240,.28);background:transparent;color:#9fe0ff;cursor:pointer}
+.fc-why:hover{background:rgba(127,227,240,.12)}
+.hp{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.hp-text{flex:1 1 240px}
+.hp-go{flex:0 0 auto}
+.hp-row{font-size:15px;font-weight:700;color:#eaf4ff;line-height:1.7}
+.hp-sub{font-size:12.5px;color:#9fb3cc;margin-top:4px}
+.fchero-helpwrap{margin:8px 0 0}
+.fc-help{font-family:inherit;font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid rgba(127,227,240,.28);background:transparent;color:#9fe0ff;cursor:pointer}
+.fc-help:hover{background:rgba(127,227,240,.12)}
+.fc-help.primary{background:rgba(47,216,234,.16);border-color:rgba(47,216,234,.55);color:#dff9fd;font-weight:700}
+.fc-helpbox{margin-top:8px;font-size:12.5px;line-height:1.75;color:#b8cbe4;background:rgba(12,24,44,.6);border:1px solid rgba(127,227,240,.18);border-radius:12px;padding:10px 12px}
+.fc-watchbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+.fc-watchbar button{border:1px solid rgba(47,216,234,.35);background:rgba(12,24,44,.9);color:#cfe0f5;border-radius:999px;padding:6px 13px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.fc-watchbar button[aria-pressed="true"]{background:rgba(47,216,234,.16);border-color:rgba(47,216,234,.7);color:#dff9fd}
+.fc-watchbar .muted{font-size:11.5px;color:#7f93b0}
+/* صفحة تفاصيل العملة */
+#coinDet{position:fixed;inset:0;z-index:70;background:#080f1c;overflow-y:auto;padding:14px 14px 46px;direction:rtl}
+#coinDet[hidden]{display:none}
+.cd-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.cd-x{border:1px solid rgba(47,216,234,.4);background:rgba(12,24,44,.9);color:#dff9fd;border-radius:10px;padding:7px 13px;font-size:13px;cursor:pointer;font-family:inherit}
+.cd-name{font-size:16px;font-weight:700;color:#eaf4ff}
+.cd-line{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:2px}
+.cd-price{font-size:26px;font-weight:800;color:#eaf4ff}
+.cd-chg{font-size:13px;font-weight:700}
+.cd-chg.up{color:#31d0a5}.cd-chg.down{color:#ff6b81}
+.cd-chart{width:100%;height:190px;display:block;margin:8px 0 4px}
+.cd-legend{font-size:11px;color:#7f93b0;display:flex;gap:14px;margin-bottom:12px}
+.cd-legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-inline-end:5px}
+.cd-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.cd-cell{background:rgba(16,28,48,.75);border:1px solid rgba(47,216,234,.16);border-radius:12px;padding:9px 11px}
+.cd-k{font-size:11.5px;color:#8ba0bd}
+.cd-v{font-size:14px;color:#e6f1ff;font-weight:700;margin-top:3px}
+.cd-h{font-size:14px;color:#dff9fd;font-weight:700;margin:14px 0 8px}
+.fc-det{display:inline-block;font-size:11px;color:#2fd8ea;margin-top:6px}
+@media(min-width:760px){#coinDet{padding:18px max(18px,calc(50% - 430px)) 60px}.cd-grid{grid-template-columns:repeat(4,1fr)}}
+.top-signal{display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 0;padding:11px 13px;border-radius:12px;background:linear-gradient(90deg,rgba(47,216,234,.14),rgba(12,24,44,.5));border:1px solid rgba(47,216,234,.35);color:#dff6fb;font-size:12.5px;line-height:1.5;cursor:pointer;text-decoration:none}
+.top-signal b{color:#fff;font-weight:700}
+#topSignalTxt{flex:1 1 auto;min-width:0}
+.top-signal .ts-arrow{color:#2fd8ea;font-size:16px;line-height:1}
+.top-signal:hover{border-color:rgba(47,216,234,.6)}
+.fcprog{margin:6px 0 12px;font-size:12px;color:#8ba0bd}
+.fcprog[hidden]{display:none}
+.fcprog-bar{height:5px;border-radius:3px;background:rgba(47,216,234,.15);overflow:hidden;margin-bottom:6px}
+.fcprog-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fd8ea,#7ef0c8);transition:width .35s ease}
+.fc-new{display:inline-block;margin-inline-start:6px;font-size:10.5px;padding:2px 7px;border-radius:999px;background:rgba(255,195,107,.16);color:#ffc36b;border:1px solid rgba(255,195,107,.35);white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="topbar">
+<div class="wrap topbar-in">
+<div class="brand">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+<circle cx="17" cy="17" r="15.5" fill="none" stroke="#2fd8ea" stroke-opacity=".55" stroke-width="1.2"/>
+<ellipse cx="17" cy="17" rx="6.5" ry="15" fill="none" stroke="#2fd8ea" stroke-opacity=".4" stroke-width="1"/>
+<path d="M2 17h30" stroke="#2fd8ea" stroke-opacity=".4" stroke-width="1"/>
+<path d="M4 17 L10 17 L13 9 L17 25 L21 13 L24 17 L30 17" fill="none" stroke="#f2c86b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
+<div>نبض السوق
+<small>دليل بورصات العالم — مصادر رسمية، بدون توصيات</small>
+</div>
+</div>
+<nav class="nav" id="mainNav" role="tablist" aria-label="أقسام الموقع">
+<button role="tab" data-view="markets" aria-selected="true" type="button"><span class="t">الدول</span><span class="s">بورصات وأسهم</span></button>
+<button role="tab" data-view="fx" aria-selected="false" type="button"><span class="t">العملات</span><span class="s">دولار وجنيه</span></button>
+<button role="tab" data-view="crypto" aria-selected="false" type="button"><span class="t">العملات الرقمية</span><span class="s">بيتكوين وغيره</span></button>
+<button role="tab" data-view="news" aria-selected="false" type="button"><span class="t">الأخبار</span><span class="s">عناوين</span></button>
+<button role="tab" data-view="forecast" aria-selected="false" type="button"><span class="t">تنبؤ</span><span class="s">7 أيام</span></button>
+<button role="tab" data-view="about" aria-selected="false" type="button"><span class="t">المنهجية</span><span class="s">المصادر</span></button>
+</nav>
+<button class="shbtn" id="shareTop" type="button" aria-label="شارك الصفحة الحالية">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg>
+<span>شارك</span>
+</button>
+</div>
+</header>
+<main class="wrap view" id="view-crypto" hidden>
+<div id="demoBanner" role="alert">
+<span aria-hidden="true">⚠️</span>
+<span>وضع تجريبي: تعذّر الوصول إلى مصدر الأسعار الآن، والأرقام المعروضة ليست أسعارًا حقيقية.</span>
+</div>
+<div class="crypto-top" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 0 0">
+<span class="pill" id="freshness"><span class="dot" id="freshDot"></span><span id="freshText">جارٍ التحديث…</span></span>
+<button class="btn" id="refreshBtn" type="button" aria-label="تحديث أسعار العملات الآن">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+تحديث
+</button>
+</div>
+<section class="hero">
+<div>
+<h1>العملات الرقمية</h1>
+<p>أسعار العملات الرقمية بالدولار مع تغيّر آخر 24 ساعة وحركة آخر 7 أيام، تتحدّث تلقائيًا من مصدر بيانات عام مجاني.</p>
+<div class="badges">
+<span class="badge">للمتابعة فقط — مفيش تداول أو إيداع من الموقع</span>
+<span class="badge">مفيش توصيات شراء أو بيع</span>
+<span class="badge gold" id="sourceBadge">المصدر: CoinGecko</span>
+</div>
+</div>
+<div class="globe-box" aria-hidden="true">
+<svg width="300" height="300" viewBox="0 0 320 320">
+<defs>
+<radialGradient id="sphere" cx="42%" cy="35%" r="70%">
+<stop offset="0%" stop-color="#3ff0ff" stop-opacity=".95"/>
+<stop offset="55%" stop-color="#127fa8" stop-opacity=".75"/>
+<stop offset="100%" stop-color="#05233a" stop-opacity=".9"/>
+</radialGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#2fd8ea" stop-opacity=".38"/>
+<stop offset="100%" stop-color="#2fd8ea" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="160" cy="160" r="150" fill="url(#glow)"/>
+<circle cx="160" cy="160" r="96" fill="url(#sphere)"/>
+<ellipse cx="160" cy="160" rx="96" ry="34" fill="none" stroke="#bff6ff" stroke-opacity=".35" stroke-width="1.2"/>
+<ellipse cx="160" cy="160" rx="60" ry="96" fill="none" stroke="#bff6ff" stroke-opacity=".22" stroke-width="1.2"/>
+<ellipse cx="160" cy="160" rx="96" ry="70" fill="none" stroke="#bff6ff" stroke-opacity=".16" stroke-width="1.2"/>
+<g class="globe-orbit">
+<circle cx="160" cy="64" r="6" fill="#f2c86b"/>
+<circle cx="256" cy="160" r="4.5" fill="#9df7ff"/>
+</g>
+<g class="globe-orbit rev">
+<circle cx="64" cy="160" r="5" fill="#2fd8ea"/>
+<circle cx="208" cy="234" r="3.5" fill="#ffffff" opacity=".8"/>
+</g>
+<circle cx="160" cy="160" r="126" fill="none" stroke="#2fd8ea" stroke-opacity=".18" stroke-width="1"/>
+<circle cx="160" cy="160" r="148" fill="none" stroke="#2fd8ea" stroke-opacity=".1" stroke-width="1"/>
+</svg>
+</div>
+</section>
+<section class="stats" aria-label="إحصاءات السوق">
+<div class="stat">
+<h3>القيمة السوقية الإجمالية</h3>
+<div class="val" id="statCap">—</div>
+<div class="sub" id="statCapChg">&nbsp;</div>
+</div>
+<div class="stat">
+<h3>حجم التداول (24 ساعة)</h3>
+<div class="val" id="statVol">—</div>
+<div class="sub" id="statVolChg">&nbsp;</div>
+</div>
+<div class="stat">
+<h3>هيمنة البيتكوين</h3>
+<div class="val" id="statDom">—</div>
+<div class="sub muted" id="statDomSub">&nbsp;</div>
+</div>
+<div class="stat">
+<h3>عملات نشطة</h3>
+<div class="val" id="statActive">—</div>
+<div class="sub muted">على مستوى السوق كله</div>
+</div>
+</section>
+<div id="topSignal" class="top-signal" role="button" tabindex="0" aria-label="أقوى إشارة النهاردة — افتح تبويب التوقع">
+<span id="topSignalTxt"></span><span class="ts-arrow">‹</span>
+</div>
+<section aria-label="جدول الأسعار">
+<div class="favstrip recent" id="coinRecentStrip" hidden></div>
+<div class="section-head">
+<h2>أكبر العملات</h2>
+<span class="hint">اضغط على أي عملة لعرض حركة الأسبوع</span>
+<div class="tools" id="cryptoChips">
+<label class="search">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9db2cf" stroke-width="2.2" aria-hidden="true">
+<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+</svg>
+<input id="searchInput" type="search" placeholder="ابحث باسم العملة أو رمزها" aria-label="بحث">
+</label>
+<button class="chip" id="chipAll" type="button" aria-pressed="true">الكل</button>
+<button class="chip" id="chipGainers" type="button" aria-pressed="false">أعلى 24س</button>
+<button class="chip" id="chipLosers" type="button" aria-pressed="false">أدنى 24س</button>
+<button class="chip" id="chipW7" type="button" aria-pressed="false">أعلى 7 أيام</button>
+<button class="chip" id="chipFavs" type="button" aria-pressed="false">متابعتي (0)</button>
+</div>
+</div>
+<div class="table-wrap">
+<table id="marketTable">
+<thead>
+<tr>
+<th scope="col">#</th>
+<th scope="col">العملة</th>
+<th scope="col" data-sort="price">السعر (USD)</th>
+<th scope="col" data-sort="chg24">تغيّر 24س</th>
+<th scope="col" data-sort="chg7">حركة 7 أيام</th>
+<th scope="col" data-sort="chg30">تغيّر 30 يوم</th>
+<th scope="col" data-sort="mcap">القيمة السوقية</th>
+<th scope="col" data-sort="vol">حجم التداول</th>
+</tr>
+</thead>
+<tbody id="tableBody">
+<tr><td colspan="8" class="muted" style="padding:26px;text-align:center">جارٍ تحميل الأسعار…</td></tr>
+</tbody>
+</table>
+</div>
+<div class="cards" id="cardList"></div>
+</section>
+<footer>
+<div class="rows">
+<div>المصادر: <a id="sourceLink" href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> للعملات الرقمية (تحديث تلقائي كل 60 ثانية)، وويدجت TradingView للأسهم، وopen.er-api.com للعملات، وRSS للأخبار. كلها مصادر عامة، وكل رقم في الصفحة جنبه مصدره.</div>
+<div>تطوير: محمود أشرف</div>
+</div>
+<div class="notice">
+هذا الموقع للعرض والمتابعة فقط. لا يقدّم تداولًا أو شراءً أو بيعًا أو إيداعًا، ولا يحتفظ بأي أموال أو محافظ، ولا يطلب أي بيانات شخصية.
+الأسعار تأتي من مصدر خارجي وقد تتأخر أو تنقطع، وقد تختلف عن أسعار المنصات الفعلية. ليست نصيحة مالية.
+</div>
+</footer>
+</main>
+<!-- ===================== الأسهم (قسم الدول) ===================== -->
+<section class="view" id="view-markets">
+<div class="panel" id="homePulse" hidden>
+<h3><span>نبض النهاردة</span><small id="hpStamp">من آخر حساب للتوقعات</small></h3>
+<div id="hpBody" class="hp"></div>
+</div>
+<div class="sec-head">
+<div>
+<h1>أسهم</h1>
+<p class="sub">أسعار أسهم 30 سوقًا من ويدجت TradingView الرسمي. الـ22 سوقًا الباقية بصفحة لينكات رسمية، ودليل الـ52 سوقًا تحت.</p>
+<div class="badges"><span class="badge">للمتابعة فقط — مفيش تداول أو إيداع من الموقع</span><span class="badge">مفيش توصيات شراء أو بيع</span></div>
+</div>
+<div class="live ok" id="liveChip">ويدجت TradingView</div>
+</div>
+<div class="favstrip" id="favStrip" hidden></div>
+<div class="favstrip recent" id="recentStrip" hidden></div>
+<div class="panel" id="stockPanel">
+<h3><span>أسهم</span><small>أسعار من ويدجت TradingView الرسمي</small></h3>
+<div class="fchips" id="stockChips" style="margin-bottom:10px"></div>
+<div class="tvwrap" id="tapeWrap"></div>
+<div class="tvwrap" id="boardWrap" style="margin-top:10px"></div>
+<p class="note">الأرقام جوه ويدجت TradingView نفسه، وهي الطريقة المسموح بها لعرض بياناتهم في موقع عام. التغيير والتأخير زي ما المصدر بيعرضهم.</p>
+</div>
+<div class="mkt-counts" id="mktCounts"></div>
+<div id="movers" class="movers"></div>
+<div class="sec-sub">كل الأسواق <span>اضغط أي سوق تشوف أسهمه ومصدره الرسمي</span></div>
+<button class="dirtoggle" id="dirToggle" type="button" aria-expanded="false" aria-controls="dirBody">اعرض دليل الأسواق (52 سوق)</button>
+<div id="dirBody" hidden>
+<div class="mkt-tools">
+<input id="mktSearch" type="search" placeholder="ابحث باسم الدولة أو البورصة" aria-label="بحث في الأسواق">
+<div class="fchips" id="regionChips"></div>
+<button class="back" id="favToggle" type="button" aria-pressed="false" style="font-size:13px">متابعتي (0)</button>
+<button class="back" id="pxToggle" type="button" aria-pressed="false" style="font-size:13px">بأسعار فقط (30)</button>
+<button class="back" id="refreshQuotes" type="button" style="font-size:13px">تحديث</button>
+</div>
+<div class="mgrid" id="mktGrid"></div>
+<p class="note" id="mktNote"></p>
+</div>
+<div class="panel" id="exMapPanel">
+<h3><span>خريطة البورصات — مفتوح ولا مقفول دلوقتي</span><small id="exStamp">بتوقيت مصر</small></h3>
+<div class="exlegend"><span class="exdot open"></span> مفتوح الآن <span class="exdot shut"></span> مقفول</div>
+<div class="exnext" id="exNext"></div>
+<div id="exMap" class="exmap"></div>
+<p class="note" style="margin-top:10px">حالة كل بورصة بتتحسب لحظة العرض من المنطقة الزمنية الرسمية بتاعتها (بما فيها التوقيت الصيفي) ومترجمة لتوقيت مصر. المواعيد دي مواعيد التداول الرسمية المعلنة، ومش بتشمل العطل الرسمية ولا التوقفات الطارئة.</p>
+</div>
+</section>
+<!-- ===================== تفاصيل سوق ===================== -->
+<section class="view" id="view-country" hidden>
+<div class="dhead" id="dHead"></div>
+<div class="watchonly">للمتابعة فقط — مفيش تداول أو إيداع من الموقع، ومفيش توصيات شراء أو بيع. الأرقام للقراءة، والتنفيذ من البورصة أو وسيط مرخّص.</div>
+<div class="dgrid">
+<div>
+<div class="panel">
+<h3><span>الأسعار</span><small id="qSrc">TradingView</small></h3>
+<div id="quoteBox"></div>
+<p class="note" id="qNote" style="margin-top:10px"></p>
+</div>
+<details class="panel read" id="readWrap">
+<summary><span>إزاي تقرأ السوق</span><small>تعليمي، مش توصية</small></summary>
+<div id="readBox"></div>
+</details>
+</div>
+<div>
+<div class="panel">
+<h3><span>المصدر الرسمي</span><small>البورصة نفسها</small></h3>
+<div id="officialBox"></div>
+</div>
+<div class="panel" id="symPanel">
+<h3><span>أسهم السوق</span><small>لينك لكل سهم على TradingView</small></h3>
+<div id="symList"></div>
+<p class="note" style="margin-top:10px">كل لينك بيفتح صفحة السهم على TradingView في تاب جديد. دي لينكات للقراءة، مفيش أرقام من عندنا هنا.</p>
+</div>
+<div class="panel">
+<h3><span>الاقتصاد الكلي</span><small>البنك الدولي — مش بيانات بورصة</small></h3>
+<div class="macro" id="macro"></div>
+<p class="note" id="macroNote"></p>
+</div>
+<div class="disc" id="discBox">
+<strong>تنبيه:</strong> الأسعار معروضة للتتبّع والتعليم فقط، وقد تكون متأخرة عن السوق، وليست توصية بشراء أو بيع أو الاحتفاظ بأي ورقة مالية ولا توقيتًا للدخول أو الخروج. المصدر TradingView وليس البورصة، والسعر الرسمي والتنفيذ من البورصة أو وسيط مرخّص.
+</div>
+<div class="panel srcrow" id="srcRow"></div>
+</div>
+</div>
+<div class="panel" id="sibPanel" style="margin-top:14px">
+<h3><span>أسواق تانية في نفس المنطقة</span><small id="sibRegion"></small></h3>
+<div class="fchips" id="sibChips"></div>
+</div>
+</section>
+<!-- ===================== العملات ===================== -->
+<section class="view" id="view-fx" hidden>
+<div class="mkt-hero">
+<h1>قسم العملات — مقابل الجنيه والدولار</h1>
+<p>الجنيه المصري مقابل الدولار واليورو والريال والدرهم وغيرهم، والعملات الرئيسية. الأسعار مرجعية يومية من مصدر مجاني، مش سعر بنك أو صرافة، ومفيش رسوم أو هامش تحويل. كل رقم جنبه مصدره ووقت تحديث المصدر. للمتابعة فقط: مفيش تحويل أموال أو إيداع أو تداول عملات على الموقع.</p>
+</div>
+<div class="panel">
+<h3><span>أسعار العملات</span><small id="fxStamp">جارٍ التحميل…</small></h3>
+<div id="fxBox"><p class="note">جارٍ تحميل أسعار العملات…</p></div>
+<p class="note" id="fxNote"></p>
+<div class="conv">
+<h4>حاسبة تحويل سريعة</h4>
+<div class="convrow">
+<input id="fxAmt" type="number" inputmode="decimal" value="100" min="0" step="any" aria-label="المبلغ">
+<span class="convpairs">
+<select id="fxFrom" aria-label="من عملة"></select>
+<button class="swapbtn" id="fxSwap" type="button" aria-label="اعكس العملتين" title="اعكس العملتين">⇄</button>
+<span class="convto">إلى</span>
+<select id="fxTo" aria-label="إلى عملة"></select>
+</span>
+</div>
+<div class="convres" id="fxRes" aria-live="polite">—</div>
+<button class="copyres" id="fxCopy" type="button">نسخ النتيجة</button>
+<div class="fchips" id="fxQuick" style="margin-top:8px">
+<button type="button" data-amt="100">100</button>
+<button type="button" data-amt="1000">1,000</button>
+<button type="button" data-amt="10000">10,000</button>
+<button type="button" data-amt="100000">100,000</button>
+</div>
+<p class="note" style="margin:6px 0 0">الحساب بسعر مرجعي من نفس الجدول فوق، مش سعر بنك أو صرافة ومش سعر تنفيذ.</p>
+</div>
+<button class="back" id="fxRefresh" type="button" style="font-size:13px;margin-top:10px">تحديث أسعار العملات</button>
+</div>
+<div class="panel">
+<h3><span>إزاي نقرأ السعر</span><small>تعليمي، مش توصية</small></h3>
+<div class="read">
+<ul>
+<li><strong>معنى الرقم:</strong> كام جنيه مصري لكل وحدة واحدة من العملة الأجنبية، أو كام من العملة التانية لكل دولار في جدول العملات الرئيسية.</li>
+<li><strong>مش سعر تنفيذ:</strong> البنوك وشركات الصرافة بتضيف هامش ورسوم، فالسعر اللي بتقبضه أو تدفعه مختلف عن السعر المرجعي ده.</li>
+<li><strong>التحديث:</strong> المصدر بيحدّث مرة في اليوم تقريبًا، والتاريخ مكتوب فوق الجدول. مش سعر لحظي.</li>
+<li><strong>لو المصدر وقف:</strong> الصفحة بتقول إن الأسعار مش متاحة بدل ما تعرض رقم قديم.</li>
+</ul>
+</div>
+</div>
+</section>
+<!-- ===================== الأخبار ===================== -->
+<section class="view" id="view-news" hidden>
+<div class="mkt-hero">
+<h1>الأخبار والإفصاحات</h1>
+<p>الإفصاحات والأخبار الرسمية بتتنشر على موقع البورصة وجهة التنظيم. بنوصلك للمصادر الرسمية للأسواق الثلاثة الأولى مباشرة.</p>
+</div>
+<div class="panel">
+<h3><span>عناوين الأخبار</span><small id="newsStamp">من مصادر إخبارية عامة</small></h3>
+<div class="newstools">
+<input id="newsQ" type="search" placeholder="دوّر في العناوين: فايدة، دولار، ذهب" aria-label="بحث في العناوين">
+<span id="newsQCount" class="muted" style="font-size:12px"></span>
+</div>
+<div class="fchips" id="newsChips" style="margin-bottom:8px"></div>
+<div class="fchips" id="newsSrcChips" style="margin-bottom:8px"></div>
+<div class="fchips" id="newsFavChips" style="margin-bottom:10px"></div>
+<button class="back" id="newsRefresh" type="button" style="font-size:13px;margin-bottom:12px">تحديث العناوين</button>
+<div id="newsList" aria-live="polite"><p class="note">جارٍ تحميل العناوين…</p></div>
+</div>
+<p class="note">العناوين بتتحمّل من RSS الخاص بكل مصدر عبر rss2json، وكل عنوان بيفتح عند مصدره. دي أخبار عامة واقتصادية، مش إفصاحات بورصة، ومفيش تعديل على نصها. التصنيف (إيجابي/سلبي/محايد) آلي بكلمات مفتاحية في العنوان وسبب التصنيف مكتوب جنبه — مش تحليل ولا توصية. ولو العنوان مفيهوش كلمات دالة، مفيش تصنيف خالص — بنسيب العنوان من غير لافتة.</p>
+<div class="panel">
+<h3><span>المصادر الرسمية للأسواق الثلاثة الأولى</span><small>لينكات اتفتحت</small></h3>
+<div id="newsOfficial"></div>
+</div>
+</section>
+<!-- ===================== المنهجية ===================== -->
+<!-- ===================== تنبؤ ===================== -->
+<div id="coinDet" hidden role="dialog" aria-modal="true" aria-label="تفاصيل العملة"></div>
+<section class="view" id="view-forecast" hidden>
+<div class="mkt-hero">
+<h1>تنبؤ 7 أيام</h1>
+<p>لكل عملة رقمية كبيرة: التوقّع (صاعد / هابط / عرضي) لمدة 7 أيام، بنسبة نجاح تاريخية للقاعدة (ومعاها عدد الحالات والفترة) ومدى سعري متوقع، محسوبين من بيانات تاريخية حقيقية (شموع يومية من OKX، وCoinGecko احتياطي). تحت كل توقّع سطر «على أي أساس» فيه الأرقام اللي اتبنى عليها: الاتجاه، متوسط 20 و50 يوم، RSI، والزخم.</p>
+<div class="badges"><span class="badge">نسبة نجاح تاريخية — مش ضمان ومش توصية بشراء أو بيع</span><span class="badge">المصدر: OKX — أسعار تاريخية يومية (CoinGecko احتياطي)</span><span class="badge">نافذة البيانات: ٣٠٠ شمعة يومية للعملات · أزواج العملات حتى ٢٠٠ يوم حسب المتاح</span></div>
+</div>
+<div class="fchero" id="fcHero">
+<div class="fchero-top"><span id="fcHeroName">بيتكوين</span><span id="fcHeroPrice" class="fchero-price">—</span></div>
+<div class="fchero-call" id="fcHeroCall">جارٍ الحساب…</div>
+<div class="fchero-meta" id="fcHeroMeta">التوقع الأساسي خلال 7 أيام</div>
+<div class="fchero-helpwrap"><button class="fc-help primary" id="fcHeroOpen" type="button">افتح صفحة العملة ›</button> <button class="fc-help" id="fcRateHelp" type="button" aria-expanded="false" aria-controls="fcRateHelpBox">؟ إيه معنى الرقم ده</button><div class="fc-helpbox" id="fcRateHelpBox" hidden>نسبة النجاح التاريخية = نسبة المرات اللي السعر اتحرك فيها في نفس اتجاه الإشارة بعد المدة المذكورة، على كل الحالات اللي ظهرت فيها نفس الإشارة في آخر سنة. العدد والفترة اللي جنب النسبة هما العينة اللي اتحسبت عليها. الرقم ده مش معايرة على بيانات مستقبلية، ومش تنبؤ مضمون.</div></div>
+<div class="fchero-best" id="fcHeroBest"></div>
+<div class="fchero-hz" id="fcHeroHz"></div>
+<div class="fchero-chips" id="fcHeroChips"></div>
+<div class="fchero-note">الأرقام دي نسب نجاح تاريخية للقاعدة، مش تنبؤ مضمون — مش ضمان ومش توصية بشراء أو بيع.</div>
+</div>
+<div class="panel" id="fcAlertsPanel" hidden>
+<h3><span>تنبيهاتي</span><small>محفوظة على الجهاز ده — بتتحقق كل دقيقة طول ما الصفحة مفتوحة</small></h3>
+<div id="fcAlertsBox"></div>
+<p class="note" id="fcAlertsWhen" style="margin:8px 0 0"></p>
+</div>
+<div class="panel" id="fcBreadthPanel">
+<h3><span>ملخص السوق الآن</span><small id="fcBreadthStamp">بيتحسب من الكروت</small></h3>
+<div id="fcBreadth"><p class="note">بيتحسب لما الكروت تحمّل…</p></div>
+</div>
+<div class="panel" id="fcChatPanel">
+<h3><span>مساعد التنبؤ</span><small>اكتب اسم سوق وأنا أقولك التوقع</small></h3>
+<div id="fcLog" class="fclog" aria-live="polite">
+<div class="fcmsg bot">اكتب اسم السوق اللي عايز توقعه: بيتكوين، إيثيريوم، سولانا… وأنا أقولك التوقع والنسبة والمدى، وعلى أي أساس، وده توقع مش ضمان.</div>
+</div>
+<div class="fcask">
+<input id="fcAsk" type="text" placeholder="مثال: بيتكوين، BTC، سولانا" aria-label="اكتب اسم السوق">
+<button id="fcSend" type="button">اسأل</button>
+</div>
+<div class="fchips" id="fcSuggest" style="margin-top:8px"></div>
+<p class="note" style="margin-top:10px">المساعد ده مش ذكاء اصطناعي مدفوع: بيطابق اسم السوق بأسماء عربية وإنجليزية وأكواد، ويحسب التوقع بقواعد ثابتة من أسعار تاريخية حقيقية، فبيرد على طول ومجاني لأي زائر.</p>
+</div>
+<div class="panel">
+<h3><span>التوقعات</span><small id="fcStamp">جارٍ التحميل…</small></h3>
+<div class="fcsort" id="fcSort" role="group" aria-label="ترتيب التوقعات"><button type="button" data-sort="def" aria-pressed="true">الافتراضي</button><button type="button" data-sort="rate" aria-pressed="false">أعلى نسبة نجاح</button><button type="button" data-sort="vol" aria-pressed="false">الأكثر حركة</button></div>
+<div class="fc-watchbar" id="fcWatchBar" hidden></div>
+<div class="fcprog" id="fcProg" hidden><div class="fcprog-bar"><i></i></div><span></span></div>
+<div class="fcgrid" id="fcGrid"><p class="note">جارٍ تحميل البيانات التاريخية وحساب التوقعات…</p></div>
+<button class="back" id="fcRefresh" type="button" style="font-size:13px;margin-top:12px">حدّث التوقعات</button>
+<p class="note" style="margin-top:12px">في رقمين مختلفين ومتخلطوش: <b>نسبة النجاح التاريخية</b> = قد إيه نفس القاعدة (نفس إشارة المؤشرات) طلعت صح على أسعار فعلية في الفترة المكتوبة جنبها، ومعاها عدد الحالات. و<b>توافق المؤشرات (0–100)</b> = مقياس اتفاق مؤشرات النهاردة مع بعض، مش نسبة نجاح ولا احتمال. المدى السعري محسوب من تقلب السعر اليومي في آخر 30 يومًا. السوق بيتحرك بأخبار وأحداث مفيش مؤشر بيشوفها.</p>
+</div>
+<div class="panel" id="fcComparePanel">
+<h3><span>قارن سوقين</span><small>أداء نسبي آخر 90 يوم</small></h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+<select id="cmpA" aria-label="السوق الأول" style="flex:1;min-width:130px;background:rgba(12,24,44,.9);border:1px solid rgba(47,216,234,.3);color:#e6f1ff;border-radius:10px;padding:9px;font-family:inherit"></select>
+<select id="cmpB" aria-label="السوق التاني" style="flex:1;min-width:130px;background:rgba(12,24,44,.9);border:1px solid rgba(47,216,234,.3);color:#e6f1ff;border-radius:10px;padding:9px;font-family:inherit"></select>
+</div>
+<div id="cmpOut"><p class="note">اختار سوقين من القايمتين.</p></div>
+</div>
+<div class="panel" id="fcStrongPanel">
+<h3><span>إشارات قوية النهاردة</span><small id="fcStrongStamp">آخر حساب</small></h3>
+<div id="fcStrong"><p class="note">بيتحسب لما الكروت تحمّل…</p></div>
+</div>
+<div class="panel" id="fcIdxPanel">
+<h3><span>المؤشرات والبورصات</span><small>مفيش بيانات كافية للتنبؤ</small></h3>
+<div id="fcIdx"></div>
+<p class="note" style="margin-top:10px">مفيش مصدر مجاني بدون مفتاح بيسمح للصفحة تقرا تاريخ مؤشرات البورصات (EGX 30، تاسي، S&amp;P 500…)، فمفيش توقع لهم هنا — وده بدل ما نطلع أرقام من غير بيانات. الأسعار اللحظية للمؤشرات موجودة في ويدجت TradingView في تبويب الدول، والمصدر الرسمي لكل بورصة في صفحتها.</p>
+</div>
+<div class="panel" id="fcVolPanel">
+<h3><span>مؤشر تقلبات السوق</span><small id="fcVolStamp">بيتحسب من الكروت</small></h3>
+<div id="fcVol"></div>
+</div>
+<div class="panel" id="fcAccPanel">
+<h3><span>نسبة النجاح التاريخية على كل الأسواق</span><small>آخر سنة — محسوبة لكل سوق لوحده</small></h3>
+<div id="fcAcc"></div>
+</div>
+<div class="panel" id="fcCorrPanel">
+<h3><span>ارتباط الأسواق</span><small>بيرسون من نفس السلاسل اليومية</small></h3>
+<div id="fcCorr"></div>
+</div>
+</section>
+<section class="view" id="view-about" hidden>
+<div class="mkt-hero">
+<h1>المنهجية والتغطية</h1>
+<p>مصدر كل رقم على الموقع، وتأخيره، وإيه اللي مش موجود.</p>
+</div>
+<div class="panel" id="healthPanel">
+<h3><span>حالة المصادر الآن</span><small id="healthWhen">—</small></h3>
+<div id="healthBox"></div>
+<button class="back" id="healthRefresh" type="button" style="font-size:13px;margin-top:10px">اقرأ الحالة تاني</button>
+</div>
+<div class="panel" id="featPanel">
+<h3><span>إيه اللي الموقع بيعمله فعلًا</span><small>وإيه اللي بيحصل في المتصفح بس</small></h3>
+<div class="read">
+<ul>
+<li><b>متابعة (★):</b> تعلّم نجمة على أي عملة من تبويب «تنبؤ» أو من جدول العملات الرقمية، والقايمة واحدة في الاثنين. لو إشارة عملة في متابعتك اتغيّرت من آخر حساب، بتظهرلك في شريط المتابعة.</li>
+<li><b>تنبيه سعري:</b> تكتب السعر أو تدوس نسبة سريعة (−5% / +5%…)، والتنبيه بيتحقق كل دقيقة <b>طول ما الصفحة مفتوحة</b>. مفيش سيرفر بيبعتلك وانت قافل الموقع، فمتعتمدش عليه كمنبه موبايل.</li>
+<li><b>علامة «جديد» في الأخبار:</b> بتقارن وقت نشر كل عنوان بآخر مرة فتحت فيها تبويب الأخبار على نفس الجهاز.</li>
+<li><b>آخر عملات فتحتها:</b> شريط في تبويب العملات الرقمية يرجعك لأي عملة فتحت صفحتها.</li>
+<li><b>مشاركة التوقع:</b> صورة جاهزة فيها التوقع والنسبة وعدد الحالات وفترة العينة، تنزلها أو تبعتها.</li>
+<li><b>حفظ الإعدادات:</b> الترتيب اللي اخترته، قايمة المتابعة، آخر زوج عملات في الحاسبة — كلها محفوظة <b>على جهازك</b> في المتصفح. مفيش حسابات ولا تسجيل، ومفيش أي بيانات بتتبعت عنك.</li>
+</ul>
+</div>
+</div>
+<div class="about-grid">
+<div class="panel">
+<h3><span>مصادر كل قسم</span></h3>
+<div class="read">
+<ul>
+<li><strong>أسعار الأسهم والمؤشرات:</strong> ويدجت TradingView الرسمي المدمج في الصفحة، وهو الطريق المسموح به لعرض بياناتهم في موقع عام. الأرقام والتأخير بيتعرضوا زي ما المصدر بيعرضهم جوه الويدجت نفسه، والصفحة مش بتسحب أو تعيد نشر فيد خام.</li>
+<li><strong>لينك البورصة:</strong> الموقع الرسمي على صفحة كل سوق، للحصول على السعر الرسمي والتنفيذ.</li>
+<li><strong>الاقتصاد الكلي:</strong> البنك الدولي (بيانات مفتوحة)، أحدث سنة متاحة، سياق مش سعر.</li>
+<li><strong>العملات الرقمية:</strong> CoinGecko في تبويب منفصل.</li>
+<li><strong>أسعار العملات:</strong> open.er-api.com (أسعار مرجعية يومية)، ولو وقف بنستخدم currency-api على jsDelivr كاحتياطي. مكتوب فوق الجدول أي مصدر اشتغل ووقت تحديثه، والأرقام مرجعية مش أسعار بنك أو صرافة.</li>
+</ul>
+</div>
+</div>
+<div class="panel">
+<h3><span>إزاي بنحسب التوقع في تبويب «تنبؤ»</span></h3>
+<div class="read">
+<ul>
+<li><b>البيانات:</b> شموع يومية من OKX (٣٠٠ شمعة ≈ سنة) لكل عملة، وCoinGecko احتياطي لو OKX وقف. أزواج العملات بتيجي من currency-api عبر jsDelivr، والفترة المتاحة بتكبر لحد ٢٠٠ يوم كل مرة حد يفتح الصفحة.</li>
+<li><b>الإشارة:</b> صاعد / هابط / عرضي من مزيج: السعر مقابل متوسط ٢٠ و٥٠ يوم، RSI(14)، الزخم ٣٠ يوم، وMACD — ولازم أغلبهم يتفقوا.</li>
+<li><b>نسبة النجاح:</b> نفس القاعدة بتتقيّم على كل يوم في الفترة المتاحة، والرقم هو نسبة الحالات اللي القاعدة طلعت فيها صح. أقل من ١٥ حالة بنكتب «حالات قليلة»، وأقل من ٤٥٪ بنكتب «إشارة ضعيفة».</li>
+<li><b>المدى المتوقع:</b> السعر الحالي × تقلب آخر ٣٠ يوم × جذر المدة.</li>
+<li><b>الأعلى والأدنى والدعم والمقاومة وتوافق المؤشرات:</b> كلها محسوبة من إغلاقات الشموع اليومية، مش أعلى وأدنى لحظي جوه اليوم.</li>
+</ul>
+</div>
+</div>
+<div class="panel">
+<h3><span>متابعتي والتنبيهات</span></h3>
+<div class="read">
+<ul>
+<li>«متابعتي» والتنبيهات السعرية محفوظين على جهازك (localStorage) — مفيش حساب ومفيش إرسال لأي سيرفر.</li>
+<li>تنبيه السعر بيتحقق كل دقيقة طول ما الصفحة مفتوحة. مفيش سيرفر يبعتلك وانت قافل الموقع، فمتعتمدش عليه كمنبّه موبايل.</li>
+<li>لو وافقت على إشعارات المتصفح، التنبيه بيوصلك كإشعار كمان، وبيتشال لوحده بعد ما يضرب.</li>
+</ul>
+</div>
+</div>
+<div class="panel" style="grid-column:1/-1">
+<h3><span>حدود التغطية</span><small>حالة كل سوق كما ظهر في آخر تحميل</small></h3>
+<div id="covTable"></div>
+<p class="note" id="covNote"></p>
+</div>
+<div class="panel">
+<h3><span>إيه اللي مش موجود</span></h3>
+<div class="read">
+<ul>
+<li>الأسعار جوه ويدجت TradingView مش من البورصة مباشرة، وممكن تكون متأخرة حسب كل سوق؛ السعر الرسمي والتنفيذ من البورصة أو وسيط مرخّص.</li>
+<li>أسواق بدون أسهم معروضة بتظهر بمؤشرها فقط، وأسواق بدون أي بيانات بتظهر بحالتها بوضوح.</li>
+<li>الأخبار في تبويب «الأخبار» عناوين عامة واقتصادية من RSS: BBC عربي والجزيرة بالعربي، وCNBC وSky News وWSJ وInvesting.com وArab News بالإنجليزي. مفيش خلاصات عربية اقتصادية متاحة من غير تسجيل، فالتغطية الاقتصادية العربية أقل من الإنجليزية.</li><li>قوائم الأسهم لكل سوق هي أعلى 10 شركات بقيمة سوقية حسب نفس المصدر، والأسهم اللي ملهاش سعر بتتشال من الجدول ومن العدّاد.</li>
+</ul>
+</div>
+</div>
+<div class="panel">
+<h3><span>اللي مش بنعمله</span></h3>
+<div class="read">
+<ul>
+<li>مفيش شراء أو بيع أو تنفيذ أوامر أو ربط محفظة.</li>
+<li>مفيش توصيات "اشتري" أو "بيع" ولا توقيت دخول وخروج.</li>
+<li>مفيش توصيات دخول أو خروج ومفيش نسب «احتمال» مخترعة: الرقم اللي في تبويب «تنبؤ» هو <b>نسبة نجاح تاريخية</b> لنفس القاعدة على أسعار حقيقية، ومكتوب جنبه عدد الحالات والفترة اللي اتحسبت عليها. الرقم التاني «توافق المؤشرات» مقياس منفصل لاتفاق المؤشرات الحالية، ومش نسبة نجاح.</li>
+<li>مفيش حسابات ولا تسجيل دخول ولا بيانات شخصية.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app-1.js"></script>
+
+<script src="app-2.js"></script>
+<button id="toTop" type="button" aria-label="رجوع لأعلى الصفحة" title="رجوع لأعلى">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+</button>
+<script src="app-3.js"></script>
+
+<script src="app-4.js"></script>
+</body>
+</html>
