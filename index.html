@@ -3997,13 +3997,26 @@ var st = $("fcStrongStamp");
 if (st) st.textContent = "آخر حساب: " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
 topSignalFill(up, down);
 }
+function fcVal(id) {
+var v = coinCacheGet(id);
+if (v) return v;
+try {
+var cache = readCacheAny();
+if (cache && cache.list) {
+for (var k = 0; k < cache.list.length; k++) {
+if (cache.list[k] && cache.list[k].c && cache.list[k].c[0] === id && cache.list[k].a) return cache.list[k].a;
+}
+}
+} catch (e) {}
+return null;
+}
 function fcBreadth() {
 var above = 0, rated = 0;
 try {
 COINS.forEach(function (c) {
-var v = coinCacheGet(c[0]); if (!v || !v.hs) return;
+var v = fcVal(c[0]); if (!v || !v.hs) return;
 var h7 = v.hs.filter(function (q) { return q.h === 7; })[0];
-if (!h7 || h7.rate == null || h7.n < 15) return;
+if (!h7 || h7.rate == null) return;
 rated++;
 if (h7.rate >= 0.6) above++;
 });
@@ -4021,7 +4034,7 @@ cand.sort(function (a, b) { return b.r.rate - a.r.rate; });
 var t = cand[0];
 var br = fcBreadth();
 txt.innerHTML = "أقوى إشارة النهاردة: <b>" + t.r.c[1] + "</b> " + t.dir + ' · نجاح تاريخي <bdi dir="ltr">' + Math.round(t.r.rate * 100) + "%</bdi> على " + t.r.cases + " حالة" +
-(br.rated >= 3 ? " · <b>" + br.above + "</b> من " + br.rated + " عملة نسبة نجاحها فوق 60%" : "");
+(br.rated >= 3 ? " · <b>" + br.above + "</b> من " + br.rated + " عملة نسبة نجاحها التاريخية فوق 60%" : "");
 el.style.display = "flex";
 }
 var __tsAt = 0;
@@ -4513,14 +4526,7 @@ return null;
 }
 var btc = val("bitcoin");
 if (!btc && !cache) { wrap.hidden = true; return; }
-var rated = 0, above = 0;
-COINS.forEach(function (z) {
-var v = val(z[0]); if (!v || !v.hs) return;
-var h7 = v.hs.filter(function (q) { return q.h === 7; })[0];
-if (!h7 || h7.rate == null) return;
-rated++;
-if (h7.rate >= 0.6) above++;
-});
+var brd = fcBreadth(), rated = brd.rated, above = brd.above;
 var lb = btc ? (btc.call === "up" ? "صاعد" : (btc.call === "down" ? "هابط" : "عرضي")) : "";
 var acc = (btc && btc.rate != null) ? "نجاح تاريخي " + Math.round(btc.rate * 100) + "% · " + btc.hs[1].n + " حالة" + (window.__shWin && window.__shWin(btc.hs[1]) ? " (" + window.__shWin(btc.hs[1]) + ")" : "") : "";
 var head = btc ? ("Bitcoin " + lb + (acc ? " · " + acc : "")) : "";
