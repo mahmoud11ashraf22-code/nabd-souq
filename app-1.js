@@ -299,7 +299,8 @@ var chart = pts.length > 1
 : '<div class="muted" style="font-size:12.5px">لا تتوفر بيانات حركة لهذه العملة من المصدر الحالي.</div>';
 return '<div class="chart-box"><div><h4>' + esc(c.name) + ' — آخر 7 أيام</h4><div class="meta">' +
 (state.demo ? "بيانات تجريبية للعرض فقط" : "المصدر: " + esc(state.source)) + '</div>' + chart +
-(pts.length > 1 ? '<p class="note" style="margin:6px 0 0;font-size:11.5px">أعلى وأدنى 7 أيام محسوبين من سلسلة الأسعار الأسبوعية اللي المصدر بيبعتها، مش من إغلاق يومي رسمي.</p>' : '') + '</div>' +
+(pts.length > 1 ? '<p class="note" style="margin:6px 0 0;font-size:11.5px">أعلى وأدنى 7 أيام محسوبين من سلسلة الأسعار الأسبوعية اللي المصدر بيبعتها، مش من إغلاق يومي رسمي.</p>' : '') +
+(egpRate ? '<p class="note" style="margin:4px 0 0;font-size:11.5px">سعر الجنيه محسوب من سعر الدولار المرجعي اللي بنستخدمه في تبويب «العملات» — تحويل حسابي، مش سعر بنك ولا صرافة.</p>' : '') + '</div>' +
 '<div class="facts">' +
 '<div><span class="muted">أعلى 7 أيام</span><b>' + (hi7 == null ? "—" : fmtPrice(hi7)) + '</b></div>' +
 '<div><span class="muted">أدنى 7 أيام</span><b>' + (lo7 == null ? "—" : fmtPrice(lo7)) + '</b></div>' +
