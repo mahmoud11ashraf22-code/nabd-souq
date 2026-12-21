@@ -3358,9 +3358,16 @@ var bar = $("fcWatchBar"); if (!bar) return;
 var n = watchGet().length;
 bar.hidden = n === 0 && !onlyWatched;
 if (bar.hidden) { bar.innerHTML = ""; return; }
+var watched = watchGet(), wpairs = [];
+try {
+wpairs = (window.__changedPairs || []).filter(function (p) { return watched.indexOf(p.id) >= 0; });
+} catch (e) { wpairs = []; }
+function dirWord(k) { return k === "up" ? "صاعد" : (k === "down" ? "هابط" : "عرضي"); }
 bar.innerHTML = '<button type="button" id="fcWatchOnly" aria-pressed="' + (onlyWatched ? "true" : "false") + '">' +
 (onlyWatched ? "عرض كل الأسواق" : "متابعتي (" + n + ")") + "</button>" +
-'<span class="muted">' + (n ? "اضغط ★ على أي كارت تضيفه أو تشيله — محفوظة على الجهاز ده" : "لسه مفيش حاجة في متابعتي — اضغط ☆ على أي كارت") + "</span>";
+(wpairs.length
+? '<span class="fc-new">إشارة متابعتك اتغيّرت: ' + wpairs.slice(0, 3).map(function (p) { return p.name + " (كان " + dirWord(p.prev) + ")"; }).join(" · ") + (wpairs.length > 3 ? " +" + (wpairs.length - 3) : "") + "</span>"
+: '<span class="muted">' + (n ? "اضغط ★ على أي كارت تضيفه أو تشيله — محفوظة على الجهاز ده" : "لسه مفيش حاجة في متابعتي — اضغط ☆ على أي كارت") + "</span>");
 var b = $("fcWatchOnly");
 if (b) b.addEventListener("click", function () {
 onlyWatched = !onlyWatched;
@@ -3525,17 +3532,19 @@ return cardHTML(x.c, x.a, x.stale, x.at);
 }).join("");
 } catch (e) {}
 try {
-var chNames = [], prevKnown = 0;
+var chNames = [], chPairs = [], prevKnown = 0;
 COINS.forEach(function (z) {
 var x = map[z[0]];
 if (!x || !x.a || !x.a.call) return;
 var pc = prevCall(z[0]);
-if (pc) { prevKnown++; if (pc !== x.a.call) chNames.push(z[1]); }
+if (pc) { prevKnown++; if (pc !== x.a.call) { chNames.push(z[1]); chPairs.push({ id: z[0], name: z[1], prev: pc }); } }
 });
 window.__changedNow = chNames;
+window.__changedPairs = chPairs;
 window.__prevKnown = prevKnown;
-} catch (e) { window.__changedNow = []; window.__prevKnown = 0; }
+} catch (e) { window.__changedNow = []; window.__changedPairs = []; window.__prevKnown = 0; }
 try { saveCalls(list); } catch (e) {}
+try { renderWatchBar(); } catch (e) {}
 }
 function stamp(txt) { var s = $("fcStamp"); if (s) s.textContent = txt; }
 function readCacheAny() {
