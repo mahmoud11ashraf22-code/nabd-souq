@@ -682,6 +682,70 @@ staleNote +
 '<div class="fc-note">نسبة النجاح = نجاح نفس القاعدة على أسعار آخر سنة (' + (a.bars || "—") + ' شمعة يومية من OKX)، محسوبة بتقييم كل يوم (حالات متداخلة)' + (fcWin(a.hs[1]) ? " · فترة العينة: " + fcWin(a.hs[1]) : "") + '. نسبة نجاح تاريخية، مش ضمان ومش توصية بشراء أو بيع.</div>' +
 "</article>";
 }
+function renderFcTable(order, map) {
+var tb = $("fcTableBody"); if (!tb) return;
+tb.innerHTML = order.map(function (c) {
+var x = map[c[0]];
+var name = '<td><span class="fct-coin">' + c[1] + ' <span class="fct-sym">' + c[2] + "</span></span></td>";
+if (!x || !x.a) {
+return '<tr data-coin="' + c[0] + '" role="button" tabindex="0" aria-label="' + c[1] + ' — مفيش بيانات كافية">' + name +
+'<td colspan="6" class="muted">مفيش بيانات كافية للتنبؤ</td></tr>';
+}
+var a = x.a;
+var label = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
+var cls = a.call === "up" ? "up" : (a.call === "down" ? "down" : "flat");
+var hs = (a.hs && a.hs[1]) ? a.hs[1] : null;
+var n = (hs && hs.n != null) ? hs.n : null;
+var rateTxt, lowMark = "";
+if (a.rate != null && n != null && n >= 15) {
+rateTxt = Math.round(a.rate * 100) + "%";
+if (a.rate < 0.45) lowMark = ' <span class="fct-low">إشارة ضعيفة</span>';
+} else { rateTxt = '<span class="muted" style="font-size:11.5px">حالات قليلة</span>'; }
+var win = "";
+try { win = hs ? fcWin(hs) : ""; } catch (e) { win = ""; }
+return '<tr data-coin="' + c[0] + '" role="button" tabindex="0" aria-label="' + c[1] + ' — ' + label + '، تفاصيل العملة">' +
+name +
+'<td><span class="fct-pill ' + cls + '">' + label + "</span></td>" +
+'<td class="fct-num">' + rateTxt + lowMark + "</td>" +
+'<td class="fct-num">' + (n != null ? n : "—") + "</td>" +
+'<td class="fct-sm" style="font-size:11.5px;color:#8ba0bd">' + (win || "—") + "</td>" +
+'<td class="fct-num">' + (a.trend != null ? a.trend + "/100" : "—") + "</td>" +
+'<td class="fct-num fct-sm">' + (a.lo != null && a.hi != null ? fmtUsd(a.lo) + " – " + fmtUsd(a.hi) : "—") + "</td>" +
+"</tr>";
+}).join("");
+}
+function bindFcView() {
+var box = $("fcView"); if (!box || box.dataset.done) return;
+box.dataset.done = "1";
+var wrap = $("fcTableWrap"), grid = $("fcGrid"), note = $("fcTableNote");
+function apply(v) {
+var table = v === "table";
+if (wrap) wrap.hidden = !table;
+if (note) note.hidden = !table;
+if (grid) grid.hidden = table;
+Array.prototype.forEach.call(box.querySelectorAll("[data-view]"), function (b) {
+b.setAttribute("aria-pressed", String(b.getAttribute("data-view") === v));
+});
+try { localStorage.setItem("nabd.fcview", v); } catch (e) {}
+}
+var cur = "cards"; try { cur = localStorage.getItem("nabd.fcview") || "cards"; } catch (e) {}
+apply(cur);
+box.addEventListener("click", function (e) {
+var b = e.target.closest ? e.target.closest("[data-view]") : null;
+if (b) apply(b.getAttribute("data-view"));
+});
+if (wrap) {
+wrap.addEventListener("click", function (e) {
+var el = e.target && e.target.closest ? e.target.closest("[data-coin]") : null;
+if (el) openCoin(el.getAttribute("data-coin"));
+});
+wrap.addEventListener("keydown", function (e) {
+if (e.key !== "Enter" && e.key !== " ") return;
+var el = e.target && e.target.closest ? e.target.closest("[data-coin]") : null;
+if (el) { e.preventDefault(); openCoin(el.getAttribute("data-coin")); }
+});
+}
+}
 var sortMode = (function () { try { return localStorage.getItem("nabd.fcsort") || "def"; } catch (e) { return "def"; } })();
 function bindSort() {
 var box = $("fcSort"); if (!box || box.dataset.done) return;
@@ -754,6 +818,8 @@ return '<article class="fc fc-sk"><div class="fc-top"><span>' + c[1] +
 return cardHTML(x.c, x.a, x.stale, x.at);
 }).join("");
 } catch (e) {}
+try { renderFcTable(order, map); } catch (e) {}
+try { bindFcView(); } catch (e) {}
 try {
 var chNames = [], chPairs = [], prevKnown = 0;
 COINS.forEach(function (z) {
