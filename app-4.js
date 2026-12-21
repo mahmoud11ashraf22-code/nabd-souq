@@ -478,6 +478,20 @@ var q = String(raw || "").trim();
 if (!q) return;
 log(esc(q), "me");
 var nq = norm(q);
+if (/أخبار|اخبار|news/i.test(q) && window.__newsFor) {
+var hit = null;
+try { hit = resolve(String(q).replace(/أخبار|اخبار|news/gi, " ")); } catch (e) { hit = null; }
+var terms = [], label = "";
+if (hit && hit.type === "coin" && COINS[hit.id]) { terms = [COINS[hit.id][0], COINS[hit.id][1]]; label = "«" + coinName(hit.id) + "»"; }
+var items = null;
+try { items = window.__newsFor(terms.concat(["بيتكوين", "العملات الرقمية", "كريبتو", "crypto", "bitcoin"]), 3); } catch (e) { items = null; }
+if (items == null) { log("الأخبار لسه ماوصلتش — افتح تبويب «الأخبار» مرة واحدة وأنا هجبلك العناوين.", "bot"); return; }
+if (!items.length) { log("مفيش عناوين" + (label ? " عن " + label : "") + " في آخر قائمة أخبار من المصادر اللي عندنا دلوقتي.", "bot"); return; }
+log((label ? "آخر العناوين اللي فيها " + label + ":" : "آخر عناوين سوق العملات الرقمية:") + "<br>" +
+items.map(function (it) { return "• <a href=\"" + esc(it.url) + "\" target=\"_blank\" rel=\"noopener\">" + esc(it.title) + "</a> <span class='fcnb'>" + esc(it.src) + " • " + esc(it.when) + "</span>"; }).join("<br>") +
+"<br><span class='fcnb'>عناوين من مصادر عامة، مش توصية بشراء أو بيع.</span>", "bot");
+return;
+}
 if (nq.indexOf("السلامعليكم") === 0 || nq === "سلام" || nq === "هاي" || nq === "هلا" || nq === "مرحبا" ||
 nq.indexOf("ازيك") === 0 || nq.indexOf("ايزيك") === 0 || nq.indexOf("اهلا") === 0 || nq === "hello" || nq === "hi" || nq === "hey") {
 log("وعليكم السلام 👋 أنا مساعد «نبض السوق». اكتب اسم سوق وأنا أقولك التوقع على ٢٤ ساعة و٧ أيام و٣٠ يوم، مع نسبة نجاح تاريخية وأساس الحساب.<br>مثال: <b>بيتكوين</b> أو <b>الدولار</b> أو <b>أقوى صاعد</b> أو <b>سعر BTC</b>.", "bot");
