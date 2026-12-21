@@ -4538,6 +4538,10 @@ hzRows(a) +
 '<button type="button" class="up" id="cdAlertUp">نبّهني لو طلع فوقه</button>' +
 '<button type="button" class="down" id="cdAlertDown">نبّهني لو نزل تحته</button>' +
 '</div>' +
+'<div class="fchips" id="cdAlertPct" style="margin:6px 0 0" aria-label="نسب سريعة لسعر التنبيه">' +
+'<button type="button" data-pct="-10">−10%</button><button type="button" data-pct="-5">−5%</button><button type="button" data-pct="-3">−3%</button>' +
+'<button type="button" data-pct="3">+3%</button><button type="button" data-pct="5">+5%</button><button type="button" data-pct="10">+10%</button>' +
+'</div>' +
 '<div class="cd-alist" id="cdAlertList" data-coin="' + id + '"></div>' +
 '<p class="note" style="margin:8px 0 0">التنبيه بيتحقق كل دقيقة طول ما الصفحة مفتوحة، وبيوصلك إشعار في المتصفح لو وافقت على الإشعارات. مفيش سيرفر بيبعتلك وانت قافل الموقع، فمتعتبرهوش منبه موبايل.</p>' +
 '<div style="margin-top:12px"><button type="button" id="cdShareBtn" style="border:1px solid rgba(47,216,234,.45);background:rgba(47,216,234,.12);color:#dff9fd;border-radius:10px;padding:8px 13px;font-size:13px;cursor:pointer;font-family:inherit">📤 شارك التوقع</button> <button class="fc-star" type="button" id="cdStar" data-star="' + id + '" aria-pressed="' + (onW2 ? "true" : "false") + '" style="font-size:15px">' + (onW2 ? "★" : "☆") + '</button> <span style="font-size:12.5px;color:#8ba0bd">' + (onW2 ? "في متابعتي" : "ضيف لمتابعتي") + "</span></div>" +
@@ -4561,6 +4565,19 @@ inp.value = "";
 renderAlertList();
 showAlertBanner("تم حفظ التنبيه: " + (dir === "above" ? "فوق " : "تحت ") + fmtNum(v));
 }
+var pctBox = $("cdAlertPct");
+if (pctBox) Array.prototype.forEach.call(pctBox.querySelectorAll("[data-pct]"), function (b2) {
+b2.addEventListener("click", function () {
+var pc2 = parseFloat(b2.getAttribute("data-pct"));
+if (!isFinite(pc2)) return;
+var np = a.price * (1 + pc2 / 100);
+var txt2 = np >= 100 ? np.toFixed(0) : (np >= 1 ? np.toFixed(2) : np.toFixed(6));
+txt2 = txt2.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+var inp2 = $("cdAlertPrice");
+if (inp2) { inp2.value = txt2; inp2.focus(); inp2.style.borderColor = ""; }
+showAlertBanner((pc2 > 0 ? "فوق السعر الحالي بـ" : "تحت السعر الحالي بـ") + Math.abs(pc2) + "% = " + txt2 + " — دوس «نبّهني لو " + (pc2 > 0 ? "طلع فوقه" : "نزل تحته") + "».");
+});
+});
 var bu = $("cdAlertUp"), bd = $("cdAlertDown");
 if (bu) bu.addEventListener("click", function () { bindAlert("above"); });
 if (bd) bd.addEventListener("click", function () { bindAlert("below"); });
