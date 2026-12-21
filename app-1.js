@@ -100,11 +100,25 @@ return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio
 '<path d="' + d + ' L' + w + ' ' + h + ' L0 ' + h + ' Z" fill="url(#' + id + ')"/>' +
 '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 }
+var freshKind = "live";
 function setFreshness(kind, text){
 var dot = $("freshDot");
+freshKind = kind;
 dot.className = "dot" + (kind === "demo" ? " demo" : (kind === "stale" ? " stale" : ""));
 $("freshText").textContent = text;
 }
+function freshnessAge(){
+try {
+if (freshKind !== "live") return;
+if (typeof state === "undefined" || !state.lastAt) return;
+var mins = Math.floor((Date.now() - state.lastAt) / 60000);
+if (mins < 2) return;
+var el = $("freshText"); if (!el) return;
+var base = (el.textContent || "").split(" · من ")[0];
+el.textContent = base + " · من " + mins + " دقيقة";
+} catch (e) {}
+}
+setInterval(freshnessAge, 30000);
 function toast(msg){
 var t = $("toast");
 t.textContent = msg; t.classList.add("show");
