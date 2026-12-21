@@ -699,6 +699,31 @@ var on = tableSort && tableSort.key === k;
 th.setAttribute("aria-sort", on ? (tableSort.dir === "asc" ? "ascending" : "descending") : "none");
 });
 }
+var fcCur = (function () { try { return localStorage.getItem("nabd.fccur") === "egp" ? "egp" : "usd"; } catch (e) { return "usd"; } })();
+var fcEgp = null, fcEgpAt = 0;
+(function () {
+try { var c = JSON.parse(localStorage.getItem("nabd.egprate") || "null"); if (c && c.r > 1) { fcEgp = c.r; fcEgpAt = c.at || 0; } } catch (e) {}
+})();
+function fcEgpFetch(cb) {
+if (fcEgp && Date.now() - fcEgpAt < 86400000) { if (cb) cb(); return; }
+fetch("https://open.er-api.com/v6/latest/USD").then(function (r) { return r.json(); }).then(function (j) {
+var r = j && j.rates && j.rates.EGP;
+if (r) { fcEgp = r; fcEgpAt = Date.now(); try { localStorage.setItem("nabd.egprate", JSON.stringify({ r: r, at: fcEgpAt })); } catch (e) {} }
+if (cb) cb();
+}).catch(function () { if (cb) cb(); });
+}
+function fcMoney(v) {
+if (v === "" || v == null || isNaN(v)) return "—";
+var n = Number(v);
+if (fcCur === "egp") {
+if (!fcEgp) return "…";
+var e = n * fcEgp;
+if (e >= 1000) return Math.round(e).toLocaleString("en-US") + " ج.م";
+if (e >= 1) return e.toFixed(2) + " ج.م";
+return e.toFixed(4) + " ج.م";
+}
+return fmtUsd(n);
+}
 function renderFcTable(order, map) {
 var tb = $("fcTableBody"); if (!tb) return;
 window.__fcLast = { order: order, map: map };
@@ -752,7 +777,7 @@ return '<tr data-coin="' + r.id + '" role="button" tabindex="0" aria-label="' + 
 '<td class="fct-num">' + (r.n !== "" ? r.n : "—") + '</td>' +
 '<td class="fct-sm" style="font-size:11.5px;color:#8ba0bd">' + (r.win || "—") + '</td>' +
 '<td class="fct-num">' + (r.trend !== "" ? r.trend + "/100" : "—") + '</td>' +
-'<td class="fct-num fct-sm">' + (r.lo !== "" && r.hi !== "" ? fmtUsd(r.lo) + " – " + fmtUsd(r.hi) : "—") + '</td>' +
+'<td class="fct-num fct-sm">' + (r.lo !== "" && r.hi !== "" ? fcMoney(r.lo) + " – " + fcMoney(r.hi) : "—") + '</td>' +
 '</tr>';
 }).join("");
 try { markFcHeads(); } catch (e) {}
@@ -845,6 +870,45 @@ th.addEventListener("click", go);
 th.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
 });
 try { markFcHeads(); } catch (e) {}
+} catch (e) {}
+try {
+var curBtn = document.querySelector("#fcView [data-cur]");
+if (!curBtn) {
+curBtn = document.createElement("button");
+curBtn.type = "button";
+curBtn.setAttribute("data-cur", "1");
+box.appendChild(curBtn);
+}
+var note = document.getElementById("fcCurNote");
+if (!note) {
+note = document.createElement("p");
+note.id = "fcCurNote";
+note.className = "note";
+note.style.margin = "8px 0 0";
+note.hidden = true;
+if (wrap && wrap.parentNode) wrap.parentNode.insertBefore(note, wrap.nextSibling);
+}
+function paintCur() {
+curBtn.textContent = fcCur === "egp" ? "جنيه مصري ✓" : "جنيه مصري";
+curBtn.setAttribute("aria-pressed", String(fcCur === "egp"));
+if (fcCur === "egp") {
+note.hidden = false;
+note.textContent = fcEgp
+? "المدى محوّل بالجنيه بسعر " + Number(fcEgp).toFixed(2) + " جنيه للدولار (open.er-api.com) — رقم مرجعي يومي، مش سعر بنك، والتحويل بيتم في المتصفح."
+: "بجيب سعر الدولار بالجنيه… المدى هيتحوّل أول ما يوصل.";
+} else {
+note.hidden = true;
+}
+}
+curBtn.addEventListener("click", function () {
+fcCur = (fcCur === "egp") ? "usd" : "egp";
+try { localStorage.setItem("nabd.fccur", fcCur); } catch (e) {}
+paintCur();
+if (fcCur === "egp") fcEgpFetch(function () { paintCur(); if (window.__fcLast) { try { renderFcTable(window.__fcLast.order, window.__fcLast.map); } catch (e) {} } });
+if (window.__fcLast) { try { renderFcTable(window.__fcLast.order, window.__fcLast.map); } catch (e) {} }
+});
+paintCur();
+if (fcCur === "egp") fcEgpFetch(function () { paintCur(); if (window.__fcLast) { try { renderFcTable(window.__fcLast.order, window.__fcLast.map); } catch (e) {} } });
 } catch (e) {}
 }
 var sortMode = (function () { try { return localStorage.getItem("nabd.fcsort") || "def"; } catch (e) { return "def"; } })();
