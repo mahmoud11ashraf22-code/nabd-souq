@@ -463,11 +463,12 @@ return nm + " وصل " + fmtUsd(f.now) + " (" + (f.al.dir === "above" ? "فوق"
 showAlertBanner("🔔 تنبيه السعر: " + msg);
 try {
 if (document.hidden) {
+window.__titlePrev = document.title;
 document.title = "🔔 " + fired.length + " تنبيه سعر اشتغل — نبض السوق";
 if (!window.__titleWatch) {
 window.__titleWatch = true;
 document.addEventListener("visibilitychange", function () {
-if (!document.hidden) document.title = "نبض السوق — أسعار وتوقعات الأسواق";
+if (!document.hidden) document.title = window.__titlePrev || "نبض السوق — أسعار وتوقعات الأسواق";
 });
 }
 }
