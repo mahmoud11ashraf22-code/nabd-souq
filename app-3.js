@@ -954,6 +954,20 @@ x.setAttribute("aria-pressed", String(x.getAttribute("data-sort") === sortMode))
 try { render(lastList); } catch (e3) {}
 });
 }
+function fcNorm(v) { return String(v == null ? "" : v).toLowerCase().replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ").trim(); }
+function fcFilterApply() {
+var inp = document.getElementById("fcGridFilter"), g = $("fcGrid"), cnt = document.getElementById("fcGridFilterCount");
+if (!inp || !g) return;
+var q = fcNorm(inp.value);
+var cards = Array.prototype.slice.call(g.querySelectorAll("article.fc"));
+var shown = 0;
+cards.forEach(function (c) {
+var ok = !q || fcNorm(c.textContent).indexOf(q) >= 0;
+c.style.display = ok ? "" : "none";
+if (ok) shown++;
+});
+if (cnt) cnt.textContent = !q ? "" : (shown ? shown + " من " + cards.length + " عملة" : "مفيش عملة بالاسم ده — جرّب الاسم الإنجليزي أو الكود");
+}
 function render(list) {
 var g = $("fcGrid"); if (!g) return;
 try {
@@ -1008,6 +1022,7 @@ return '<article class="fc fc-sk"><div class="fc-top"><span>' + c[1] +
 return cardHTML(x.c, x.a, x.stale, x.at);
 }).join("");
 } catch (e) {}
+try { fcFilterApply(); } catch (e) {}
 try { renderFcTable(order, map); } catch (e) {}
 try { bindFcView(); } catch (e) {}
 try {
@@ -1703,6 +1718,10 @@ try { el.setAttribute("tabindex", "-1"); el.focus({ preventScroll: true }); } ca
 });
 })();
 var grid = $("fcGrid");
+try {
+var fInp = document.getElementById("fcGridFilter");
+if (fInp) fInp.addEventListener("input", function () { try { fcFilterApply(); } catch (e) {} });
+} catch (e) {}
 if (grid) {
 var ho = $("fcHeroOpen");
 if (ho) ho.addEventListener("click", function () { try { openCoin(heroSel); } catch (e) {} });
