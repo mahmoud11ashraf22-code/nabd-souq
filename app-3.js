@@ -383,8 +383,8 @@ if (!chip) {
 chip = document.createElement("button");
 chip.id = "topAlertsChip";
 chip.type = "button";
-chip.className = "shbtn";
-chip.style.marginInlineStart = "6px";
+chip.className = "alchip";
+chip.title = "التنبيهات المحفوظة";
 chip.addEventListener("click", function () {
 try {
 if (location.hash !== "#forecast") location.hash = "forecast";
