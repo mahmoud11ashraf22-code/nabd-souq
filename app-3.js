@@ -1856,13 +1856,27 @@ var head = btc ? ("Bitcoin " + lb + (acc ? " · " + acc : "")) : "";
 box.innerHTML = '<div class="hp-text"><div class="hp-row">' + (head || "افتح التوقعات عشان تشوف نبض النهاردة") + "</div>" +
 (topSig ? '<div class="hp-sub">أقوى إشارة النهاردة: <b>' + topSig.n + " " + (topSig.call === "up" ? "صاعد" : (topSig.call === "down" ? "هابط" : "عرضي")) + " " + Math.round(topSig.r * 100) + "%</b> نجاح تاريخي · " + topSig.cases + " حالة</div>" : "") +
 (rated ? '<div class="hp-sub"><b>' + above + "</b> من " + rated + " عملة نسبة نجاحها التاريخية فوق 60%</div>" : "") +
-'</div><div class="hp-go"><button type="button" class="fc-help primary" id="hpGo">افتح تبويب التوقعات ›</button></div>';
+'</div><div class="hp-go"><button type="button" class="fc-help primary" id="hpGo">افتح تبويب التوقعات ›</button>' +
+'<button type="button" class="fc-help" id="hpCopy" style="margin-inline-start:6px">انسخ نبض النهاردة</button></div>';
 wrap.hidden = false;
 if (st) {
 st.textContent = cache ? ("آخر حساب: " + new Date(cache.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false })) : "";
 }
 var go = $("hpGo");
 if (go) go.addEventListener("click", function () { location.hash = "forecast"; });
+var cp = $("hpCopy");
+if (cp) cp.addEventListener("click", function () {
+var lines = ["نبض السوق — نبض النهاردة (بتوقيت مصر " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + ")"];
+if (head) lines.push(head.replace(/\s+/g, " "));
+if (topSig) lines.push("أقوى إشارة النهاردة: " + topSig.n + " " + (topSig.call === "up" ? "صاعد" : (topSig.call === "down" ? "هابط" : "عرضي")) + " " + Math.round(topSig.r * 100) + "% نجاح تاريخي · " + topSig.cases + " حالة");
+if (rated) lines.push(above + " من " + rated + " عملة نسبة نجاحها التاريخية فوق 60%");
+lines.push("دي نسب نجاح تاريخية على عينة، مش توصية شراء أو بيع.");
+lines.push("https://mahmoud11ashraf22-code.github.io/nabd-souq/#forecast");
+var txt = lines.join("\n");
+var done = function () { cp.textContent = "اتنسخ ✓"; setTimeout(function () { cp.textContent = "انسخ نبض النهاردة"; }, 2200); };
+if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { cp.textContent = "مقدرناش ننسخ"; setTimeout(function () { cp.textContent = "انسخ نبض النهاردة"; }, 2200); });
+else { cp.textContent = "المتصفح مش بيسمح بالنسخ"; setTimeout(function () { cp.textContent = "انسخ نبض النهاردة"; }, 2200); }
+});
 }
 try { window.__homePulse = renderHomePulse; } catch (e) {}
 window.__fcStart = function () { load(false); };
