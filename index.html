@@ -2092,7 +2092,7 @@ buildBoard();
 }
 var VIEW_TITLE = { markets: "أسعار أسواق العالم", fx: "أسعار العملات", crypto: "العملات الرقمية", news: "الأخبار الاقتصادية", forecast: "تنبؤ 7 أيام", about: "المنهجية والمصادر" };
 function show(v) {
-if (v === "forecast") { try { window.__fcStart && window.__fcStart(); } catch (e) {} }
+if (v === "forecast") { try { window.__fcStart && window.__fcStart(); } catch (e) {} try { window.__fcWatchSync && window.__fcWatchSync(); } catch (e) {} }
 if (v === "about") {
 renderHealth();
 setTimeout(renderHealth, 3000);
@@ -3931,6 +3931,7 @@ var rng = (x.lo != null && x.hi != null) ? fmtUsd(x.lo) + " – " + fmtUsd(x.hi)
 return '<div class="hzb"><div class="hzt">' + hzLabel(x.h) + '</div><div class="hzc ' + cls + '">' + l2 + '</div><div class="hzs">' + acc2 + '</div><div class="hzr">' + rng + "</div></div>";
 }).join("");
 }
+window.__fcWatchSync = function () { try { renderWatchBar(); render(lastList); } catch (e) {} };
 window.__fcChart = fcFetchChart;
 window.__fcHero = renderHero;
 function renderAcc() {
