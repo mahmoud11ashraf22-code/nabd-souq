@@ -897,6 +897,7 @@ details.panel[open]{padding-bottom:6px}
 <span id="topSignalTxt"></span><span class="ts-arrow">‹</span>
 </div>
 <section aria-label="جدول الأسعار">
+<div class="favstrip recent" id="coinRecentStrip" hidden></div>
 <div class="section-head">
 <h2>أكبر العملات</h2>
 <span class="hint">اضغط على أي عملة لعرض حركة الأسبوع</span>
@@ -4455,6 +4456,38 @@ if ((location.hash || "").indexOf("#c/") === 0) history.replaceState(null, "", "
 } catch (e) {}
 }
 try { window.__closeCoin = closeCoin; } catch (e) {}
+var COINREC_KEY = "nabd.coinrecent.v1";
+function coinRecentGet() {
+try { var a = JSON.parse(localStorage.getItem(COINREC_KEY) || "[]"); return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }) : []; } catch (e) { return []; }
+}
+function coinRecentPush(id) {
+try {
+var a = coinRecentGet().filter(function (x) { return x !== id; });
+a.unshift(id);
+localStorage.setItem(COINREC_KEY, JSON.stringify(a.slice(0, 6)));
+} catch (e) {}
+renderCoinRecent();
+}
+function renderCoinRecent() {
+var box = $("coinRecentStrip"); if (!box) return;
+var ids = coinRecentGet(), out = [];
+ids.forEach(function (id) {
+var nm = null;
+COINS.forEach(function (z) { if (z[0] === id) nm = z[1]; });
+if (nm) out.push({ id: id, name: nm });
+});
+if (!out.length) { box.hidden = true; box.innerHTML = ""; return; }
+box.innerHTML = '<span class="lbl">آخر عملات فتحتها</span>' +
+out.map(function (o) { return '<button type="button" data-crec="' + o.id + '">' + o.name + "</button>"; }).join("") +
+'<button type="button" class="clr" data-crec-clr="1">مسح</button>';
+box.hidden = false;
+Array.prototype.forEach.call(box.querySelectorAll("[data-crec]"), function (b) {
+b.addEventListener("click", function () { openCoin(b.getAttribute("data-crec")); });
+});
+var cl = box.querySelector("[data-crec-clr]");
+if (cl) cl.addEventListener("click", function () { try { localStorage.removeItem(COINREC_KEY); } catch (e) {} renderCoinRecent(); });
+}
+try { renderCoinRecent(); } catch (e) {}
 function cdShell(id, inner) {
 var c = null;
 COINS.forEach(function (z) { if (z[0] === id) c = z; });
@@ -4463,6 +4496,7 @@ return '<div class="cd-top"><button class="cd-x" id="cdClose">‹ رجوع</butt
 }
 function openCoin(id) {
 var box = $("coinDet"); if (!box) return;
+try { coinRecentPush(id); } catch (e) {}
 try {
 if (location.hash !== "#c/" + id) history.replaceState(null, "", "#c/" + id);
 } catch (e) {}
