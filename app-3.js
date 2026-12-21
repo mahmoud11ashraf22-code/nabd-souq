@@ -371,7 +371,9 @@ return '<div class="cd-arow" data-alert-coin="' + al.coin + '" role="button" tab
 Array.prototype.forEach.call(box.querySelectorAll("[data-alert-coin]"), function (el) {
 el.addEventListener("click", function (e) {
 if (e.target && e.target.closest && e.target.closest("[data-adel2]")) return;
-openCoin(el.getAttribute("data-alert-coin"));
+var acid = el.getAttribute("data-alert-coin");
+if (window.__openCoin) window.__openCoin(acid);
+else location.hash = "c/" + acid;
 });
 });
 var when = $("fcAlertsWhen");
@@ -1530,6 +1532,7 @@ if ((location.hash || "").indexOf("#c/") === 0) history.replaceState(null, "", "
 } catch (e) {}
 }
 try { window.__closeCoin = closeCoin; } catch (e) {}
+try { window.__openCoin = openCoin; } catch (e) {}
 var COINREC_KEY = "nabd.coinrecent.v1";
 function coinRecentGet() {
 try { var a = JSON.parse(localStorage.getItem(COINREC_KEY) || "[]"); return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }) : []; } catch (e) { return []; }
