@@ -473,23 +473,44 @@ if (a) lastAns = { fxName: name, fxA: a };
 log(replyForFx(name, a, FX_PEG[pairKey]), "bot");
 });
 }
+function newsReply(terms, label) {
+var fn = window.__newsFor;
+if (!fn) return null;
+var items = null;
+try { items = fn(terms.concat(["بيتكوين", "العملات الرقمية", "كريبتو", "crypto", "bitcoin"]), 3); } catch (e) { items = null; }
+if (items == null) return null;
+if (!items.length) return "مفيش عناوين" + (label ? " عن " + label : "") + " في آخر قائمة أخبار من المصادر اللي عندنا دلوقتي — ده مش معناه إن مفيش أخبار، بس مفيش حاجة مطابقة في المصادر دي.";
+return (label ? "آخر العناوين اللي فيها " + label + ":" : "آخر عناوين سوق العملات الرقمية:") + "<br>" +
+items.map(function (it) { return "• <a href=\"" + esc(it.url) + "\" target=\"_blank\" rel=\"noopener\">" + esc(it.title) + "</a> <span class='fcnb'>" + esc(it.src) + " • " + esc(it.when) + "</span>"; }).join("<br>") +
+"<br><span class='fcnb'>عناوين من مصادر عامة زي CoinDesk وCointelegraph، مش توصية بشراء أو بيع.</span>";
+}
 function ask(raw) {
 var q = String(raw || "").trim();
 if (!q) return;
 log(esc(q), "me");
 var nq = norm(q);
-if (/أخبار|اخبار|news/i.test(q) && window.__newsFor) {
+if (/أخبار|اخبار|news/i.test(q)) {
 var hit = null;
 try { hit = resolve(String(q).replace(/أخبار|اخبار|news/gi, " ")); } catch (e) { hit = null; }
 var terms = [], label = "";
 if (hit && hit.type === "coin" && COINS[hit.id]) { terms = [COINS[hit.id][0], COINS[hit.id][1]]; label = "«" + coinName(hit.id) + "»"; }
-var items = null;
-try { items = window.__newsFor(terms.concat(["بيتكوين", "العملات الرقمية", "كريبتو", "crypto", "bitcoin"]), 3); } catch (e) { items = null; }
-if (items == null) { log("الأخبار لسه ماوصلتش — افتح تبويب «الأخبار» مرة واحدة وأنا هجبلك العناوين.", "bot"); return; }
-if (!items.length) { log("مفيش عناوين" + (label ? " عن " + label : "") + " في آخر قائمة أخبار من المصادر اللي عندنا دلوقتي.", "bot"); return; }
-log((label ? "آخر العناوين اللي فيها " + label + ":" : "آخر عناوين سوق العملات الرقمية:") + "<br>" +
-items.map(function (it) { return "• <a href=\"" + esc(it.url) + "\" target=\"_blank\" rel=\"noopener\">" + esc(it.title) + "</a> <span class='fcnb'>" + esc(it.src) + " • " + esc(it.when) + "</span>"; }).join("<br>") +
-"<br><span class='fcnb'>عناوين من مصادر عامة، مش توصية بشراء أو بيع.</span>", "bot");
+var reply = newsReply(terms, label);
+if (reply === null && window.__newsLoad) {
+log("ثانية واحدة، بجيب العناوين…", "bot");
+try { window.__newsLoad(); } catch (e) {}
+var tries = 0;
+var tick = setInterval(function () {
+var r = newsReply(terms, label);
+tries++;
+if (r !== null || tries >= 12) {
+clearInterval(tick);
+log(r !== null ? r : "مش قادر أوصل لمصادر الأخبار دلوقتي. جرّب تبويب «الأخبار» بعد شوية، أو افتح المصدر مباشرة من قسم المصادر.", "bot");
+}
+}, 500);
+return;
+}
+if (reply === null) { log("الأخبار لسه ماوصلتش — افتح تبويب «الأخبار» مرة واحدة وأنا هجبلك العناوين.", "bot"); return; }
+log(reply, "bot");
 return;
 }
 if (nq.indexOf("السلامعليكم") === 0 || nq === "سلام" || nq === "هاي" || nq === "هلا" || nq === "مرحبا" ||
