@@ -1924,6 +1924,7 @@ return '<div class="cd-top"><button class="cd-x" id="cdClose">‹ رجوع</butt
 }
 function openCoin(id) {
 var box = $("coinDet"); if (!box) return;
+try { clearTimeout(window.__cdNewsT); window.__cdNewsT = setTimeout(function () { try { fillCdNews(id); } catch (e) {} }, 150); } catch (e) {}
 try { coinRecentPush(id); } catch (e) {}
 try {
 if (location.hash !== "#c/" + id) history.replaceState(null, "", "#c/" + id);
