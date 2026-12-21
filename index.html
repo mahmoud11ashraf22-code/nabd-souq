@@ -747,6 +747,22 @@ details.panel[open]{padding-bottom:6px}
 .fcsort{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 .fcsort button{font-family:inherit;font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid rgba(127,227,240,.3);background:transparent;color:#9fb3cc;cursor:pointer}
 .fcsort button[aria-pressed="true"]{background:rgba(47,216,234,.16);border-color:rgba(47,216,234,.55);color:#dff9fd;font-weight:700}
+.fc-table-wrap{border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;background:linear-gradient(180deg,rgba(13,26,47,.92),rgba(9,18,34,.96))}
+#fcTableWrap[hidden],#fcGrid[hidden]{display:none!important}
+#fcTable{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
+#fcTable thead th{text-align:right;font-size:11.5px;font-weight:700;color:var(--muted);padding:10px 11px;border-bottom:1px solid var(--line);white-space:nowrap;background:rgba(8,16,31,.9)}
+#fcTable tbody tr{border-bottom:1px solid rgba(120,190,255,.09);cursor:pointer;transition:background .15s}
+#fcTable tbody tr:hover{background:rgba(47,216,234,.06)}
+#fcTable td{padding:10px 11px;white-space:nowrap;vertical-align:middle}
+#fcTable td.fct-num{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.fct-coin{display:inline-flex;align-items:baseline;gap:6px;font-weight:700;color:#eaf4ff}
+.fct-sym{color:#7f93b0;font-size:11px;font-weight:400}
+.fct-pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid transparent}
+.fct-pill.up{color:#31d0a5;background:rgba(49,208,165,.12);border-color:rgba(49,208,165,.4)}
+.fct-pill.down{color:#ff6b81;background:rgba(255,107,129,.12);border-color:rgba(255,107,129,.4)}
+.fct-pill.flat{color:#c7d6e8;background:rgba(199,214,232,.1);border-color:rgba(199,214,232,.3)}
+.fct-low{color:#ffb457;font-size:11px;font-weight:700}
+@media(max-width:700px){#fcTable{min-width:0}.fct-sm{display:none!important}#fcTable thead th,#fcTable td{padding:9px 7px;font-size:12px}}
 .fc-why{font-family:inherit;font-size:11.5px;padding:4px 10px;margin:6px 0 0;border-radius:999px;border:1px solid rgba(127,227,240,.28);background:transparent;color:#9fe0ff;cursor:pointer}
 .fc-why:hover{background:rgba(127,227,240,.12)}
 .hp{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -1153,10 +1169,26 @@ details.panel[open]{padding-bottom:6px}
 </div>
 <div class="panel">
 <h3><span>التوقعات</span><small id="fcStamp">جارٍ التحميل…</small></h3>
+<div class="fcsort" id="fcView" role="group" aria-label="شكل عرض التوقعات"><button type="button" data-view="cards" aria-pressed="true">كروت</button><button type="button" data-view="table" aria-pressed="false">جدول مقارنة</button></div>
 <div class="fcsort" id="fcSort" role="group" aria-label="ترتيب التوقعات"><button type="button" data-sort="def" aria-pressed="true">الافتراضي</button><button type="button" data-sort="rate" aria-pressed="false">أعلى نسبة نجاح</button><button type="button" data-sort="vol" aria-pressed="false">الأكثر حركة</button></div>
 <div class="fc-watchbar" id="fcWatchBar" hidden></div>
 <div class="fcprog" id="fcProg" hidden><div class="fcprog-bar"><i></i></div><span></span></div>
 <div class="fcgrid" id="fcGrid"><p class="note">جارٍ تحميل البيانات التاريخية وحساب التوقعات…</p></div>
+<div class="fc-table-wrap" id="fcTableWrap" hidden>
+<table id="fcTable" aria-label="جدول مقارنة التوقعات">
+<thead><tr>
+<th scope="col">العملة</th>
+<th scope="col">التوقع ٧ أيام</th>
+<th scope="col">نسبة النجاح التاريخية</th>
+<th scope="col">عدد الحالات</th>
+<th scope="col" class="fct-sm">فترة العينة</th>
+<th scope="col">توافق المؤشرات</th>
+<th scope="col" class="fct-sm">المدى المتوقع</th>
+</tr></thead>
+<tbody id="fcTableBody"><tr><td colspan="7" class="muted">جارٍ الحساب…</td></tr></tbody>
+</table>
+</div>
+<p class="note" id="fcTableNote" hidden style="margin:10px 0 0">«نسبة النجاح التاريخية» = نفس القاعدة على أسعار آخر سنة، ومعاها عدد الحالات وفترتها. «توافق المؤشرات» مقياس اتفاق مؤشرات النهاردة (من 0 لـ100)، ومش نسبة نجاح ولا احتمال. اضغط أي صف تفتح صفحة العملة.</p>
 <button class="back" id="fcRefresh" type="button" style="font-size:13px;margin-top:12px">حدّث التوقعات</button>
 <p class="note" style="margin-top:12px">في رقمين مختلفين ومتخلطوش: <b>نسبة النجاح التاريخية</b> = قد إيه نفس القاعدة (نفس إشارة المؤشرات) طلعت صح على أسعار فعلية في الفترة المكتوبة جنبها، ومعاها عدد الحالات. و<b>توافق المؤشرات (0–100)</b> = مقياس اتفاق مؤشرات النهاردة مع بعض، مش نسبة نجاح ولا احتمال. المدى السعري محسوب من تقلب السعر اليومي في آخر 30 يومًا. السوق بيتحرك بأخبار وأحداث مفيش مؤشر بيشوفها.</p>
 </div>
