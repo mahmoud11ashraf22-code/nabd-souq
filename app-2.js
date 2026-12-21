@@ -27,6 +27,23 @@ catch (e) { return []; }
 }
 function saveFav() { try { localStorage.setItem(FAVKEY, JSON.stringify(state.fav)); } catch (e) {} }
 state.fav = loadFav();
+var PREFKEY = "nabd.mktPrefs.v1";
+function savePrefs() { try { localStorage.setItem(PREFKEY, JSON.stringify({ region: state.region, px: state.px })); } catch (e) {} }
+function loadPrefs() {
+try {
+var o = JSON.parse(localStorage.getItem(PREFKEY) || "{}");
+if (!o || typeof o !== "object") return;
+if (["all", "me", "eu", "as", "am", "oc"].indexOf(o.region) >= 0) state.region = o.region;
+if (o.px === true) state.px = true;
+} catch (e) {}
+}
+loadPrefs();
+function applyPxUI() {
+var b = $("pxToggle"); if (!b) return;
+b.setAttribute("aria-pressed", state.px ? "true" : "false");
+b.classList.toggle("on", state.px);
+b.textContent = state.px ? "بأسعار فقط ✓ (30)" : "بأسعار فقط (30)";
+}
 function isFav(c) { return state.fav.indexOf(c) !== -1; }
 function updFavUI() {
 var bt = $("favToggle");
@@ -303,7 +320,7 @@ $("regionChips").innerHTML = order.map(function (p) {
 return '<button type="button" data-region="' + p[0] + '" aria-pressed="' + (state.region === p[0]) + '">' + p[1] + "</button>";
 }).join("");
 Array.prototype.forEach.call($("regionChips").querySelectorAll("button"), function (b) {
-b.addEventListener("click", function () { state.region = b.getAttribute("data-region"); chips(); grid(); });
+b.addEventListener("click", function () { state.region = b.getAttribute("data-region"); savePrefs(); chips(); grid(); });
 });
 }
 function matches(m) {
@@ -373,9 +390,8 @@ grid();
 });
 $("pxToggle").addEventListener("click", function () {
 state.px = !state.px;
-this.setAttribute("aria-pressed", state.px ? "true" : "false");
-this.classList.toggle("on", state.px);
-this.textContent = state.px ? "بأسعار فقط ✓ (30)" : "بأسعار فقط (30)";
+applyPxUI();
+savePrefs();
 grid();
 });
 /* ---------- detail ---------- */
@@ -1138,7 +1154,7 @@ buildWidgets(); renderCounts(); if (dirOpen) grid();
 setTimeout(function () { rb.disabled = false; rb.textContent = "تحديث"; }, 800);
 });
 var LAST_VIEW = (function () { try { return localStorage.getItem("nabd.lastview.v1") || ""; } catch (e) { return ""; } })();
-renderCounts(); chips(); buildWidgets(); show("markets");
+renderCounts(); chips(); applyPxUI(); buildWidgets(); show("markets");
 var dt = $("dirToggle");
 if (dt) dt.addEventListener("click", function () {
 dirOpen = !dirOpen;
