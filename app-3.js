@@ -1898,6 +1898,24 @@ if (cl) cl.addEventListener("click", function () { try { localStorage.removeItem
 }
 try { renderCoinRecent(); } catch (e) {}
 try { renderAlertsPanel(); } catch (e) {}
+function fillCdNews(id) {
+var box = $("cdNews"); if (!box) return;
+var c = null;
+COINS.forEach(function (z) { if (z[0] === id) c = z; });
+var terms = [];
+if (c) { terms.push(c[1]); if (c[2] && c[2].length >= 3) terms.push(c[2]); }
+terms.push(String(id).replace(/-/g, " "));
+var fn = window.__newsFor;
+if (!fn) { box.innerHTML = '<p class="note" style="margin:6px 0 0">العناوين بتتحمّل من تبويب «الأخبار». افتحه مرة واحدة وهتلاقي أخبار العملة هنا.</p>'; return; }
+var items = null;
+try { items = fn(terms, 3); } catch (e) { items = null; }
+if (items == null) { box.innerHTML = '<p class="note" style="margin:6px 0 0">الأخبار لسه ماوصلتش — افتح تبويب «الأخبار» أو دوس «حدّث العناوين».</p>'; return; }
+if (!items.length) { box.innerHTML = '<p class="note" style="margin:6px 0 0">مفيش عناوين مذكورة فيها العملة دي في آخر قائمة أخبار. ده مش معناه إن مفيش أخبار، بس مفيش حاجة باسمها في المصادر اللي عندنا دلوقتي.</p>'; return; }
+box.innerHTML = items.map(function (it) {
+return '<div class="newsitem"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title) + '</a>' +
+'<div class="newsmeta">' + esc(it.src) + " • " + esc(it.when) + "</div></div>";
+}).join("");
+}
 function cdShell(id, inner) {
 var c = null;
 COINS.forEach(function (z) { if (z[0] === id) c = z; });
@@ -1990,6 +2008,8 @@ hzRows(a) +
 '<div class="cd-alist" id="cdAlertList" data-coin="' + id + '"></div>' +
 '<p class="note" style="margin:8px 0 0">التنبيه بيتحقق كل دقيقة طول ما الصفحة مفتوحة، وبيوصلك إشعار في المتصفح لو وافقت على الإشعارات. مفيش سيرفر بيبعتلك وانت قافل الموقع، فمتعتبرهوش منبه موبايل.</p>' +
 '<div style="margin-top:12px"><button type="button" id="cdShareBtn" style="border:1px solid rgba(47,216,234,.45);background:rgba(47,216,234,.12);color:#dff9fd;border-radius:10px;padding:8px 13px;font-size:13px;cursor:pointer;font-family:inherit">📤 شارك التوقع</button> <button type="button" id="cdLinkBtn" style="border:1px solid rgba(120,190,255,.35);background:rgba(120,190,255,.08);color:#dceaff;border-radius:10px;padding:8px 13px;font-size:13px;cursor:pointer;font-family:inherit">🔗 انسخ لينك الصفحة</button> <button class="fc-star" type="button" id="cdStar" data-star="' + id + '" aria-pressed="' + (onW2 ? "true" : "false") + '" style="font-size:15px">' + (onW2 ? "★" : "☆") + '</button> <span style="font-size:12.5px;color:#8ba0bd">' + (onW2 ? "في متابعتي" : "ضيف لمتابعتي") + "</span></div>" +
+'<div class="cd-h">آخر الأخبار عن العملة</div>' +
+'<div id="cdNews"><p class="note" style="margin:6px 0 0">بجيب العناوين…</p></div>' +
 '<div class="fc-basis" style="margin-top:12px">على أي أساس: ' + basisText(a) + "</div>" +
 '<div class="fc-note" style="margin-top:10px">الأعلى والأدنى محسوبين من إغلاقات الشموع اليومية (' + (a.bars || "—") + ' شمعة من OKX)، مش أعلى وأدنى لحظي جوه اليوم. الشارت لآخر 120 يوم. نسبة نجاح تاريخية، مش ضمان ومش توصية بشراء أو بيع.</div>');
 var cl3 = $("cdClose"); if (cl3) cl3.addEventListener("click", closeCoin);
@@ -2003,6 +2023,7 @@ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.wr
 else showAlertBanner("اللينك: " + u2);
 });
 renderAlertList();
+try { fillCdNews(id); } catch (e) {}
 function bindAlert(dir) {
 var inp = $("cdAlertPrice");
 if (!inp) return;
