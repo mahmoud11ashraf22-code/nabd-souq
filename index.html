@@ -3376,14 +3376,35 @@ render(lastList);
 });
 }
 var PREV_KEY = "nabd.fc.prev.v1";
-function prevCall(id) {
+function prevRaw(id) {
 try { var o = JSON.parse(localStorage.getItem(PREV_KEY) || "{}"); return o[id] || null; } catch (e) { return null; }
+}
+function prevCall(id) {
+var v = prevRaw(id);
+if (!v) return null;
+return typeof v === "string" ? v : (v.c || null);
+}
+function prevAt(id) {
+var v = prevRaw(id);
+return (v && typeof v === "object") ? v.at : null;
+}
+function fcAgo(at) {
+if (!at) return "";
+var m = Math.round((Date.now() - at) / 60000);
+if (m < 60) return "من " + Math.max(1, m) + " دقيقة";
+var h = Math.round(m / 60);
+if (h < 24) return "من " + h + " ساعة";
+var d = Math.round(h / 24);
+return "من " + d + " يوم";
 }
 function saveCalls(list) {
 try {
 var o = JSON.parse(localStorage.getItem(PREV_KEY) || "{}"), ch = false;
 (list || []).forEach(function (x) {
-if (x && x.c && x.a && x.a.call) { if (o[x.c[0]] !== x.a.call) { o[x.c[0]] = x.a.call; ch = true; } }
+if (!x || !x.c || !x.a || !x.a.call) return;
+var cur = o[x.c[0]];
+var curCall = (cur && typeof cur === "object") ? cur.c : cur;
+if (curCall !== x.a.call) { o[x.c[0]] = { c: x.a.call, at: Date.now() }; ch = true; }
 });
 if (ch) localStorage.setItem(PREV_KEY, JSON.stringify(o));
 } catch (e) {}
@@ -3444,7 +3465,8 @@ return '<article class="fc" data-coin="' + c[0] + '" role="button" tabindex="0" 
 var pc = prevCall(c[0]);
 if (!pc || !a.call || pc === a.call) return "";
 var was = pc === "up" ? "كان صاعد" : (pc === "down" ? "كان هابط" : "كان عرضي");
-return '<span class="fc-new">اتغيّرت · ' + was + "</span>";
+var ago = fcAgo(prevAt(c[0]));
+return '<span class="fc-new">اتغيّرت · ' + was + (ago ? " · " + ago : "") + "</span>";
 })() + "</div>" +
 hzRows(a) +
 sparkHTML +
