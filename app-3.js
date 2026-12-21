@@ -741,8 +741,14 @@ v = (v == null) ? "" : String(v);
 return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
 }
 var lines = [head.map(esc).join(",")];
+function num(v, sig) {
+if (v === "" || v == null || isNaN(v)) return "";
+var n = Number(v);
+if (n >= 1000) return Math.round(n);
+return Number(n.toPrecision(sig || 6));
+}
 rows.forEach(function (r) {
-lines.push([r.name, r.sym, r.call, r.rate, r.n, r.win, r.trend, r.price, r.lo, r.hi].map(esc).join(","));
+lines.push([r.name, r.sym, r.call, r.rate, r.n, r.win, r.trend, num(r.price), num(r.lo), num(r.hi)].map(esc).join(","));
 });
 return lines.join("\r\n");
 }
