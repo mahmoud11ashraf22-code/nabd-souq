@@ -1709,6 +1709,7 @@ cdCell("أدنى 7 أيام", w7[1] != null ? fmtUsd(w7[1]) : "—") +
 cdCell("أعلى 30 يوم", w30[0] != null ? fmtUsd(w30[0]) : "—") +
 cdCell("أدنى 30 يوم", w30[1] != null ? fmtUsd(w30[1]) : "—") +
 cdCell("أعلى سنة", w365[0] != null ? fmtUsd(w365[0]) : "—") +
+cdCell("بالجنيه المصري", (window.__egpRate && a.price != null) ? "ج.م " + Math.round(a.price * window.__egpRate).toLocaleString("en-US") : "—") +
 cdCell("أدنى سنة", w365[1] != null ? fmtUsd(w365[1]) : "—") +
 cdCell("RSI (14)", a.rsi.toFixed(0)) +
 cdCell("توافق المؤشرات", a.trend != null ? a.trend + "/100 (" + (a.trend >= 65 ? "قوي" : (a.trend >= 45 ? "متوسط" : "ضعيف")) + ")" : "—") +

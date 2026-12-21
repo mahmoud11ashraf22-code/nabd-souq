@@ -141,13 +141,14 @@ return "ج.م " + Number(v).toLocaleString("en-US", { minimumFractionDigits: n, 
 function loadEgpRate() {
 try {
 var o = JSON.parse(localStorage.getItem(EGP_KEY) || "null");
-if (o && o.rate > 0 && (Date.now() - (o.at || 0)) < 86400000) { egpRate = o.rate; return; }
+if (o && o.rate > 0 && (Date.now() - (o.at || 0)) < 86400000) { egpRate = o.rate; window.__egpRate = o.rate; return; }
 } catch (e) {}
 try {
 fetchJSON("https://open.er-api.com/v6/latest/USD", 9000).then(function (j) {
 var r = j && j.rates && j.rates.EGP;
 if (r > 0) {
 egpRate = r;
+window.__egpRate = r;
 try { localStorage.setItem(EGP_KEY, JSON.stringify({ rate: r, at: Date.now() })); } catch (e) {}
 try { if (state.open) render(); } catch (e) {}
 }
