@@ -1066,12 +1066,20 @@ function fxConvert() {
 var out = $("fxRes"); if (!out) return;
 var amt = parseFloat(($("fxAmt") || {}).value);
 var f = ($("fxFrom") || {}).value, t = ($("fxTo") || {}).value;
-if (!FX || !isFinite(amt) || !f || !t) { out.textContent = "—"; return; }
-if (!FX[f] || !FX[t]) { out.textContent = "—"; return; }
+var ra = $("fxRateA"), rb = $("fxRateB");
+var clearRates = function () { if (ra) ra.textContent = ""; if (rb) rb.textContent = ""; };
+if (!FX || !isFinite(amt) || !f || !t) { out.textContent = "—"; clearRates(); return; }
+if (!FX[f] || !FX[t]) { out.textContent = "—"; clearRates(); return; }
 var usd = amt / FX[f];
 var val = usd * FX[t];
 var txt = val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 out.textContent = amt.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " " + f + " = " + txt + " " + t;
+if (ra && rb) {
+var a1 = (FX[t] / FX[f]), a2 = (FX[f] / FX[t]);
+var f1 = function (v) { return v.toLocaleString("en-US", { maximumFractionDigits: v >= 100 ? 2 : 4 }); };
+ra.innerHTML = '1 ' + esc(f) + ' = <bdi dir="ltr">' + f1(a1) + '</bdi> ' + esc(t);
+rb.innerHTML = ' · 1 ' + esc(t) + ' = <bdi dir="ltr">' + f1(a2) + '</bdi> ' + esc(f);
+}
 }
 var _fq = $("fxQuick");
 if (_fq) {
