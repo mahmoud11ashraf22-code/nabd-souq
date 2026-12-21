@@ -2634,15 +2634,29 @@ return h + " س" + (r ? " " + r + " د" : "");
 }
 function renderExMap() {
 var box = $("exMap"); if (!box) return;
-var now = new Date(), openCount = 0, nextOpen = null, nextClose = null;
-box.innerHTML = EXCH.map(function (e) {
+var now = new Date();
+var rows = EXCH.map(function (e) {
 var st = exState(e, now);
-if (st.open) openCount++;
 var mins = tzParts(e.tz, now).h * 60 + tzParts(e.tz, now).m;
-var closeIn = st.open ? (e.c[0] * 60 + e.c[1]) - mins : null;
-var openIn = st.open ? null : exMinsToOpen(e, now);
-if (openIn != null && openIn > 0 && (!nextOpen || openIn < nextOpen.m)) nextOpen = { m: openIn, city: e.city };
-if (closeIn != null && closeIn > 0 && (!nextClose || closeIn < nextClose.m)) nextClose = { m: closeIn, city: e.city };
+return {
+e: e, st: st,
+closeIn: st.open ? (e.c[0] * 60 + e.c[1]) - mins : null,
+openIn: st.open ? null : exMinsToOpen(e, now)
+};
+});
+var openCount = 0, nextOpen = null, nextClose = null;
+rows.forEach(function (r) {
+if (r.st.open) openCount++;
+if (r.openIn != null && r.openIn > 0 && (!nextOpen || r.openIn < nextOpen.m)) nextOpen = { m: r.openIn, city: r.e.city };
+if (r.closeIn != null && r.closeIn > 0 && (!nextClose || r.closeIn < nextClose.m)) nextClose = { m: r.closeIn, city: r.e.city };
+});
+rows.sort(function (a, b) {
+if (a.st.open !== b.st.open) return a.st.open ? -1 : 1;
+if (a.st.open) return a.closeIn - b.closeIn;
+return (a.openIn == null ? 1e9 : a.openIn) - (b.openIn == null ? 1e9 : b.openIn);
+});
+box.innerHTML = rows.map(function (r) {
+var e = r.e, st = r.st, openIn = r.openIn, closeIn = r.closeIn;
 return '<div class="excard"><div class="exh"><span>' + esc(e.n) + "</span>" +
 '<span class="exst ' + (st.open ? "open" : "shut") + '"><span class="exdot ' + (st.open ? "open" : "shut") + '"></span>' + (st.open ? "مفتوح الآن" : "مقفول") + "</span></div>" +
 '<div class="exm">' + esc(e.city) + " — الساعة عندهم " + st.local +
