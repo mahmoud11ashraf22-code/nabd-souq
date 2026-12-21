@@ -310,6 +310,14 @@ if (!panel || !box) return;
 var list = alertsGet();
 if (!list.length) { panel.hidden = true; box.innerHTML = ""; return; }
 panel.hidden = false;
+list = list.slice().sort(function (x, y) {
+function d(al) {
+var a = coinCacheGet(al.coin);
+if (!a || a.price == null || !a.price) return Infinity;
+return Math.abs(al.price / a.price - 1);
+}
+return d(x) - d(y);
+});
 box.innerHTML = list.map(function (al) {
 var nm = al.coin;
 COINS.forEach(function (z) { if (z[0] === al.coin) nm = z[1]; });
