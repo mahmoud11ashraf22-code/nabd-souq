@@ -132,6 +132,29 @@ return fetch(url, {signal: ctrl.signal, headers: {"accept": "application/json"}}
 .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
 .finally(function(){ clearTimeout(timer); });
 }
+var EGP_KEY = "nabd.usdegp.v1", egpRate = null;
+function fmtEgp(v) {
+if (v == null || isNaN(v)) return "—";
+var n = v >= 1000 ? 0 : (v >= 10 ? 2 : 4);
+return "ج.م " + Number(v).toLocaleString("en-US", { minimumFractionDigits: n, maximumFractionDigits: n });
+}
+function loadEgpRate() {
+try {
+var o = JSON.parse(localStorage.getItem(EGP_KEY) || "null");
+if (o && o.rate > 0 && (Date.now() - (o.at || 0)) < 86400000) { egpRate = o.rate; return; }
+} catch (e) {}
+try {
+fetchJSON("https://open.er-api.com/v6/latest/USD", 9000).then(function (j) {
+var r = j && j.rates && j.rates.EGP;
+if (r > 0) {
+egpRate = r;
+try { localStorage.setItem(EGP_KEY, JSON.stringify({ rate: r, at: Date.now() })); } catch (e) {}
+try { if (state.open) render(); } catch (e) {}
+}
+}).catch(function () {});
+} catch (e) {}
+}
+loadEgpRate();
 function fromCoinGecko(){
 return Promise.all([fetchJSON(CG_MARKETS), fetchJSON(CG_GLOBAL)]).then(function(res){
 var rows = res[0], g = res[1] && res[1].data;
@@ -282,6 +305,7 @@ return '<div class="chart-box"><div><h4>' + esc(c.name) + ' — آخر 7 أيا�
 '<div><span class="muted">أدنى 7 أيام</span><b>' + (lo7 == null ? "—" : fmtPrice(lo7)) + '</b></div>' +
 '<div><span class="muted">أعلى 24س</span><b>' + fmtPrice(c.high) + '</b></div>' +
 '<div><span class="muted">أدنى 24س</span><b>' + fmtPrice(c.low) + '</b></div>' +
+'<div><span class="muted">بالجنيه المصري</span><b dir="rtl">' + (egpRate && c.price != null ? fmtEgp(c.price * egpRate) : "—") + '</b></div>' +
 '<div style="margin-top:10px"><button type="button" class="btn" data-fcgo="' + esc(c.id) + '" style="font-size:12.5px;padding:7px 12px">توقعات 7 أيام ›</button></div>' +
 '<div><span class="muted">تغيّر 7 أيام</span><b class="' + cls(c.chg7) + '">' + pct(c.chg7) + '</b></div>' +
 '<div><span class="muted">آخر تحديث</span><b style="font-size:11.5px">' + (c.updated ? new Date(c.updated).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", hour12:false}) : "—") + '</b></div>' +
