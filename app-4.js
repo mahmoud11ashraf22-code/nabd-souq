@@ -479,14 +479,15 @@ return items.map(function (it) { return "• <a href=\"" + esc(it.url) + "\" tar
 function newsReply(terms, label) {
 var fn = window.__newsFor;
 if (!fn) return null;
+var GEN = ["بيتكوين", "العملات الرقمية", "كريبتو", "crypto", "bitcoin", "blockchain"];
 var items = null;
-try { items = fn(terms.concat(["بيتكوين", "العملات الرقمية", "كريبتو", "crypto", "bitcoin"]), 3); } catch (e) { items = null; }
+try { items = fn(label ? terms : GEN, 3); } catch (e) { items = null; }
 if (items == null) return null;
 var note = "<br><span class='fcnb'>عناوين من مصادر عامة زي CoinDesk وCointelegraph، مش توصية بشراء أو بيع.</span>";
 if (!items.length) {
 if (label) {
 var gen = null;
-try { gen = fn(["بيتكوين", "العملات الرقمية", "كريبتو", "crypto", "bitcoin", "blockchain"], 3); } catch (e) { gen = null; }
+try { gen = fn(GEN, 3); } catch (e) { gen = null; }
 if (gen && gen.length) return "مفيش عناوين مذكورة فيها " + label + " في آخر تحميل — دي أخبار سوق العملات الرقمية عمومًا:<br>" + newsListHtml(gen) + note;
 }
 return "مفيش عناوين" + (label ? " عن " + label : "") + " في آخر قائمة أخبار من المصادر اللي عندنا دلوقتي — ده مش معناه إن مفيش أخبار، بس مفيش حاجة مطابقة في المصادر دي.";
