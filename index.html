@@ -923,12 +923,13 @@ details.panel[open]{padding-bottom:6px}
 <th scope="col" data-sort="price">السعر (USD)</th>
 <th scope="col" data-sort="chg24">تغيّر 24س</th>
 <th scope="col" data-sort="chg7">حركة 7 أيام</th>
+<th scope="col" data-sort="chg30">تغيّر 30 يوم</th>
 <th scope="col" data-sort="mcap">القيمة السوقية</th>
 <th scope="col" data-sort="vol">حجم التداول</th>
 </tr>
 </thead>
 <tbody id="tableBody">
-<tr><td colspan="7" class="muted" style="padding:26px;text-align:center">جارٍ تحميل الأسعار…</td></tr>
+<tr><td colspan="8" class="muted" style="padding:26px;text-align:center">جارٍ تحميل الأسعار…</td></tr>
 </tbody>
 </table>
 </div>
@@ -1280,7 +1281,7 @@ window.__srcStats = function () { return S; };
 })();
 (function(){
 "use strict";
-var CG_MARKETS = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=24&page=1&sparkline=true&price_change_percentage=24h,7d";
+var CG_MARKETS = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=24&page=1&sparkline=true&price_change_percentage=24h,7d,30d";
 var CG_GLOBAL  = "https://api.coingecko.com/api/v3/global";
 var PAP_MARKETS = "https://api.coinpaprika.com/v1/tickers?limit=24";
 var PAP_GLOBAL  = "https://api.coinpaprika.com/v1/global";
@@ -1383,6 +1384,7 @@ id: c.id, rank: c.market_cap_rank, name: c.name, symbol: c.symbol, image: c.imag
 price: c.current_price,
 chg24: (c.price_change_percentage_24h_in_currency != null ? c.price_change_percentage_24h_in_currency : c.price_change_percentage_24h),
 chg7: c.price_change_percentage_7d_in_currency,
+chg30: c.price_change_percentage_30d_in_currency,
 mcap: c.market_cap, vol: c.total_volume,
 high: c.high_24h, low: c.low_24h,
 spark: (c.sparkline_in_7d && c.sparkline_in_7d.price) || null,
@@ -1545,7 +1547,7 @@ var list = visible();
 var body = $("tableBody");
 var cards = $("cardList");
 if (!list.length){
-body.innerHTML = '<tr><td colspan="7" class="muted" style="padding:26px;text-align:center">لا توجد عملة مطابقة للبحث.</td></tr>';
+body.innerHTML = '<tr><td colspan="8" class="muted" style="padding:26px;text-align:center">لا توجد عملة مطابقة للبحث.</td></tr>';
 cards.innerHTML = '<div class="card muted">لا توجد عملة مطابقة للبحث.</div>';
 return;
 }
@@ -1557,11 +1559,12 @@ html += '<tr data-id="' + esc(c.id) + '" tabindex="0">' +
 '<td class="price">' + fmtPrice(c.price) + '</td>' +
 '<td><span class="chg ' + cls(c.chg24) + '">' + pct(c.chg24) + '</span></td>' +
 '<td><div class="spkcell">' + sparkSVG(c.spark, 88, 30, (c.chg7 != null ? c.chg7 : c.chg24) >= 0) + '<b class="chg7txt ' + cls(c.chg7) + '" dir="ltr">' + pct(c.chg7) + '</b></div></td>' +
+'<td><span class="chg ' + cls(c.chg30) + '" dir="ltr">' + pct(c.chg30) + '</span></td>' +
 '<td class="num muted">' + fmtMoney(c.mcap) + '</td>' +
 '<td class="num muted">' + fmtMoney(c.vol) + '</td>' +
 '</tr>';
 if (state.open === c.id){
-html += '<tr class="chart-row"><td colspan="7">' + chartPanel(c) + '</td></tr>';
+html += '<tr class="chart-row"><td colspan="8">' + chartPanel(c) + '</td></tr>';
 }
 });
 body.innerHTML = html;
@@ -1693,7 +1696,7 @@ function cryptoStart(){
 if (cryptoStarted) return;
 cryptoStarted = true;
 var tb = $("tableBody"), cl = $("cardList");
-if (tb && !tb.querySelector("tr")) tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted)">جارٍ تحميل أسعار العملات…</td></tr>';
+if (tb && !tb.querySelector("tr")) tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted)">جارٍ تحميل أسعار العملات…</td></tr>';
 if (cl && !cl.querySelector("[data-id]")) cl.innerHTML = '<p class="note">جارٍ تحميل أسعار العملات…</p>';
 load();
 }
