@@ -1589,6 +1589,19 @@ return '<div style="display:flex;justify-content:space-between;gap:10px;font-siz
 }
 }
 }
+(function () {
+var nav = $("fcJump");
+if (!nav) return;
+nav.addEventListener("click", function (e) {
+var b = e.target && e.target.closest ? e.target.closest("[data-jump]") : null;
+if (!b) return;
+var el = $(b.getAttribute("data-jump"));
+if (!el) return;
+if (el.hasAttribute("hidden")) el.removeAttribute("hidden");
+try { el.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e2) { try { el.scrollIntoView(); } catch (e3) {} }
+try { el.setAttribute("tabindex", "-1"); el.focus({ preventScroll: true }); } catch (e4) {}
+});
+})();
 var grid = $("fcGrid");
 if (grid) {
 var ho = $("fcHeroOpen");
