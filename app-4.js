@@ -473,16 +473,25 @@ if (a) lastAns = { fxName: name, fxA: a };
 log(replyForFx(name, a, FX_PEG[pairKey]), "bot");
 });
 }
+function newsListHtml(items) {
+return items.map(function (it) { return "• <a href=\"" + esc(it.url) + "\" target=\"_blank\" rel=\"noopener\">" + esc(it.title) + "</a> <span class='fcnb'>" + esc(it.src) + " • " + esc(it.when) + "</span>"; }).join("<br>");
+}
 function newsReply(terms, label) {
 var fn = window.__newsFor;
 if (!fn) return null;
 var items = null;
 try { items = fn(terms.concat(["بيتكوين", "العملات الرقمية", "كريبتو", "crypto", "bitcoin"]), 3); } catch (e) { items = null; }
 if (items == null) return null;
-if (!items.length) return "مفيش عناوين" + (label ? " عن " + label : "") + " في آخر قائمة أخبار من المصادر اللي عندنا دلوقتي — ده مش معناه إن مفيش أخبار، بس مفيش حاجة مطابقة في المصادر دي.";
-return (label ? "آخر العناوين اللي فيها " + label + ":" : "آخر عناوين سوق العملات الرقمية:") + "<br>" +
-items.map(function (it) { return "• <a href=\"" + esc(it.url) + "\" target=\"_blank\" rel=\"noopener\">" + esc(it.title) + "</a> <span class='fcnb'>" + esc(it.src) + " • " + esc(it.when) + "</span>"; }).join("<br>") +
-"<br><span class='fcnb'>عناوين من مصادر عامة زي CoinDesk وCointelegraph، مش توصية بشراء أو بيع.</span>";
+var note = "<br><span class='fcnb'>عناوين من مصادر عامة زي CoinDesk وCointelegraph، مش توصية بشراء أو بيع.</span>";
+if (!items.length) {
+if (label) {
+var gen = null;
+try { gen = fn(["بيتكوين", "العملات الرقمية", "كريبتو", "crypto", "bitcoin", "blockchain"], 3); } catch (e) { gen = null; }
+if (gen && gen.length) return "مفيش عناوين مذكورة فيها " + label + " في آخر تحميل — دي أخبار سوق العملات الرقمية عمومًا:<br>" + newsListHtml(gen) + note;
+}
+return "مفيش عناوين" + (label ? " عن " + label : "") + " في آخر قائمة أخبار من المصادر اللي عندنا دلوقتي — ده مش معناه إن مفيش أخبار، بس مفيش حاجة مطابقة في المصادر دي.";
+}
+return (label ? "آخر العناوين اللي فيها " + label + ":" : "آخر عناوين سوق العملات الرقمية:") + "<br>" + newsListHtml(items) + note;
 }
 function ask(raw) {
 var q = String(raw || "").trim();
@@ -515,7 +524,7 @@ return;
 }
 if (nq.indexOf("السلامعليكم") === 0 || nq === "سلام" || nq === "هاي" || nq === "هلا" || nq === "مرحبا" ||
 nq.indexOf("ازيك") === 0 || nq.indexOf("ايزيك") === 0 || nq.indexOf("اهلا") === 0 || nq === "hello" || nq === "hi" || nq === "hey") {
-log("وعليكم السلام 👋 أنا مساعد «نبض السوق». اكتب اسم سوق وأنا أقولك التوقع على ٢٤ ساعة و٧ أيام و٣٠ يوم، مع نسبة نجاح تاريخية وأساس الحساب.<br>مثال: <b>بيتكوين</b> أو <b>الدولار</b> أو <b>أقوى صاعد</b> أو <b>سعر BTC</b>.", "bot");
+log("وعليكم السلام 👋 أنا مساعد «نبض السوق». اكتب اسم سوق وأنا أقولك التوقع على ٢٤ ساعة و٧ أيام و٣٠ يوم، مع نسبة نجاح تاريخية وأساس الحساب.<br>مثال: <b>بيتكوين</b> أو <b>الدولار</b> أو <b>أقوى صاعد</b> أو <b>سعر BTC</b>. ولو عايز عناوين الأخبار اكتب <b>أخبار بيتكوين</b>.", "bot");
 suggest(["بيتكوين", "الدولار", "أقوى صاعد", "سعر BTC", "بتعرف إيه؟"]);
 return;
 }
@@ -548,6 +557,7 @@ log("بجاوب على:<br>• " + nCoins + " عملة رقمية (بيتكوي�
 "<br>• " + Object.keys(FXPAIRS).length + " زوج عملات: الدولار واليورو والإسترليني والريال والدرهم مقابل الجنيه، والدولار مقابل الريال والدرهم والين والفرنك واليوان والليرة، واليورو/دولار" +
 "<br>• لكل سوق: توقع ٢٤ ساعة و٧ أيام و٣٠ يوم، مع نسبة نجاح تاريخية وعدد الحالات والمدى السعري وأساس الحساب" +
 "<br>• سعر لحظي بسؤال زي «سعر BTC»، ومقارنة سوقين في سؤال واحد، وأقوى صاعد / أقوى هابط، وكلمة «ليه؟» بتفصّل الأساس" +
+"<br>• عناوين الأخبار: «أخبار بيتكوين» أو «أخبار» — بجيبها من مصادر الأخبار العامة، عناوين بس من غير تحليل ولا توصية" +
 "<br><span class='fcnb'>المؤشرات (EGX 30، تاسي، S&amp;P 500) لسه مفيش بيانات تاريخية كفاية أتنبأ بيها، وبقولها صريحة بدل ما أخترع رقم.</span>", "bot");
 suggest(["بيتكوين", "الدولار", "أقوى صاعد", "قارن بيتكوين وإيثريوم"]);
 return;
@@ -655,7 +665,7 @@ var send = $("fcSend"), input = $("fcAsk");
 if (send && input) {
 send.addEventListener("click", function () { ask(input.value); input.value = ""; });
 input.addEventListener("keydown", function (e) { if (e.key === "Enter") { ask(input.value); input.value = ""; } });
-suggest(["بيتكوين", "الدولار", "اليورو دولار", "أقوى صاعد", "قارن بيتكوين وإيثريوم", "بتعرف إيه؟"]);
+suggest(["بيتكوين", "الدولار", "اليورو دولار", "أخبار بيتكوين", "قارن بيتكوين وإيثريوم", "بتعرف إيه؟"]);
 var sb = $("fcSuggest");
 if (sb) sb.addEventListener("click", function (e) {
 var b = e.target && e.target.closest ? e.target.closest("[data-ask]") : null;
