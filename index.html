@@ -1645,9 +1645,26 @@ if (state.sort === key) state.dir = -state.dir; else { state.sort = key; state.d
 document.querySelectorAll("thead th").forEach(function(x){ x.removeAttribute("data-active"); x.removeAttribute("data-dir"); });
 th.setAttribute("data-active", "true");
 th.setAttribute("data-dir", state.dir === -1 ? "down" : "up");
+try { localStorage.setItem("nabd.cryptosort.v1", JSON.stringify({ k: state.sort, d: state.dir })); } catch (e) {}
 render();
 });
 });
+(function () {
+try {
+var raw = localStorage.getItem("nabd.cryptosort.v1");
+if (!raw) return;
+var o = JSON.parse(raw);
+if (!o || !o.k) return;
+var th = document.querySelector('thead th[data-sort="' + o.k + '"]');
+if (!th) return;
+state.sort = o.k;
+state.dir = (o.d === 1 || o.d === -1) ? o.d : -1;
+document.querySelectorAll("thead th").forEach(function (x) { x.removeAttribute("data-active"); x.removeAttribute("data-dir"); });
+th.setAttribute("data-active", "true");
+th.setAttribute("data-dir", state.dir === -1 ? "down" : "up");
+render();
+} catch (e) {}
+})();
 $("tableBody").addEventListener("click", function(e){
 var go1 = e.target.closest("[data-fcgo]");
 if (go1) { e.stopPropagation(); location.hash = "c/" + go1.getAttribute("data-fcgo"); return; }
