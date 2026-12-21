@@ -372,8 +372,37 @@ return '<div style="display:flex;justify-content:space-between;gap:10px;font-siz
 var clr = document.getElementById("fcFiredClear");
 if (clr) clr.addEventListener("click", function () { firedSet([]); renderFiredLog([]); renderAlertsPanel(); });
 }
+function updateTopChip() {
+try {
+var host = document.querySelector(".topbar-in");
+if (!host) return;
+var chip = document.getElementById("topAlertsChip");
+var n = alertsGet().length;
+if (!n) { if (chip && chip.parentNode) chip.parentNode.removeChild(chip); return; }
+if (!chip) {
+chip = document.createElement("button");
+chip.id = "topAlertsChip";
+chip.type = "button";
+chip.className = "shbtn";
+chip.style.marginInlineStart = "6px";
+chip.addEventListener("click", function () {
+try {
+if (location.hash !== "#forecast") location.hash = "forecast";
+var p2 = document.getElementById("fcAlertsPanel");
+if (p2) setTimeout(function () { p2.scrollIntoView({ block: "center" }); }, 60);
+} catch (e) {}
+});
+var share = document.getElementById("shareTop");
+if (share && share.parentNode) share.parentNode.insertBefore(chip, share.nextSibling);
+else host.appendChild(chip);
+}
+chip.innerHTML = '<span aria-hidden="true">\uD83D\uDD14</span><span>' + n + ' تنبيه</span>';
+chip.setAttribute("aria-label", "عندك " + n + " تنبيه سعر محفوظ — افتحهم في تبويب التنبؤ");
+} catch (e) {}
+}
 function renderAlertsPanel() {
 var panel = $("fcAlertsPanel"), box = $("fcAlertsBox");
+try { updateTopChip(); } catch (e) {}
 if (!panel || !box) return;
 var list = alertsGet();
 var firedLog = firedGet();
@@ -690,7 +719,7 @@ if (sp) sp.textContent = done ? ("بجيب بيانات " + done + " من " + to
 lastList = list || [];
 var map = {};
 list.forEach(function (x) { map[x.c[0]] = x; });
-setTimeout(function () { try { checkAlerts(); } catch (e) {} try { renderHero(); } catch (e) {} try { renderBreadth(); } catch (e) {} try { renderStrong(); } catch (e) {} try { if (cmpInit) renderCompare(); } catch (e) {} try { renderAcc(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
+setTimeout(function () { try { checkAlerts(); } catch (e) {} try { renderAlertsPanel(); } catch (e) {} try { renderHero(); } catch (e) {} try { renderBreadth(); } catch (e) {} try { renderStrong(); } catch (e) {} try { if (cmpInit) renderCompare(); } catch (e) {} try { renderAcc(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
 var wl = watchGet();
 var order = COINS.slice();
 if (onlyWatched && wl.length) order = order.filter(function (c) { return wl.indexOf(c[0]) >= 0; });
