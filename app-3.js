@@ -734,15 +734,18 @@ box.addEventListener("click", function (e) {
 var b = e.target.closest ? e.target.closest("[data-view]") : null;
 if (b) apply(b.getAttribute("data-view"));
 });
+function goCoin(id) {
+try { if (window.__openCoin) window.__openCoin(id); } catch (e) {}
+}
 if (wrap) {
 wrap.addEventListener("click", function (e) {
 var el = e.target && e.target.closest ? e.target.closest("[data-coin]") : null;
-if (el) openCoin(el.getAttribute("data-coin"));
+if (el) goCoin(el.getAttribute("data-coin"));
 });
 wrap.addEventListener("keydown", function (e) {
 if (e.key !== "Enter" && e.key !== " ") return;
 var el = e.target && e.target.closest ? e.target.closest("[data-coin]") : null;
-if (el) { e.preventDefault(); openCoin(el.getAttribute("data-coin")); }
+if (el) { e.preventDefault(); goCoin(el.getAttribute("data-coin")); }
 });
 }
 }
