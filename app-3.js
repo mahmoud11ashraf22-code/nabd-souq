@@ -785,7 +785,9 @@ try { markFcHeads(); } catch (e) {}
 }
 function fcCsvText() {
 var rows = window.__fcRows || [];
+var egp = (fcCur === "egp" && fcEgp) ? fcEgp : null;
 var head = ["العملة", "الرمز", "التوقع (7 أيام)", "نسبة النجاح التاريخية %", "عدد الحالات", "فترة العينة", "توافق المؤشرات (0-100)", "السعر (USD)", "أقل مدى متوقع (USD)", "أعلى مدى متوقع (USD)"];
+if (egp) head = head.concat(["سعر الدولار بالجنيه", "أقل مدى متوقع (ج.م)", "أعلى مدى متوقع (ج.م)"]);
 function esc(v) {
 v = (v == null) ? "" : String(v);
 return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
@@ -797,8 +799,14 @@ var n = Number(v);
 if (n >= 1000) return Math.round(n);
 return Number(n.toPrecision(sig || 6));
 }
+function egpNum(v, sig) {
+if (v === "" || v == null || isNaN(v) || !egp) return "";
+return Number((Number(v) * egp).toPrecision(sig || 6));
+}
 rows.forEach(function (r) {
-lines.push([r.name, r.sym, r.call, r.rate, r.n, r.win, r.trend, num(r.price), num(r.lo), num(r.hi)].map(esc).join(","));
+var line = [r.name, r.sym, r.call, r.rate, r.n, r.win, r.trend, num(r.price), num(r.lo), num(r.hi)];
+if (egp) line = line.concat([Number(egp.toFixed(4)), egpNum(r.lo), egpNum(r.hi)]);
+lines.push(line.map(esc).join(","));
 });
 return lines.join("\r\n");
 }
