@@ -1925,15 +1925,31 @@ if (cl) cl.addEventListener("click", function () { try { localStorage.removeItem
 }
 try { renderCoinRecent(); } catch (e) {}
 try { renderAlertsPanel(); } catch (e) {}
+var cdNewsId = null;
 function fillCdNews(id) {
 var box = $("cdNews"); if (!box) return;
+cdNewsId = id;
 var c = null;
 COINS.forEach(function (z) { if (z[0] === id) c = z; });
 var terms = [];
 if (c) { terms.push(c[1]); if (c[2] && c[2].length >= 3) terms.push(c[2]); }
 terms.push(String(id).replace(/-/g, " "));
 var fn = window.__newsFor;
-if (!fn) { box.innerHTML = '<p class="note" style="margin:6px 0 0">العناوين بتتحمّل من تبويب «الأخبار». افتحه مرة واحدة وهتلاقي أخبار العملة هنا.</p>'; return; }
+if (!fn) {
+if (window.__newsLoad) {
+box.innerHTML = '<p class="note" style="margin:6px 0 0">بجيب العناوين…</p>';
+try { window.__newsLoad(); } catch (e) {}
+var tries = 0;
+var tick = setInterval(function () {
+tries++;
+if (cdNewsId !== id || tries > 14) { clearInterval(tick); return; }
+if (window.__newsFor) { clearInterval(tick); try { fillCdNews(id); } catch (e) {} }
+}, 500);
+return;
+}
+box.innerHTML = '<p class="note" style="margin:6px 0 0">العناوين بتتحمّل من تبويب «الأخبار». افتحه مرة واحدة وهتلاقي أخبار العملة هنا.</p>';
+return;
+}
 var items = null;
 try { items = fn(terms, 3); } catch (e) { items = null; }
 if (items == null) { box.innerHTML = '<p class="note" style="margin:6px 0 0">الأخبار لسه ماوصلتش — افتح تبويب «الأخبار» أو دوس «حدّث العناوين».</p>'; return; }
