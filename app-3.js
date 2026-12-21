@@ -684,6 +684,25 @@ staleNote +
 }
 function renderFcTable(order, map) {
 var tb = $("fcTableBody"); if (!tb) return;
+window.__fcRows = order.map(function (c) {
+var x = map[c[0]];
+if (!x || !x.a) return { name: c[1], sym: c[2], call: "مفيش بيانات كافية", rate: "", n: "", win: "", trend: "", price: "", lo: "", hi: "" };
+var a = x.a;
+var hs = (a.hs && a.hs[1]) ? a.hs[1] : null;
+var win = "";
+try { win = hs ? fcWin(hs) : ""; } catch (e) { win = ""; }
+return {
+name: c[1], sym: c[2],
+call: a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي"),
+rate: (a.rate != null && hs && hs.n != null && hs.n >= 15) ? Math.round(a.rate * 100) : "",
+n: (hs && hs.n != null) ? hs.n : "",
+win: win,
+trend: a.trend != null ? a.trend : "",
+price: a.price != null ? a.price : "",
+lo: a.lo != null ? a.lo : "",
+hi: a.hi != null ? a.hi : ""
+};
+});
 tb.innerHTML = order.map(function (c) {
 var x = map[c[0]];
 var name = '<td><span class="fct-coin">' + c[1] + ' <span class="fct-sym">' + c[2] + "</span></span></td>";
@@ -714,6 +733,35 @@ name +
 "</tr>";
 }).join("");
 }
+function fcCsvText() {
+var rows = window.__fcRows || [];
+var head = ["العملة", "الرمز", "التوقع (7 أيام)", "نسبة النجاح التاريخية %", "عدد الحالات", "فترة العينة", "توافق المؤشرات (0-100)", "السعر (USD)", "أقل مدى متوقع (USD)", "أعلى مدى متوقع (USD)"];
+function esc(v) {
+v = (v == null) ? "" : String(v);
+return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+var lines = [head.map(esc).join(",")];
+rows.forEach(function (r) {
+lines.push([r.name, r.sym, r.call, r.rate, r.n, r.win, r.trend, r.price, r.lo, r.hi].map(esc).join(","));
+});
+return lines.join("\r\n");
+}
+function fcCsvDownload() {
+var btn = $("fcCsv") || document.querySelector("[data-csv]");
+try {
+var d = new Date();
+var stamp = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+var blob = new Blob(["\ufeff" + fcCsvText()], { type: "text/csv;charset=utf-8" });
+var url = URL.createObjectURL(blob);
+var a = document.createElement("a");
+a.href = url; a.download = "nabd-forecast-" + stamp + ".csv";
+document.body.appendChild(a); a.click(); a.remove();
+setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 5000);
+if (btn) { btn.textContent = "اتنزّل ✓"; setTimeout(function () { btn.textContent = "نزّل CSV"; }, 2500); }
+} catch (e) {
+if (btn) btn.textContent = "النزول مش متاح هنا";
+}
+}
 function bindFcView() {
 var box = $("fcView"); if (!box || box.dataset.done) return;
 box.dataset.done = "1";
@@ -731,6 +779,8 @@ try { localStorage.setItem("nabd.fcview", v); } catch (e) {}
 var cur = "cards"; try { cur = localStorage.getItem("nabd.fcview") || "cards"; } catch (e) {}
 apply(cur);
 box.addEventListener("click", function (e) {
+var c = e.target.closest ? e.target.closest("[data-csv]") : null;
+if (c) { fcCsvDownload(); return; }
 var b = e.target.closest ? e.target.closest("[data-view]") : null;
 if (b) apply(b.getAttribute("data-view"));
 });
