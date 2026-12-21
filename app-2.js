@@ -318,6 +318,15 @@ var dirOpen = false;
 function grid() {
 if (!dirOpen) return;
 var list = MK.filter(matches);
+try {
+var cn = $("mktCount");
+if (cn) {
+var filtering = state.favOnly || state.px || state.region !== "all" || (state.q || "").trim() !== "";
+cn.textContent = filtering
+? "بيظهر " + list.length + " سوق من " + MK.length + " — الفلتر أو البحث شغال"
+: "بيظهر كل الأسواق (" + MK.length + " سوق) — مفيش فلتر شغال";
+}
+} catch (e) {}
 if (!state.favOnly && state.fav.length) {
 list = list.slice().sort(function (a, b) {
 var fa = isFav(a.c) ? 0 : 1, fb = isFav(b.c) ? 0 : 1;
