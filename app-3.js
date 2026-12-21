@@ -1910,7 +1910,19 @@ if (!fn) { box.innerHTML = '<p class="note" style="margin:6px 0 0">العناو�
 var items = null;
 try { items = fn(terms, 3); } catch (e) { items = null; }
 if (items == null) { box.innerHTML = '<p class="note" style="margin:6px 0 0">الأخبار لسه ماوصلتش — افتح تبويب «الأخبار» أو دوس «حدّث العناوين».</p>'; return; }
-if (!items.length) { box.innerHTML = '<p class="note" style="margin:6px 0 0">مفيش عناوين مذكورة فيها العملة دي في آخر قائمة أخبار. ده مش معناه إن مفيش أخبار، بس مفيش حاجة باسمها في المصادر اللي عندنا دلوقتي.</p>'; return; }
+if (!items.length) {
+var gen = null;
+try { gen = fn(["بيتكوين", "العملات الرقمية", "كريبتو", "crypto", "bitcoin", "blockchain"], 3); } catch (e) { gen = null; }
+if (gen && gen.length) {
+box.innerHTML = '<p class="note" style="margin:6px 0 6px">مفيش عناوين مذكورة فيها العملة دي — دي أخبار سوق العملات الرقمية عمومًا:</p>' + gen.map(function (it) {
+return '<div class="newsitem"><a href="' + escN(it.url) + '" target="_blank" rel="noopener">' + escN(it.title) + '</a>' +
+'<div class="newsmeta">' + escN(it.src) + " • " + escN(it.when) + "</div></div>";
+}).join("");
+return;
+}
+box.innerHTML = '<p class="note" style="margin:6px 0 0">مفيش عناوين مذكورة فيها العملة دي ولا أخبار عملات رقمية في آخر قائمة أخبار. ده مش معناه إن مفيش أخبار، بس مفيش حاجة في المصادر اللي عندنا دلوقتي.</p>';
+return;
+}
 function escN(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
 box.innerHTML = items.map(function (it) {
 return '<div class="newsitem"><a href="' + escN(it.url) + '" target="_blank" rel="noopener">' + escN(it.title) + '</a>' +
