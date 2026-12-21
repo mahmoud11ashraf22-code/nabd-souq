@@ -299,13 +299,47 @@ var a = alertsGet();
 a.push({ id: "al" + Date.now() + Math.floor(Math.random() * 999), coin: coin, dir: dir, price: price, at: Date.now() });
 alertsSet(a);
 try { renderAlertsPanel(); } catch (e) {}
-try { if (typeof render === "function") render(); } catch (e) {}
+try { paintAlertBells(); } catch (e) {}
 }
 function alertRemove(id) {
 alertsSet(alertsGet().filter(function (x) { return x.id !== id; }));
 try { renderAlertsPanel(); } catch (e) {}
-try { if (typeof render === "function") render(); } catch (e) {}
+try { paintAlertBells(); } catch (e) {}
 }
+function paintAlertBells() {
+try {
+var ids = {};
+alertsGet().forEach(function (a) { ids[a.coin] = 1; });
+var nms = document.querySelectorAll(".coin .nm");
+for (var i = 0; i < nms.length; i++) {
+var nm = nms[i];
+var host = nm.closest("[data-id]");
+var id = host ? host.getAttribute("data-id") : null;
+var bell = nm.querySelector(".albell");
+if (id && ids[id]) {
+if (!bell) {
+var sp = document.createElement("span");
+sp.className = "albell";
+sp.textContent = "\uD83D\uDD14";
+sp.title = "عليها تنبيه سعر";
+sp.setAttribute("aria-label", "عليها تنبيه سعر");
+sp.style.cssText = "font-size:10px;margin-inline-start:5px;opacity:.8";
+nm.appendChild(sp);
+}
+} else if (bell) { bell.parentNode.removeChild(bell); }
+}
+} catch (e) {}
+}
+var bellTimer = null;
+function scheduleBellPaint() {
+if (bellTimer) return;
+bellTimer = setTimeout(function () { bellTimer = null; paintAlertBells(); }, 400);
+}
+try {
+document.addEventListener("DOMContentLoaded", paintAlertBells);
+new MutationObserver(scheduleBellPaint).observe(document.body, { childList: true, subtree: true });
+setTimeout(paintAlertBells, 1200);
+} catch (e) {}
 function renderAlertsPanel() {
 var panel = $("fcAlertsPanel"), box = $("fcAlertsBox");
 if (!panel || !box) return;
