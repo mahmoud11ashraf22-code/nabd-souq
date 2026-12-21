@@ -546,6 +546,7 @@ new Notification("نبض السوق — تنبيه سعر", { body: msg });
 try { renderAlertList && renderAlertList(); } catch (e) {}
 try { renderAlertsPanel(); } catch (e) {}
 }
+var cdAlertEdit = null;
 function renderAlertList() {
 var box = document.getElementById("cdAlertList");
 if (!box) return;
@@ -563,12 +564,66 @@ extra = (curP >= al.price) ? " · السعر عدّاه" : " · فاضل " + ((a
 extra = (curP <= al.price) ? " · السعر عدّاه" : " · فاضل " + ((curP / al.price - 1) * 100).toFixed(1) + "%";
 }
 }
-return '<div class="cd-arow"><span>' + (al.dir === "above" ? "فوق" : "تحت") + " " + fmtNum(al.price) + '<small style="color:#8ba0bd;font-size:11.5px">' + extra + '</small></span><button type="button" data-adel="' + al.id + '" aria-label="امسح التنبيه">✕</button></div>';
+if (cdAlertEdit && cdAlertEdit.id === al.id) {
+return '<div class="cd-arow" style="flex-wrap:wrap;gap:6px">' +
+'<input type="number" inputmode="decimal" id="cdEditPrice" value="' + (cdAlertEdit.price != null ? cdAlertEdit.price : al.price) + '" aria-label="السعر الجديد" style="flex:1;min-width:90px;background:rgba(12,24,44,.9);border:1px solid rgba(47,216,234,.3);color:#e6f1ff;border-radius:10px;padding:7px;font-family:inherit">' +
+'<button type="button" data-aedir="above" aria-pressed="' + (cdAlertEdit.dir === "above") + '">فوق</button>' +
+'<button type="button" data-aedir="below" aria-pressed="' + (cdAlertEdit.dir === "below") + '">تحت</button>' +
+'<button type="button" data-asave="' + al.id + '">احفظ</button>' +
+'<button type="button" data-acancel="1">إلغاء</button></div>';
+}
+return '<div class="cd-arow"><span>' + (al.dir === "above" ? "فوق" : "تحت") + " " + fmtNum(al.price) + '<small style="color:#8ba0bd;font-size:11.5px">' + extra + '</small></span>' +
+'<button type="button" data-aedit="' + al.id + '" aria-label="عدّل التنبيه">عدّل</button>' +
+'<button type="button" data-adel="' + al.id + '" aria-label="امسح التنبيه">✕</button></div>';
 }).join("");
+function alertUpdate(id, price, dir) {
+var a = alertsGet(), hit = false;
+a.forEach(function (x) { if (x.id === id) { x.price = price; x.dir = dir; hit = true; } });
+if (hit) alertsSet(a);
+return hit;
+}
 Array.prototype.forEach.call(box.querySelectorAll("[data-adel]"), function (b) {
 b.addEventListener("click", function () {
 alertRemove(b.getAttribute("data-adel"));
+cdAlertEdit = null;
 renderAlertList();
+});
+});
+Array.prototype.forEach.call(box.querySelectorAll("[data-aedit]"), function (b) {
+b.addEventListener("click", function () {
+var id = b.getAttribute("data-aedit");
+var one = alertsGet().filter(function (x) { return x.id === id; })[0];
+cdAlertEdit = { id: id, dir: one ? one.dir : "above", price: one ? one.price : null };
+renderAlertList();
+});
+});
+Array.prototype.forEach.call(box.querySelectorAll("[data-aedir]"), function (b) {
+b.addEventListener("click", function () {
+if (!cdAlertEdit) return;
+var inp = document.getElementById("cdEditPrice");
+var v = inp ? parseFloat(String(inp.value).replace(/,/g, "").trim()) : null;
+cdAlertEdit.dir = b.getAttribute("data-aedir");
+if (v != null && isFinite(v) && v > 0) cdAlertEdit.price = v;
+renderAlertList();
+});
+});
+Array.prototype.forEach.call(box.querySelectorAll("[data-acancel]"), function (b) {
+b.addEventListener("click", function () { cdAlertEdit = null; renderAlertList(); });
+});
+Array.prototype.forEach.call(box.querySelectorAll("[data-asave]"), function (b) {
+b.addEventListener("click", function () {
+var id = b.getAttribute("data-asave");
+var inp = document.getElementById("cdEditPrice");
+var v = inp ? parseFloat(String(inp.value).replace(/,/g, "").trim()) : NaN;
+if (!cdAlertEdit || !isFinite(v) || v <= 0) {
+if (inp) { inp.style.borderColor = "rgba(255,154,165,.8)"; try { inp.focus(); } catch (e) {} }
+return;
+}
+alertUpdate(id, v, cdAlertEdit.dir);
+cdAlertEdit = null;
+try { renderAlertList(); } catch (e) {}
+try { renderAlertsPanel(); } catch (e) {}
+try { updateTopChip(); } catch (e) {}
 });
 });
 var lt = window.__lastAlertCheck ? new Date(window.__lastAlertCheck).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) : null;
