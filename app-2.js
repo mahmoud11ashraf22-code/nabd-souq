@@ -765,6 +765,28 @@ box.innerHTML = '<p class="note">تعذّر تحميل العناوين من ا�
 return;
 }
 NEWS = ok;
+try {
+window.__newsFor = function (terms, cap) {
+if (!NEWS) return null;
+var qs = (terms || []).map(function (t) { return normAr(String(t || "")); }).filter(function (t) { return t.length >= 3; });
+if (!qs.length) return [];
+var out = [], seen = {};
+NEWS.forEach(function (g) {
+(g.items || []).forEach(function (it) {
+var title = String(it.title || "").replace(/<[^>]*>/g, "");
+var link = it.link || "";
+if (!title || !/^https?:\/\//i.test(link) || seen[link]) return;
+var nt = normAr(title);
+var hit = false;
+for (var i = 0; i < qs.length; i++) { if (nt.indexOf(qs[i]) >= 0) { hit = true; break; } }
+if (!hit) return;
+seen[link] = 1;
+out.push({ title: title, url: link, when: relTime(it.pubDate), src: (g.f && g.f.name) || "" });
+});
+});
+return out.slice(0, cap || 3);
+};
+} catch (e) {}
 NEWS_FAIL = groups.filter(function (g) { return !g.items.length; }).map(function (g) { return g.f.name; });
 renderNewsList();
 $("newsStamp").textContent = "آخر تحميل " + new Date().toLocaleTimeString("en-GB", { hour12: false }) +
