@@ -603,6 +603,8 @@ tr.fxsep td{background:rgba(127,227,240,.07);font-size:11.5px;font-weight:800;co
 .exdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:4px}
 .exdot.open{background:#4be3a4;box-shadow:0 0 8px rgba(75,227,164,.8)}
 .exdot.shut{background:#ff9aa5}
+.exnext{margin:8px 0 10px;font-size:12.5px;color:#9db2cf;display:flex;gap:6px 16px;flex-wrap:wrap;line-height:1.9}
+.exnext b{color:#e6f1ff;font-weight:700}
 .exlegend{font-size:11.5px;color:#9db2cf;margin-bottom:10px}
 .exst{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}
 .exst.open{background:rgba(75,227,164,.16);color:#4be3a4;border:1px solid rgba(75,227,164,.35)}
@@ -982,6 +984,7 @@ details.panel[open]{padding-bottom:6px}
 <div class="panel" id="exMapPanel">
 <h3><span>خريطة البورصات — مفتوح ولا مقفول دلوقتي</span><small id="exStamp">بتوقيت مصر</small></h3>
 <div class="exlegend"><span class="exdot open"></span> مفتوح الآن <span class="exdot shut"></span> مقفول</div>
+<div class="exnext" id="exNext"></div>
 <div id="exMap" class="exmap"></div>
 <p class="note" style="margin-top:10px">حالة كل بورصة بتتحسب لحظة العرض من المنطقة الزمنية الرسمية بتاعتها (بما فيها التوقيت الصيفي) ومترجمة لتوقيت مصر. المواعيد دي مواعيد التداول الرسمية المعلنة، ومش بتشمل العطل الرسمية ولا التوقفات الطارئة.</p>
 </div>
@@ -1110,7 +1113,6 @@ details.panel[open]{padding-bottom:6px}
 <div class="fchero-top"><span id="fcHeroName">بيتكوين</span><span id="fcHeroPrice" class="fchero-price">—</span></div>
 <div class="fchero-call" id="fcHeroCall">جارٍ الحساب…</div>
 <div class="fchero-meta" id="fcHeroMeta">التوقع الأساسي خلال 7 أيام</div>
-<div class="fchero-best" id="fcHeroBest"></div>
 <div class="fchero-helpwrap"><button class="fc-help primary" id="fcHeroOpen" type="button">افتح صفحة العملة ›</button> <button class="fc-help" id="fcRateHelp" type="button" aria-expanded="false" aria-controls="fcRateHelpBox">؟ إيه معنى الرقم ده</button><div class="fc-helpbox" id="fcRateHelpBox" hidden>نسبة النجاح التاريخية = نسبة المرات اللي السعر اتحرك فيها في نفس اتجاه الإشارة بعد المدة المذكورة، على كل الحالات اللي ظهرت فيها نفس الإشارة في آخر سنة. العدد والفترة اللي جنب النسبة هما العينة اللي اتحسبت عليها. الرقم ده مش معايرة على بيانات مستقبلية، ومش تنبؤ مضمون.</div></div>
 <div class="fchero-best" id="fcHeroBest"></div>
 <div class="fchero-hz" id="fcHeroHz"></div>
@@ -2613,12 +2615,34 @@ var diff = tzOff("Africa/Cairo", now) - tzOff(e.tz, now);
 function toCairo(mm) { var t = (mm + diff + 1440) % 1440; return pad2(Math.floor(t / 60)) + ":" + pad2(t % 60); }
 return { open: open, dayOk: dayOk, local: pad2(p.h) + ":" + pad2(p.m), oC: toCairo(o), cC: toCairo(c) };
 }
+function exMinsToOpen(e, now) {
+var p = tzParts(e.tz, now), mins = p.h * 60 + p.m, o = e.o[0] * 60 + e.o[1];
+for (var k = 0; k < 8; k++) {
+var day = (p.d + k) % 7;
+if (e.d.indexOf(day) < 0) continue;
+if (k === 0) { if (mins < o) return o - mins; continue; }
+return k * 1440 - mins + o;
+}
+return null;
+}
+function exDur(m) {
+if (m == null) return "—";
+if (m <= 0) return "دلوقتي";
+var h = Math.floor(m / 60), r = m % 60;
+if (h <= 0) return r + " د";
+return h + " س" + (r ? " " + r + " د" : "");
+}
 function renderExMap() {
 var box = $("exMap"); if (!box) return;
-var now = new Date(), openCount = 0;
+var now = new Date(), openCount = 0, nextOpen = null, nextClose = null;
 box.innerHTML = EXCH.map(function (e) {
 var st = exState(e, now);
 if (st.open) openCount++;
+var mins = tzParts(e.tz, now).h * 60 + tzParts(e.tz, now).m;
+var closeIn = st.open ? (e.c[0] * 60 + e.c[1]) - mins : null;
+var openIn = st.open ? null : exMinsToOpen(e, now);
+if (openIn != null && openIn > 0 && (!nextOpen || openIn < nextOpen.m)) nextOpen = { m: openIn, city: e.city };
+if (closeIn != null && closeIn > 0 && (!nextClose || closeIn < nextClose.m)) nextClose = { m: closeIn, city: e.city };
 return '<div class="excard"><div class="exh"><span>' + esc(e.n) + "</span>" +
 '<span class="exst ' + (st.open ? "open" : "shut") + '"><span class="exdot ' + (st.open ? "open" : "shut") + '"></span>' + (st.open ? "مفتوح الآن" : "مقفول") + "</span></div>" +
 '<div class="exm">' + esc(e.city) + " — الساعة عندهم " + st.local +
@@ -2627,6 +2651,9 @@ return '<div class="excard"><div class="exh"><span>' + esc(e.n) + "</span>" +
 }).join("");
 var s2 = $("exStamp");
 if (s2) s2.textContent = openCount + " من " + EXCH.length + " مفتوح دلوقتي — " + now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " بتوقيت مصر";
+var nx = $("exNext");
+if (nx) nx.innerHTML = (nextOpen ? "أقرب سوق يفتح: <b>" + esc(nextOpen.city) + "</b> بعد " + exDur(nextOpen.m) : "كل الأسواق المتتبعة مقفولة النهاردة") +
+(nextClose ? " · أقرب سوق يقفل: <b>" + esc(nextClose.city) + "</b> بعد " + exDur(nextClose.m) : " · مفيش سوق مفتوح دلوقتي");
 }
 window.__exMap = renderExMap;
 renderExMap();
