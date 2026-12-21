@@ -4449,10 +4449,13 @@ var onW2 = watchHas(id);
 box.innerHTML = cdShell(id,
 '<div class="cd-line"><span class="cd-price">' + fmtUsd(a.price) + '</span><span class="cd-chg ' + chgCls + '">' + chg + "</span></div>" +
 (function () {
-var pc = prevCall(id);
+var pc = prevCall(id), ago = fcAgo(prevAt(id));
+if (!pc || !a.call || pc === a.call) {
+var p2 = (window.__changedPairs || []).filter(function (q) { return q.id === id; })[0];
+pc = p2 ? p2.prev : null; ago = "";
+}
 if (!pc || !a.call || pc === a.call) return "";
 var was = pc === "up" ? "كان صاعد" : (pc === "down" ? "كان هابط" : "كان عرضي");
-var ago = fcAgo(prevAt(id));
 return '<div class="cd-legend" style="margin-top:6px"><span class="fc-new">إشارتها اتغيرت من آخر حساب · ' + was + (ago ? " · " + ago : "") + "</span></div>";
 })() +
 (function () {
