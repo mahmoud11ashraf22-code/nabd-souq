@@ -532,7 +532,7 @@ var h = Math.round(d / 60);
 if (h < 24) return "قبل " + h + " ساعة";
 return "قبل " + Math.round(h / 24) + " يوم";
 }
-var NEWS = null, NEWS_FAIL = [], newsLang = "all", newsSrc = "", newsBusy = false, newsQ = "";
+var NEWS = null, NEWS_FAIL = [], newsLang = (function () { try { var v = localStorage.getItem("nabd.newslang.v1"); return (v === "عربي" || v === "إنجليزي" || v === "all") ? v : "all"; } catch (e) { return "all"; } })(), newsSrc = "", newsBusy = false, newsQ = "";
 var NEWSSRC_KEY = "nabd.newssrc.v1";
 function newsSrcFavs() {
 try { var v = JSON.parse(localStorage.getItem(NEWSSRC_KEY) || "[]"); return Array.isArray(v) ? v : []; }
@@ -563,7 +563,7 @@ box.innerHTML = opts.map(function (o) {
 return '<button type="button" data-lang="' + o[0] + '" aria-pressed="' + (newsLang === o[0]) + '">' + o[1] + (NEWS ? " (" + o[2] + ")" : "") + "</button>";
 }).join("");
 Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) {
-b.addEventListener("click", function () { newsLang = b.getAttribute("data-lang"); renderNewsList(); });
+b.addEventListener("click", function () { newsLang = b.getAttribute("data-lang"); try { localStorage.setItem("nabd.newslang.v1", newsLang); } catch (e) {} renderNewsList(); });
 });
 var sb = $("newsSrcChips");
 if (sb) {

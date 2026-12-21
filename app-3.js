@@ -909,7 +909,7 @@ if (c2) jobs.push(fcFetchChart(c2[0]).catch(function () {}));
 Promise.all(jobs).then(function () { setTimeout(step, 2000); });
 })();
 }
-var heroSel = "bitcoin";
+var heroSel = (function () { try { var v = localStorage.getItem("nabd.herosell.v1"); return v && typeof v === "string" ? v : "bitcoin"; } catch (e) { return "bitcoin"; } })();
 function renderHero() {
 var nameEl = $("fcHeroName"); if (!nameEl) return;
 var a = coinCacheGet(heroSel);
@@ -926,6 +926,7 @@ chips.addEventListener("click", function (e) {
 var b = e.target.closest ? e.target.closest("[data-hero]") : null;
 if (!b) return;
 heroSel = b.getAttribute("data-hero");
+try { localStorage.setItem("nabd.herosell.v1", heroSel); } catch (e) {}
 Array.prototype.forEach.call(chips.querySelectorAll("[data-hero]"), function (x) {
 x.setAttribute("aria-pressed", String(x.getAttribute("data-hero") === heroSel));
 });
