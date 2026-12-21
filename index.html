@@ -3449,7 +3449,7 @@ srHTML +
 '<div class="fc-basis" hidden>على أي أساس: ' + basisText(a) + "</div>" +
 '<span class="fc-det">التفاصيل والشارت ›</span>' +
 staleNote +
-'<div class="fc-note">نسبة النجاح = نجاح نفس القاعدة على أسعار آخر سنة (' + (a.bars || "—") + ' شمعة يومية من OKX)، محسوبة بتقييم كل يوم (حالات متداخلة). نسبة نجاح تاريخية، مش ضمان ومش توصية بشراء أو بيع.</div>' +
+'<div class="fc-note">نسبة النجاح = نجاح نفس القاعدة على أسعار آخر سنة (' + (a.bars || "—") + ' شمعة يومية من OKX)، محسوبة بتقييم كل يوم (حالات متداخلة)' + (fcWin(a.hs[1]) ? " · فترة العينة: " + fcWin(a.hs[1]) : "") + '. نسبة نجاح تاريخية، مش ضمان ومش توصية بشراء أو بيع.</div>' +
 "</article>";
 }
 var sortMode = (function () { try { return localStorage.getItem("nabd.fcsort") || "def"; } catch (e) { return "def"; } })();
@@ -3972,7 +3972,7 @@ n++;
 var h7 = v.hs ? v.hs.filter(function (q) { return q.h === 7; })[0] : null;
 if (!h7 || h7.rate == null || h7.n < 15) return;
 if (h7.rate < 0.6) return;
-var row = { c: c, a: v, rate: h7.rate, cases: h7.n, lo: h7.lo, hi: h7.hi };
+var row = { c: c, a: v, rate: h7.rate, cases: h7.n, lo: h7.lo, hi: h7.hi, fromDate: h7.fromDate, toDate: h7.toDate };
 if (h7.call === "up") up.push(row); else if (h7.call === "down") down.push(row);
 });
 up.sort(function (a, b) { return b.rate - a.rate; });
@@ -4033,7 +4033,7 @@ if (!cand.length) { el.style.display = "none"; return; }
 cand.sort(function (a, b) { return b.r.rate - a.r.rate; });
 var t = cand[0];
 var br = fcBreadth();
-txt.innerHTML = "أقوى إشارة النهاردة: <b>" + t.r.c[1] + "</b> " + t.dir + ' · نجاح تاريخي <bdi dir="ltr">' + Math.round(t.r.rate * 100) + "%</bdi> على " + t.r.cases + " حالة" +
+txt.innerHTML = "أقوى إشارة النهاردة: <b>" + t.r.c[1] + "</b> " + t.dir + ' · نجاح تاريخي <bdi dir="ltr">' + Math.round(t.r.rate * 100) + "%</bdi> على " + t.r.cases + " حالة" + (fcWin(t.r) ? " (" + fcWin(t.r) + ")" : "") +
 (br.rated >= 3 ? " · <b>" + br.above + "</b> من " + br.rated + " عملة نسبة نجاحها التاريخية فوق 60%" : "");
 el.style.display = "flex";
 }
@@ -4058,7 +4058,7 @@ for (var i = 0; i < COINS.length; i++) if (COINS[i] && COINS[i][0] === id) { met
 }
 } catch (e) {}
 if (!meta) meta = [id, id, id.toUpperCase().slice(0, 5)];
-var row = { c: meta, a: a, rate: h7.rate, cases: h7.n };
+var row = { c: meta, a: a, rate: h7.rate, cases: h7.n, fromDate: h7.fromDate, toDate: h7.toDate };
 if (h7.call === "up") up.push(row); else if (h7.call === "down") down.push(row);
 });
 if (up.length || down.length) topSignalFill(up, down);
