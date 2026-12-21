@@ -1126,6 +1126,7 @@ details.panel[open]{padding-bottom:6px}
 <div class="panel" id="fcAlertsPanel" hidden>
 <h3><span>تنبيهاتي</span><small>محفوظة على الجهاز ده — بتتحقق كل دقيقة طول ما الصفحة مفتوحة</small></h3>
 <div id="fcAlertsBox"></div>
+<p class="note" id="fcAlertsWhen" style="margin:8px 0 0"></p>
 </div>
 <div class="panel" id="fcBreadthPanel">
 <h3><span>ملخص السوق الآن</span><small id="fcBreadthStamp">بيتحسب من الكروت</small></h3>
@@ -1565,8 +1566,11 @@ var list = visible();
 var body = $("tableBody");
 var cards = $("cardList");
 if (!list.length){
-body.innerHTML = '<tr><td colspan="8" class="muted" style="padding:26px;text-align:center">لا توجد عملة مطابقة للبحث.</td></tr>';
-cards.innerHTML = '<div class="card muted">لا توجد عملة مطابقة للبحث.</div>';
+var emptyMsg = state.filter === "favs"
+? "مفيش عملات في متابعتك — دوس ☆ على أي عملة تضيفها، أو نجمة في تبويب «تنبؤ»."
+: "لا توجد عملة مطابقة للبحث.";
+body.innerHTML = '<tr><td colspan="8" class="muted" style="padding:26px;text-align:center">' + emptyMsg + '</td></tr>';
+cards.innerHTML = '<div class="card muted">' + emptyMsg + '</div>';
 return;
 }
 var html = "";
@@ -3387,6 +3391,8 @@ if (e.target && e.target.closest && e.target.closest("[data-adel2]")) return;
 openCoin(el.getAttribute("data-alert-coin"));
 });
 });
+var when = $("fcAlertsWhen");
+if (when) when.textContent = (window.__lastAlertCheck ? "آخر فحص للتنبيهات: " + new Date(window.__lastAlertCheck).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " — " : "") + "الفحص بيتم كل دقيقة طول ما الصفحة مفتوحة، ومفيش سيرفر بيبعت وانت قافل الموقع.";
 Array.prototype.forEach.call(box.querySelectorAll("[data-adel2]"), function (b) {
 b.addEventListener("click", function (e) {
 e.stopPropagation();
@@ -3411,6 +3417,10 @@ if (c) c.addEventListener("click", function () { b.hidden = true; });
 }
 function checkAlerts() {
 window.__lastAlertCheck = Date.now();
+try {
+var whenEl = $("fcAlertsWhen");
+if (whenEl && !$("fcAlertsPanel").hidden) whenEl.textContent = "آخر فحص للتنبيهات: " + new Date(window.__lastAlertCheck).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " — الفحص بيتم كل دقيقة طول ما الصفحة مفتوحة، ومفيش سيرفر بيبعت وانت قافل الموقع.";
+} catch (e) {}
 var list = alertsGet();
 try { var cdet = $("coinDet"); if (cdet && !cdet.hidden && list.length) renderAlertList(); } catch (e) {}
 if (!list.length) return;
