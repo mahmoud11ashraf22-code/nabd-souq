@@ -398,6 +398,7 @@ table.cov th{font-size:11px}
 /* news list */
 .newsitem{padding:9px 0;border-bottom:1px solid rgba(120,190,255,.10)}
 .newsitem:last-child{border-bottom:0}
+.nw-new{display:inline-block;font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(49,208,165,.18);color:#31d0a5;border:1px solid rgba(49,208,165,.45);margin-inline-end:6px;vertical-align:middle;font-weight:700}
 .newsitem a{color:#eaf2ff;text-decoration:none;font-weight:600;font-size:14px;line-height:1.6}
 .newsitem a:hover{color:#7fe3f0;text-decoration:underline}
 .newsmeta{font-size:12px;color:#9db2cf;margin-top:3px}
@@ -2444,9 +2445,15 @@ if (neg.length > pos.length) return { label: "سلبي", cls: "neg", why: "كل�
 if (pos.length && neg.length) return { label: "محايد", cls: "neu", why: "كلمات متعارضة: " + pos[0] + " / " + neg[0] };
 return { label: "محايد", cls: "neu", why: "", none: true };
 }
+var NEWSSEEN_KEY = "nabd.news.seen.v1";
+function newsSeenGet() { try { return parseInt(localStorage.getItem(NEWSSEEN_KEY) || "0", 10) || 0; } catch (e) { return 0; } }
+function newsSeenSet(t) { try { localStorage.setItem(NEWSSEEN_KEY, String(t)); } catch (e) {} }
+var newsSeenMem = null;
 function renderNewsList() {
 var box = $("newsList"); if (!box) return;
 newsChips();
+if (newsSeenMem == null) newsSeenMem = newsSeenGet();
+var newsSeen = newsSeenMem;
 if (!NEWS) return;
 var cols = { "عربي": [], "إنجليزي": [] };
 var groups = NEWS.filter(function (g) { return !newsSrc || g.f.name === newsSrc; });
@@ -2462,7 +2469,8 @@ var safe = /^https?:\/\//i.test(link) ? link : "";
 var title = String(it.title || "").replace(/<[^>]*>/g, "");
 if (!safe || !title) return null;
 if (nq && normAr(title).indexOf(nq) < 0 && normAr(g.f.name).indexOf(nq) < 0) return null;
-return { url: safe, title: title, when: relTime(it.pubDate), sent: newsSentiment(title) };
+var pts = it.pubDate ? new Date(it.pubDate).getTime() : 0;
+return { url: safe, title: title, when: relTime(it.pubDate), sent: newsSentiment(title), fresh: !!(newsSeen && pts && pts > newsSeen) };
 }).filter(Boolean);
 if (items.length) cols[g.f.g].push({ name: g.f.name, items: items });
 });
@@ -2474,7 +2482,7 @@ var room = cap - used;
 var list = grp.items.slice(0, room);
 used += list.length;
 out += '<div class="newscol"><h4>' + esc(grp.name) + "</h4>" + list.map(function (it) {
-return '<div class="newsitem"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title) + "</a>" +
+return '<div class="newsitem"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + (it.fresh ? '<span class="nw-new">جديد</span> ' : "") + esc(it.title) + "</a>" +
 '<div class="newsmeta">' + (it.sent.none ? "" : '<span class="sent ' + it.sent.cls + '">' + it.sent.label + '</span> <span class="sentwhy">' + esc(it.sent.why) + "</span> ") + esc(grp.name) + " • " + esc(it.when) +
 ' <button class="newsshare" type="button" data-u="' + esc(it.url) + '" data-t="' + esc(it.title) + '">شارك</button></div></div>';
 }).join("") + "</div>";
@@ -2508,6 +2516,11 @@ else box.innerHTML = '<div class="newsgrid"><div>' + (ar || colEmpty) + "</div><
 var ncl = $("newsClear");
 if (ncl) ncl.addEventListener("click", function () { var q = $("newsQ"); if (q) { q.value = ""; q.dispatchEvent(new Event("input", { bubbles: true })); } });
 if (NEWS_FAIL.length) box.insertAdjacentHTML("beforeend", '<p class="note" style="margin-top:12px">مصادر مش راجعة دلوقتي: ' + esc(NEWS_FAIL.join("، ")) + ". العناوين اللي فوق من المصادر الباقية، ومفيش عناوين بديلة من عندنا.</p>");
+var freshN = 0;
+cols["عربي"].concat(cols["إنجليزي"]).forEach(function (grp) { grp.items.forEach(function (it) { if (it.fresh) freshN++; }); });
+if (freshN) box.insertAdjacentHTML("afterbegin", '<p class="note" style="margin:0 0 8px">' + freshN + " عنوان جديد من آخر زيارة ليك — عليه علامة «جديد».</p>");
+var nv = $("view-news");
+if (nv && !nv.hidden) newsSeenSet(Date.now());
 }
 (function () {
 var q = $("newsQ");
