@@ -340,12 +340,46 @@ document.addEventListener("DOMContentLoaded", paintAlertBells);
 new MutationObserver(scheduleBellPaint).observe(document.body, { childList: true, subtree: true });
 setTimeout(paintAlertBells, 1200);
 } catch (e) {}
+var FIRED_KEY = "nabd.alerts.fired.v1";
+function firedGet() {
+try { var a = JSON.parse(localStorage.getItem(FIRED_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function firedSet(a) {
+try { localStorage.setItem(FIRED_KEY, JSON.stringify(a.slice(-8))); } catch (e) {}
+}
+function firedName(id) {
+var nm = id;
+try { COINS.forEach(function (z) { if (z[0] === id) nm = z[1]; }); } catch (e) {}
+return nm;
+}
+function renderFiredLog(items) {
+var panel = $("fcAlertsPanel");
+if (!panel) return;
+var host = document.getElementById("fcFiredLog");
+if (!items.length) { if (host) host.parentNode.removeChild(host); return; }
+if (!host) {
+host = document.createElement("div");
+host.id = "fcFiredLog";
+host.style.cssText = "margin-top:10px;border-top:1px solid #1d3350;padding-top:8px";
+panel.appendChild(host);
+}
+host.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><small style="color:#8ba0bd">آخر تنبيهات اشتغلت واتشالت من القايمة</small><button type="button" id="fcFiredClear" style="background:none;border:0;color:#6f86a6;font-size:11.5px;cursor:pointer;padding:0">امسح السجل</button></div>' +
+items.slice().reverse().map(function (f) {
+var t = "";
+try { t = new Date(f.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }); } catch (e) {}
+return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#a8bbd4;padding:3px 0"><span>' + firedName(f.coin) + ' <small style="color:#7f93b0">' + (f.dir === "above" ? "فوق" : "تحت") + " " + fmtNum(f.price) + '</small></span><span><small style="color:#8ba0bd">وصل ' + fmtUsd(f.now) + (t ? " · " + t : "") + "</small></span></div>";
+}).join("");
+var clr = document.getElementById("fcFiredClear");
+if (clr) clr.addEventListener("click", function () { firedSet([]); renderFiredLog([]); renderAlertsPanel(); });
+}
 function renderAlertsPanel() {
 var panel = $("fcAlertsPanel"), box = $("fcAlertsBox");
 if (!panel || !box) return;
 var list = alertsGet();
-if (!list.length) { panel.hidden = true; box.innerHTML = ""; return; }
+var firedLog = firedGet();
+if (!list.length && !firedLog.length) { panel.hidden = true; box.innerHTML = ""; renderFiredLog([]); return; }
 panel.hidden = false;
+renderFiredLog(firedLog);
 list = list.slice().sort(function (x, y) {
 function d(al) {
 var a = coinCacheGet(al.coin);
@@ -418,6 +452,9 @@ if (hit) fired.push({ al: al, now: a.price }); else keep.push(al);
 });
 if (!fired.length) return;
 alertsSet(keep);
+try {
+firedSet(firedGet().concat(fired.map(function (f) { return { coin: f.al.coin, dir: f.al.dir, price: f.al.price, now: f.now, at: Date.now() }; })));
+} catch (e) {}
 var msg = fired.map(function (f) {
 var nm = f.al.coin;
 COINS.forEach(function (c) { if (c[0] === f.al.coin) nm = c[1]; });
@@ -430,6 +467,7 @@ new Notification("نبض السوق — تنبيه سعر", { body: msg });
 }
 } catch (e) {}
 try { renderAlertList && renderAlertList(); } catch (e) {}
+try { renderAlertsPanel(); } catch (e) {}
 }
 function renderAlertList() {
 var box = document.getElementById("cdAlertList");
