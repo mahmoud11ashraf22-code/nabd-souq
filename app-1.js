@@ -421,6 +421,37 @@ btn.disabled = false; btn.classList.remove("spin");
 }
 /* events */
 $("refreshBtn").addEventListener("click", function(){ load(); });
+
+(function(){
+var chips = $("cryptoChips");
+if (!chips) return;
+var b = document.createElement("button");
+b.type = "button"; b.className = "chip"; b.id = "cryptoCsv"; b.textContent = "نزّل CSV";
+b.setAttribute("aria-label", "نزّل أسعار العملات المعروضة كملف CSV");
+chips.appendChild(b);
+b.addEventListener("click", function(){
+try {
+var list = visible();
+var head = ["#", "العملة", "الرمز", "السعر (USD)", "تغيّر 24س %", "تغيّر 7 أيام %", "تغيّر 30 يوم %", "القيمة السوقية (USD)", "حجم التداول (USD)"];
+function esc2(v){ v = (v == null) ? "" : String(v); return /[",\n]/.test(v) ? ('"' + v.replace(/"/g, '""') + '"') : v; }
+function num(v){ return (v == null || isNaN(v)) ? "" : Number(Number(v).toPrecision(8)); }
+var lines = [head.map(esc2).join(",")];
+list.forEach(function(c){
+lines.push([c.rank != null ? c.rank : "", c.name || "", c.symbol || "", num(c.price), num(c.chg24), num(c.chg7), num(c.chg30), num(c.mcap), num(c.vol)].map(esc2).join(","));
+});
+var d = new Date();
+var stamp = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+var url = URL.createObjectURL(blob);
+var a = document.createElement("a");
+a.href = url; a.download = "nabd-prices-" + stamp + ".csv";
+document.body.appendChild(a); a.click(); a.remove();
+setTimeout(function(){ try { URL.revokeObjectURL(url); } catch (e) {} }, 5000);
+b.textContent = "اتنزّل ✓";
+setTimeout(function(){ b.textContent = "نزّل CSV"; }, 2500);
+} catch (e) {}
+});
+})();
 $("searchInput").addEventListener("input", function(e){ state.query = e.target.value; render(); });
 var CHIPS = ["All","Gainers","Losers","W7","Favs"];
 CHIPS.forEach(function(k){
