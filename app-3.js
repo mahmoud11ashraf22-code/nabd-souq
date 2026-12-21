@@ -720,7 +720,8 @@ if (!fcEgp) return "…";
 var e = n * fcEgp;
 if (e >= 1000) return Math.round(e).toLocaleString("en-US") + " ج.م";
 if (e >= 1) return e.toFixed(2) + " ج.م";
-return e.toFixed(4) + " ج.م";
+if (e >= 0.01) return e.toFixed(4) + " ج.م";
+return e.toFixed(6) + " ج.م";
 }
 return fmtUsd(n);
 }
