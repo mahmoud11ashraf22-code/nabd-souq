@@ -1911,9 +1911,10 @@ var items = null;
 try { items = fn(terms, 3); } catch (e) { items = null; }
 if (items == null) { box.innerHTML = '<p class="note" style="margin:6px 0 0">الأخبار لسه ماوصلتش — افتح تبويب «الأخبار» أو دوس «حدّث العناوين».</p>'; return; }
 if (!items.length) { box.innerHTML = '<p class="note" style="margin:6px 0 0">مفيش عناوين مذكورة فيها العملة دي في آخر قائمة أخبار. ده مش معناه إن مفيش أخبار، بس مفيش حاجة باسمها في المصادر اللي عندنا دلوقتي.</p>'; return; }
+function escN(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
 box.innerHTML = items.map(function (it) {
-return '<div class="newsitem"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title) + '</a>' +
-'<div class="newsmeta">' + esc(it.src) + " • " + esc(it.when) + "</div></div>";
+return '<div class="newsitem"><a href="' + escN(it.url) + '" target="_blank" rel="noopener">' + escN(it.title) + '</a>' +
+'<div class="newsmeta">' + escN(it.src) + " • " + escN(it.when) + "</div></div>";
 }).join("");
 }
 function cdShell(id, inner) {
