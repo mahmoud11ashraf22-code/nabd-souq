@@ -4449,6 +4449,13 @@ var onW2 = watchHas(id);
 box.innerHTML = cdShell(id,
 '<div class="cd-line"><span class="cd-price">' + fmtUsd(a.price) + '</span><span class="cd-chg ' + chgCls + '">' + chg + "</span></div>" +
 (function () {
+var pc = prevCall(id);
+if (!pc || !a.call || pc === a.call) return "";
+var was = pc === "up" ? "كان صاعد" : (pc === "down" ? "كان هابط" : "كان عرضي");
+var ago = fcAgo(prevAt(id));
+return '<div class="cd-legend" style="margin-top:6px"><span class="fc-new">إشارتها اتغيرت من آخر حساب · ' + was + (ago ? " · " + ago : "") + "</span></div>";
+})() +
+(function () {
 var cs = coinCacheSeries(id, 120);
 var up = cs.length > 1 && cs[cs.length - 1] >= cs[0];
 var cc = up ? "#31d0a5" : "#ff6b81";
@@ -4999,7 +5006,7 @@ return "«" + c[0] + "» (" + c[1] + ") السعر الآن " + fmtUsd(a.price) 
 function coinName(id) { return COINS[id] ? COINS[id][0] : id; }
 function shortReply(id, a) {
 var label = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
-var acc = a.rate != null ? "نجاح تاريخي " + Math.round(a.rate * 100) + "%" : "حالات قليلة";
+var acc = a.rate != null ? "نجاح تاريخي " + Math.round(a.rate * 100) + "% (" + a.hs[1].n + " حالة" + (fcWin(a.hs[1]) ? " · " + fcWin(a.hs[1]) : "") + ")" : "حالات قليلة (" + a.hs[1].n + ") — مفيش نسبة موثوقة";
 return coinName(id) + ": " + label + " — " + acc + " خلال 7 أيام (المدى " + fmtUsd(a.lo) + " – " + fmtUsd(a.hi) + ")";
 }
 function rankReply(kind) {
