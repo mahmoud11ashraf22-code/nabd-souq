@@ -1285,7 +1285,17 @@ var CG_GLOBAL  = "https://api.coingecko.com/api/v3/global";
 var PAP_MARKETS = "https://api.coinpaprika.com/v1/tickers?limit=24";
 var PAP_GLOBAL  = "https://api.coinpaprika.com/v1/global";
 var REFRESH_MS = 60000;
-var CFKEY = "nabd.coinfav.v1";
+try {
+var __oldFav = JSON.parse(localStorage.getItem("nabd.coinfav.v1") || "[]");
+if (Object.prototype.toString.call(__oldFav) === "[object Array]" && __oldFav.length) {
+var __w = JSON.parse(localStorage.getItem("nabd.watch.v1") || "[]");
+if (!Array.isArray(__w)) __w = [];
+__oldFav.forEach(function (id) { if (typeof id === "string" && __w.indexOf(id) < 0) __w.push(id); });
+localStorage.setItem("nabd.watch.v1", JSON.stringify(__w));
+localStorage.removeItem("nabd.coinfav.v1");
+}
+} catch (e) {}
+var CFKEY = "nabd.watch.v1";
 var state = { coins: [], global: null, sort: "mcap", dir: -1, query: "", filter: "all", open: null, source: "CoinGecko", sourceUrl: "https://www.coingecko.com", lastAt: null, demo: false, busy: false,
 fav: (function () { try { var a = JSON.parse(localStorage.getItem(CFKEY) || "[]"); return Object.prototype.toString.call(a) === "[object Array]" ? a : []; } catch (e) { return []; } })() };
 function isCFav(id) { return state.fav.indexOf(id) !== -1; }
@@ -1514,6 +1524,14 @@ return '<div class="chart-box"><div><h4>' + esc(c.name) + ' — آخر 7 أيا�
 '<div><span class="muted">آخر تحديث</span><b style="font-size:11.5px">' + (c.updated ? new Date(c.updated).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", hour12:false}) : "—") + '</b></div>' +
 '</div></div>';
 }
+window.__cryptoFavSync = function () {
+try {
+var a = JSON.parse(localStorage.getItem(CFKEY) || "[]");
+state.fav = Object.prototype.toString.call(a) === "[object Array]" ? a : [];
+updateFavChip();
+render();
+} catch (e) {}
+};
 function updateFavChip(){
 var fv = $("chipFavs"); if (!fv) return;
 var n = state.fav.length;
@@ -2089,6 +2107,7 @@ b.setAttribute("aria-selected", b.getAttribute("data-view") === navKey ? "true" 
 });
 window.scrollTo({ top: 0, behavior: "smooth" });
 if (v === "crypto" && window.__cryptoStart) window.__cryptoStart();
+if (v === "crypto" && window.__cryptoFavSync) window.__cryptoFavSync();
 if (v === "about") renderCoverage();
 if (v === "news") renderNews();
 if (v === "fx") fxLoad();
@@ -3364,6 +3383,10 @@ var a = watchGet(), i = a.indexOf(id);
 if (i >= 0) a.splice(i, 1); else a.push(id);
 watchSet(a);
 renderWatchBar();
+try {
+var cv = $("view-crypto");
+if (cv && !cv.hidden && window.__cryptoFavSync) window.__cryptoFavSync();
+} catch (e) {}
 return i < 0;
 }
 function renderWatchBar() {
