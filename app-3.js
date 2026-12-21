@@ -82,6 +82,26 @@ var COINS = [
 ["the-open-network", "Toncoin", "TON"],
 ["stellar", "Stellar", "XLM"]
 ];
+var COIN_AR = {
+"bitcoin": "بيتكوين بتكوين",
+"ethereum": "ايثيريوم إيثريوم اثيريوم",
+"binancecoin": "بينانس بي ان بي",
+"solana": "سولانا",
+"ripple": "ريبل اكس ار بي",
+"cardano": "كاردانو كاردانو",
+"dogecoin": "دوجكوين دوج",
+"tron": "ترون",
+"chainlink": "تشين لينك تشاين لينك",
+"litecoin": "لايتكوين",
+"pepe": "بيبي",
+"sui": "سوي",
+"aave": "افيه افي",
+"avalanche-2": "افالانش أفالانش",
+"polkadot": "بولكادوت بولكا",
+"shiba-inu": "شيبا شيبا اينو",
+"the-open-network": "تون تونكوين",
+"stellar": "ستيلار ستيلر"
+};
 var CACHE_KEY = "nabd.fc.v3", TTL = 30 * 60 * 1000, busy = false, loaded = false;
 function fmtUsd(v) {
 if (v == null || isNaN(v)) return "—";
@@ -628,7 +648,7 @@ if (ch) localStorage.setItem(PREV_KEY, JSON.stringify(o));
 }
 function cardHTML(c, a, stale, at) {
 if (!a) {
-return '<article class="fc"><div class="fc-top"><span>' + c[1] + ' <span style="color:#7f93b0;font-size:11.5px">' + c[2] + "</span></span></div>" +
+return '<article class="fc" data-coin="' + c[0] + '"><div class="fc-top"><span>' + c[1] + ' <span style="color:#7f93b0;font-size:11.5px">' + c[2] + "</span></span></div>" +
 '<div class="fc-call"><span class="fc-pill flat">مفيش بيانات كافية للتنبؤ</span></div>' +
 '<div class="fc-basis">المصدر مارجّعش سلسلة أسعار يومية كافية لهذه العملة دلوقتي، فمفيش توقع بدل ما نطلع رقم من غير بيانات.</div></article>';
 }
@@ -962,7 +982,13 @@ var q = fcNorm(inp.value);
 var cards = Array.prototype.slice.call(g.querySelectorAll("article.fc"));
 var shown = 0;
 cards.forEach(function (c) {
-var ok = !q || fcNorm(c.textContent).indexOf(q) >= 0;
+var hay = fcNorm(c.textContent), ok = true;
+if (q) {
+var cid = c.getAttribute("data-coin") || "";
+var ar = fcNorm(COIN_AR[cid] || "");
+var base = fcNorm(String(cid).replace(/-/g, " "));
+ok = hay.indexOf(q) >= 0 || (ar && ar.indexOf(q) >= 0) || (base && base.indexOf(q) >= 0);
+} else { ok = true; }
 c.style.display = ok ? "" : "none";
 if (ok) shown++;
 });
@@ -1014,7 +1040,7 @@ try {
 g.innerHTML = order.map(function (c) {
 var x = map[c[0]];
 if (!x) {
-return '<article class="fc fc-sk"><div class="fc-top"><span>' + c[1] +
+return '<article class="fc fc-sk" data-coin="' + c[0] + '"><div class="fc-top"><span>' + c[1] +
 ' <span style="color:#7f93b0;font-size:11.5px">' + c[2] + '</span></span>' +
 '<span class="fc-price">…</span></div>' +
 '<div class="fc-call"><span class="flat">جارٍ الحساب…</span></div></article>';
