@@ -737,7 +737,9 @@ var shown = 0, all = 0;
 NEWS.forEach(function (g) {
 g.items.forEach(function (it) {
 var lk = it.link || "", tt = String(it.title || "").replace(/<[^>]*>/g, "");
-if (/^https?:\/\//i.test(lk) && tt) all++;
+if (!/^https?:\/\//i.test(lk) || !tt) return;
+if (newsCoinOnly && !coinHit(tt)) return;
+all++;
 });
 });
 cols["عربي"].concat(cols["إنجليزي"]).forEach(function (g) { shown += g.items.length; });
@@ -759,6 +761,11 @@ if (nco) nco.addEventListener("click", function () { newsCoinOnly = false; try {
 var ncl = $("newsClear");
 if (ncl) ncl.addEventListener("click", function () { var q = $("newsQ"); if (q) { q.value = ""; q.dispatchEvent(new Event("input", { bubbles: true })); } });
 if (NEWS_FAIL.length) box.insertAdjacentHTML("beforeend", '<p class="note" style="margin-top:12px">مصادر مش راجعة دلوقتي: ' + esc(NEWS_FAIL.join("، ")) + ". العناوين اللي فوق من المصادر الباقية، ومفيش عناوين بديلة من عندنا.</p>");
+if (newsCoinOnly && watchedIds().length) {
+var meta2 = {}; try { meta2 = (window.__coinMeta && window.__coinMeta()) || {}; } catch (e) {}
+var nm2 = watchedIds().map(function (id) { var m = meta2[id] || {}; return m.ar || String(id).replace(/-/g, " "); });
+box.insertAdjacentHTML("afterbegin", '<p class="note" style="margin:0 0 8px">بتعرض العناوين اللي بتخص: ' + esc(nm2.join("، ")) + ' \u2605</p>');
+}
 var freshN = 0;
 cols["عربي"].concat(cols["إنجليزي"]).forEach(function (grp) { grp.items.forEach(function (it) { if (it.fresh) freshN++; }); });
 if (freshN) box.insertAdjacentHTML("afterbegin", '<p class="note" style="margin:0 0 8px">' + freshN + " عنوان جديد من آخر زيارة ليك — عليه علامة «جديد».</p>");
