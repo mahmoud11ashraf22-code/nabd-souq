@@ -492,7 +492,7 @@ body.innerHTML = html;
 var ch = "";
 list.forEach(function(c){
 ch += '<div class="card" data-id="' + esc(c.id) + '" tabindex="0">' +
-'<div class="card-top">' + coinCell(c) + '<span class="price">' + priceTxt(c) + '</span></div>' +
+'<div class="card-top">' + coinCell(c) + '<span class="price">' + priceTxt(c) + (state.egpMode && egpRate && c.price != null ? '<i class="priceusd" dir="ltr">' + fmtPrice(c.price) + '</i>' : "") + '</span></div>' +
 '<div class="card-bottom"><span>قيمة سوقية ' + fmtMoney(c.mcap) + '</span><span class="card-chg"><i class="lbl">24س</i><b class="chg ' + cls(c.chg24) + '" dir="ltr">' + pct(c.chg24) + '</b><i class="lbl">7ي</i><b class="chg7txt ' + cls(c.chg7) + '" dir="ltr" title="تغيّر 7 أيام">' + pct(c.chg7) + '</b><i class="lbl">30ي</i><b class="chg ' + cls(c.chg30) + '" dir="ltr" title="تغيّر 30 يوم">' + pct(c.chg30) + '</b></span></div>' +
 (state.open === c.id ? chartPanel(c) : "") +
 '</div>';
