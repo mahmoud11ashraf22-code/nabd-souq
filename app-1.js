@@ -349,7 +349,8 @@ var img = c.image
 ? '<img src="' + esc(c.image) + '" alt="" loading="lazy" width="26" height="26">'
 : '<span class="coin-fallback" style="width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#12263f;color:#9df7ff;font-size:11px;font-weight:800">' + esc((c.symbol || "?").slice(0,3).toUpperCase()) + '</span>';
 var star = '<button class="cfav" type="button" data-coinfav="' + esc(c.id) + '" aria-pressed="' + (isCFav(c.id) ? "true" : "false") + '" aria-label="' + (isCFav(c.id) ? "شيل من متابعتك" : "ضيف لمتابعتك") + '">' + (isCFav(c.id) ? "\u2605" : "\u2606") + "</button>";
-return '<div class="coin">' + star + img + '<div><div class="nm">' + esc(c.name) + '</div><div class="sym">' + esc(c.symbol) + '</div></div></div>';
+var arn = (COIN_AR[c.id] || "").split(" ")[0];
+return '<div class="coin">' + star + img + '<div><div class="nm">' + esc(c.name) + '</div><div class="sym">' + esc(c.symbol) + (arn ? " · " + esc(arn) : "") + '</div></div></div>';
 }
 function chartPanel(c){
 var pts = c.spark || [];
