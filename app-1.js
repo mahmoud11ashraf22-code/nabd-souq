@@ -651,6 +651,13 @@ if (cl && !cl.querySelector("[data-id]")) cl.innerHTML = '<p class="note">جار
 load();
 }
 window.__cryptoStart = cryptoStart;
+window.__coinMeta = function () {
+var out = {};
+(state.coins || []).forEach(function (c) {
+out[c.id] = { ar: (COIN_AR[c.id] || "").split(" ")[0], en: c.name || "", sym: (c.symbol || "").toUpperCase() };
+});
+return out;
+};
 })();
 
 /* سجل الأسواق — كل رمز هنا تم التحقق من وجوده على TradingView */
