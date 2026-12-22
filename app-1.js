@@ -122,6 +122,21 @@ if (a >= 1e6)  return "$" + (n/1e6).toFixed(2) + "M";
 if (a >= 1e3)  return "$" + Math.round(n).toLocaleString("en-US");
 return "$" + n.toLocaleString("en-US", {maximumFractionDigits: 2});
 }
+function srcStamp(v){
+if (!v) return "—";
+var d = new Date(v); if (isNaN(d.getTime())) return "—";
+try {
+var parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d);
+var now = new Date();
+var nparts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", day: "numeric", month: "numeric", year: "numeric" }).formatToParts(now);
+var g = function (arr, t) { for (var i = 0; i < arr.length; i++) if (arr[i].type === t) return arr[i].value; return ""; };
+var hm = g(parts, "hour") + ":" + g(parts, "minute");
+var sameDay = g(parts, "day") === g(nparts, "day") && g(parts, "month") === g(nparts, "month") && g(parts, "year") === g(nparts, "year");
+return sameDay ? hm : g(parts, "day") + "/" + g(parts, "month") + " " + hm;
+} catch (e) {
+return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+}
+}
 function fmtPrice(n){
 if (n === null || n === undefined || isNaN(n)) return "—";
 if (n >= 1000) return "$" + n.toLocaleString("en-US", {maximumFractionDigits: 0});
@@ -380,7 +395,7 @@ return '<div class="chart-box"><div><h4>' + esc(c.name) + ' — آخر 7 أيا�
 '<div><span class="muted">بالجنيه المصري</span><b dir="rtl">' + (egpRate && c.price != null ? fmtEgp(c.price * egpRate) : "—") + '</b></div>' +
 '<div style="margin-top:10px"><button type="button" class="btn" data-fcgo="' + esc(c.id) + '" style="font-size:12.5px;padding:7px 12px">توقعات 7 أيام ›</button></div>' +
 '<div><span class="muted">تغيّر 7 أيام</span><b class="' + cls(c.chg7) + '">' + pct(c.chg7) + '</b></div>' +
-'<div><span class="muted">آخر تحديث</span><b style="font-size:11.5px">' + (c.updated ? new Date(c.updated).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", hour12:false}) : "—") + '</b></div>' +
+'<div><span class="muted">آخر تحديث عند المصدر</span><b style="font-size:11.5px" dir="ltr">' + esc(srcStamp(c.updated)) + '</b></div>' +
 '</div></div>';
 }
 /* حالة السوق النهاردة — محسوبة من العملات المحمّلة في الصفحة، مش من السوق كله */
