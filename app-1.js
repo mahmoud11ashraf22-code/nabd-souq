@@ -44,6 +44,48 @@ localStorage.removeItem("nabd.coinfav.v1");
 }
 } catch (e) {}
 var CFKEY = "nabd.watch.v1";
+var COIN_AR = {
+"bitcoin": "بيتكوين بتكوين",
+"ethereum": "ايثيريوم إيثريوم اثيريوم",
+"tether": "تيثر تيتر",
+"binancecoin": "بينانس بي ان بي",
+"solana": "سولانا",
+"usd-coin": "يو اس دي سي دولار رقمي",
+"ripple": "ريبل اكس ار بي",
+"cardano": "كاردانو",
+"dogecoin": "دوجكوين دوج",
+"tron": "ترون",
+"chainlink": "تشين لينك تشاين لينك",
+"avalanche-2": "افالانش أفالانش",
+"the-open-network": "تون تونكوين",
+"shiba-inu": "شيبا شيبا اينو",
+"sui": "سوي",
+"polkadot": "بولكادوت بولكا",
+"litecoin": "لايتكوين",
+"bitcoin-cash": "بيتكوين كاش",
+"monero": "مونيرو",
+"zcash": "زد كاش",
+"stellar": "ستيلار ستيلر",
+"chain-2": "تشين",
+"uniswap": "يوني سواب",
+"aave": "افيه افي",
+"pepe": "بيبي",
+"near": "نير",
+"aptos": "ابتوس",
+"arbitrum": "اربيتروم",
+"hyperliquid": "هايبر ليكود",
+"bittensor": "بيتنسور",
+"cosmos": "كوزموس",
+"internet-computer": "انترنت كمبيوتر",
+"filecoin": "فايل كوين",
+"hedera-hashgraph": "هيديرا",
+"vechain": "في تشين",
+"algorand": "الجوراند",
+"render-token": "رندر",
+"injective-protocol": "انجكتيف",
+"celestia": "سيليستيا"
+};
+function arNorm(v) { return String(v == null ? "" : v).toLowerCase().replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ").trim(); }
 var state = { coins: [], global: null, sort: "mcap", dir: -1, query: "", filter: "all", open: null, source: "CoinGecko", sourceUrl: "https://www.coingecko.com", lastAt: null, demo: false, busy: false, egpMode: false,
 fav: (function () { try { var a = JSON.parse(localStorage.getItem(CFKEY) || "[]"); return Object.prototype.toString.call(a) === "[object Array]" ? a : []; } catch (e) { return []; } })() };
 function isCFav(id) { return state.fav.indexOf(id) !== -1; }
@@ -269,9 +311,13 @@ $("statDomSub").textContent = "من إجمالي القيمة السوقية";
 }
 function visible(){
 var q = state.query.trim().toLowerCase();
+var qa = arNorm(state.query);
 var list = state.coins.filter(function(c){
 if (!q) return true;
-return (c.name || "").toLowerCase().indexOf(q) >= 0 || (c.symbol || "").toLowerCase().indexOf(q) >= 0;
+if ((c.name || "").toLowerCase().indexOf(q) >= 0) return true;
+if ((c.symbol || "").toLowerCase().indexOf(q) >= 0) return true;
+var ar = COIN_AR[c.id];
+return !!(ar && qa && arNorm(ar).indexOf(qa) >= 0);
 });
 if (state.filter === "gainers") list = list.filter(function(c){ return c.chg24 > 0; }).sort(function(a,b){ return b.chg24 - a.chg24; });
 else if (state.filter === "losers") list = list.filter(function(c){ return c.chg24 < 0; }).sort(function(a,b){ return a.chg24 - b.chg24; });
@@ -392,7 +438,7 @@ var cards = $("cardList");
 if (!list.length){
 var emptyMsg = state.filter === "favs"
 ? "مفيش عملات في متابعتك — دوس ☆ على أي عملة تضيفها، أو نجمة في تبويب «تنبؤ»."
-: "لا توجد عملة مطابقة للبحث.";
+: "مفيش عملة مطابقة للبحث — جرّب الاسم بالعربي أو الإنجليزي أو الكود (BTC).";
 body.innerHTML = '<tr><td colspan="8" class="muted" style="padding:26px;text-align:center">' + emptyMsg + '</td></tr>';
 cards.innerHTML = '<div class="card muted">' + emptyMsg + '</div>';
 return;
