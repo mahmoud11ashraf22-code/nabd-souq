@@ -2074,6 +2074,10 @@ try { if (window.__cdPrevTitle) { document.title = window.__cdPrevTitle; window.
 try {
 if ((location.hash || "").indexOf("#c/") === 0) history.replaceState(null, "", window.__coinOrigin === "crypto" ? "#crypto" : "#forecast");
 } catch (e) {}
+try {
+var back = window.__cdFocus; window.__cdFocus = null;
+if (back && back.focus && document.contains(back)) back.focus({ preventScroll: true });
+} catch (e) {}
 }
 try { window.__closeCoin = closeCoin; } catch (e) {}
 try { window.__openCoin = openCoin; } catch (e) {}
@@ -2127,8 +2131,14 @@ try { window.__newsLoad(); } catch (e) {}
 var tries = 0;
 var tick = setInterval(function () {
 tries++;
-if (cdNewsId !== id || tries > 14) { clearInterval(tick); return; }
-if (window.__newsFor) { clearInterval(tick); try { fillCdNews(id); } catch (e) {} }
+if (cdNewsId !== id) { clearInterval(tick); return; }
+if (window.__newsFor) { clearInterval(tick); try { fillCdNews(id); } catch (e) {} return; }
+var st = $("newsStamp"), failed = st && /^مفيش أخبار/.test((st.textContent || "").trim());
+if (failed || tries > 40) {
+clearInterval(tick);
+var b2 = $("cdNews");
+if (b2 && cdNewsId === id) b2.innerHTML = '<p class="note" style="margin:6px 0 0">مقدرناش نجيب عناوين العملة دلوقتي. افتح تبويب <a href="#news">الأخبار</a> ودوس «تحديث العناوين»، وبعدها أخبار العملة هتظهر هنا.</p>';
+}
 }, 500);
 return;
 }
@@ -2187,8 +2197,12 @@ return cdChart(cs, days) +
 '<div class="cd-legend"><span><i style="background:' + cc + '"></i>السعر</span><span><i style="background:#7fb3ff"></i>متوسط 20 يوم</span></div>' +
 '<div class="cd-legend" style="justify-content:space-between"><span>أدنى ' + daysWord(days) + ': <b dir="ltr" style="color:#cfe0f5;display:inline-block">' + (mnc != null ? fmtUsd(mnc) : "—") + '</b></span><span>أعلى ' + daysWord(days) + ': <b dir="ltr" style="color:#cfe0f5;display:inline-block">' + (mxc != null ? fmtUsd(mxc) : "—") + "</b></span></div>";
 }
+function cdFocusIn() {
+try { var x = $("cdClose"); if (x && typeof x.focus === "function") x.focus({ preventScroll: true }); } catch (e) {}
+}
 function openCoin(id) {
 var box = $("coinDet"); if (!box) return;
+if (box.hidden) { try { window.__cdFocus = document.activeElement; } catch (e) {} }
 try {
 var vc = document.getElementById("view-crypto");
 window.__coinOrigin = (vc && !vc.hidden) ? "crypto" : "forecast";
@@ -2207,12 +2221,14 @@ box.hidden = false;
 document.body.style.overflow = "hidden";
 box.innerHTML = cdShell(id, '<p class="note">جارٍ جلب بيانات العملة…</p>');
 var cl0 = $("cdClose"); if (cl0) cl0.addEventListener("click", closeCoin);
+cdFocusIn();
 if (cdBusy[id]) return;
 cdBusy[id] = true;
 fcFetchChart(id).then(function () { cdBusy[id] = false; openCoin(id); }, function () {
 cdBusy[id] = false;
 box.innerHTML = cdShell(id, '<p class="note">مفيش بيانات كافية للعملة دي دلوقتي. جرّب تاني بعد شوية.</p>');
 var cl1 = $("cdClose"); if (cl1) cl1.addEventListener("click", closeCoin);
+cdFocusIn();
 });
 return;
 }
@@ -2291,6 +2307,7 @@ hzRows(a) +
 '<div class="fc-basis" style="margin-top:12px">على أي أساس: ' + basisText(a) + "</div>" +
 '<div class="fc-note" style="margin-top:10px">الأعلى والأدنى محسوبين من إغلاقات الشموع اليومية (' + (a.bars || "—") + ' شمعة من OKX)، مش أعلى وأدنى لحظي جوه اليوم. الشارت لآخر <span id="cdRangeNote">' + cdRangeGet() + '</span> يوم، وتقدر تغيّر المدة من فوقه. نسبة نجاح تاريخية، مش ضمان ومش توصية بشراء أو بيع.</div>');
 var cl3 = $("cdClose"); if (cl3) cl3.addEventListener("click", closeCoin);
+cdFocusIn();
 var rg3 = $("cdRange");
 if (rg3) rg3.addEventListener("click", function (e) {
 var b3 = e.target && e.target.closest ? e.target.closest("[data-cdr]") : null;
