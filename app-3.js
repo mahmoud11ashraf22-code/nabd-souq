@@ -232,7 +232,14 @@ if (!dt || isNaN(dt.getTime())) return "";
 try { return dt.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }); }
 catch (e) { return dt.getDate() + "/" + (dt.getMonth() + 1); }
 }
-function fcWin(x) { return (x && x.fromDate && x.toDate) ? (fcDateShort(x.fromDate) + " → " + fcDateShort(x.toDate)) : ""; }
+function fcWin(x) {
+if (!(x && x.fromDate && x.toDate)) return "";
+var a = (x.fromDate instanceof Date) ? x.fromDate : new Date(x.fromDate);
+var b = (x.toDate instanceof Date) ? x.toDate : new Date(x.toDate);
+if (!a || isNaN(a.getTime()) || !b || isNaN(b.getTime())) return "";
+var sameYear = a.getFullYear() === b.getFullYear();
+return fcDateShort(a) + (sameYear ? "" : " " + a.getFullYear()) + " → " + fcDateShort(b) + " " + b.getFullYear();
+}
 function fcHorizon(a, h) {
 var call = fcSignal(a) || "flat";
 var bt = fcBacktest(a, h);
@@ -1926,8 +1933,13 @@ function cdCell(k, v) { return '<div class="cd-cell"><div class="cd-k">' + k + '
 function shWin(x) {
 if (!x || !x.fromDate || !x.toDate) return "";
 function f(d) { var dt = (d instanceof Date) ? d : new Date(d); if (!dt || isNaN(dt.getTime())) return ""; try { return dt.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }); } catch (e) { return dt.getDate() + "/" + (dt.getMonth() + 1); } }
-var p1 = f(x.fromDate), p2 = f(x.toDate);
-return (p1 && p2) ? (p1 + " → " + p2) : "";
+var da = (x.fromDate instanceof Date) ? x.fromDate : new Date(x.fromDate);
+var db = (x.toDate instanceof Date) ? x.toDate : new Date(x.toDate);
+if (!da || isNaN(da.getTime()) || !db || isNaN(db.getTime())) return "";
+var p1 = f(da), p2 = f(db);
+if (!p1 || !p2) return "";
+var sameY = da.getFullYear() === db.getFullYear();
+return p1 + (sameY ? "" : " " + da.getFullYear()) + " → " + p2 + " " + db.getFullYear();
 }
 try { window.__shWin = shWin; } catch (e) {}
 function shareTextFor(id, a) {
