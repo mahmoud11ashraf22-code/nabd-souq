@@ -1364,5 +1364,35 @@ details.panel[open]{padding-bottom:6px}
 <script src="app-3.js?v=20261222zb"></script>
 
 <script src="app-4.js?v=20261221a"></script>
+<script>
+(function () {
+function show(msg) {
+try {
+var b = document.getElementById("scriptWarn");
+if (!b) {
+b = document.createElement("div");
+b.id = "scriptWarn";
+b.setAttribute("role", "status");
+b.style.cssText = "position:fixed;inset-inline:12px;bottom:12px;z-index:9999;background:#3a1520;color:#ffd9df;border:1px solid #7c2b3a;border-radius:12px;padding:10px 12px;font:600 12.5px Cairo,system-ui,sans-serif;text-align:center;line-height:1.6";
+document.body.appendChild(b);
+}
+b.textContent = msg;
+} catch (e) {}
+}
+window.__healthCheck = function () {
+var missing = [];
+if (typeof window.__cryptoStart !== "function") missing.push("جدول العملات الرقمية");
+if (typeof window.__fcAll !== "function") missing.push("تبويب التوقعات");
+if (typeof window.__newsLoad !== "function") missing.push("الأخبار");
+if (missing.length) {
+show("جزء من الصفحة ما اشتغلش: " + missing.join("، ") + " — جرّب تحديث الصفحة، ولو فضل كده يبقى فيه ملف مش بيتحمّل من الشبكة.");
+return missing;
+}
+return [];
+};
+window.addEventListener("error", function () { setTimeout(window.__healthCheck, 1500); });
+setTimeout(window.__healthCheck, 6000);
+})();
+</script>
 </body>
 </html>
