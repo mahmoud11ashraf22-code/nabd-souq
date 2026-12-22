@@ -1982,6 +1982,18 @@ var cw = ctx.measureText(chgNum).width;
 ctx.direction = "rtl"; ctx.textAlign = "right";
 ctx.fillText("آخر يوم", x - cw - 14, 384);
 }
+try {
+if (localStorage.getItem("nabd.egpmode.v1") === "1") {
+var rrC = window.__egpRate;
+if (!rrC) { try { var oeC = JSON.parse(localStorage.getItem("nabd.usdegp.v1") || "null"); if (oeC && oeC.rate > 0) rrC = oeC.rate; } catch (e) {} }
+if (rrC && a.price != null) {
+var egC = Number(a.price) * Number(rrC);
+var egTxt = egC >= 1000 ? Math.round(egC).toLocaleString("en-US") : egC.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+ctx.fillStyle = "#9fb3cc"; ctx.font = "400 28px " + F; ctx.textAlign = "right"; ctx.direction = "rtl";
+ctx.fillText("بالجنيه المصري: " + egTxt + " ج.م — محسوب من سعر الدولار المرجعي", x, 430);
+}
+}
+} catch (e) {}
 var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
 var col = a.call === "up" ? "#31d0a5" : (a.call === "down" ? "#ff6b81" : "#ffdd85");
 ctx.fillStyle = col; ctx.font = "700 46px " + F;
