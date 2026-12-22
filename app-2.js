@@ -573,6 +573,7 @@ var m = meta[id] || {};
 if (m.ar) out.push({ t: normAr(m.ar), ar: true });
 if (m.en && String(m.en).length >= 3) out.push({ t: String(m.en).toLowerCase(), ar: false });
 if (m.sym && String(m.sym).length >= 3) out.push({ t: String(m.sym).toLowerCase(), ar: false });
+if (!m.en) out.push({ t: String(id).replace(/-/g, " ").toLowerCase(), ar: false });
 });
 return out;
 }
