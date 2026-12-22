@@ -681,14 +681,20 @@ function prevAt(id) {
 var v = prevRaw(id);
 return (v && typeof v === "object") ? v.at : null;
 }
+function arCount(n, one, two, few, many) {
+if (n === 1) return one;
+if (n === 2) return two;
+if (n <= 10) return n + " " + few;
+return n + " " + many;
+}
 function fcAgo(at) {
 if (!at) return "";
 var m = Math.round((Date.now() - at) / 60000);
-if (m < 60) return "من " + Math.max(1, m) + " دقيقة";
+if (m < 60) return "من " + arCount(Math.max(1, m), "دقيقة", "دقيقتين", "دقائق", "دقيقة");
 var h = Math.round(m / 60);
-if (h < 24) return "من " + h + " ساعة";
+if (h < 24) return "من " + arCount(h, "ساعة", "ساعتين", "ساعات", "ساعة");
 var d = Math.round(h / 24);
-return "من " + d + " يوم";
+return "من " + arCount(d, "يوم", "يومين", "أيام", "يوم");
 }
 function saveCalls(list) {
 try {
