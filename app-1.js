@@ -168,7 +168,8 @@ var mins = Math.floor((Date.now() - state.lastAt) / 60000);
 if (mins < 2) return;
 var el = $("freshText"); if (!el) return;
 var base = (el.textContent || "").split(" · من ")[0];
-el.textContent = base + " · من " + mins + " دقيقة";
+var mw = mins === 1 ? "دقيقة" : (mins === 2 ? "دقيقتين" : (mins <= 10 ? mins + " دقائق" : mins + " دقيقة"));
+el.textContent = base + " · من " + mw;
 } catch (e) {}
 }
 setInterval(freshnessAge, 30000);
