@@ -2122,6 +2122,10 @@ return cdChart(cs, days) +
 }
 function openCoin(id) {
 var box = $("coinDet"); if (!box) return;
+try {
+var vc = document.getElementById("view-crypto");
+window.__coinOrigin = (vc && !vc.hidden) ? "crypto" : "forecast";
+} catch (e) {}
 try { clearTimeout(window.__cdNewsT); window.__cdNewsT = setTimeout(function () { try { fillCdNews(id); } catch (e) {} }, 150); } catch (e) {}
 try { coinRecentPush(id); } catch (e) {}
 try {
