@@ -1310,16 +1310,16 @@ next();
 }
 function idxHTML() {
 var rows = [
-["EGX 30 — مصر", "https://www.egx.com.eg/"],
-["تاسي — السعودية", "https://www.saudiexchange.sa/"],
-["S&P 500 — أمريكا", "https://www.spglobal.com/spdji/en/indices/equity/sp-500/"],
-["FTSE 100 — بريطانيا", "https://www.londonstockexchange.com/indices/ftse-100"],
-["DAX — ألمانيا", "https://www.deutsche-boerse.com/"],
-["Nikkei 225 — اليابان", "https://www.jpx.co.jp/english/markets/indices/nikkei/"]
+["EGX 30 — مصر", "https://www.egx.com.eg/", "EGX:EGX30"],
+["تاسي — السعودية", "https://www.saudiexchange.sa/", "TADAWUL:TASI"],
+["S&P 500 — أمريكا", "https://www.spglobal.com/spdji/en/indices/equity/sp-500/", "SP:SPX"],
+["FTSE 100 — بريطانيا", "https://www.londonstockexchange.com/indices/ftse-100", "FTSE:UKX"],
+["DAX — ألمانيا", "https://www.deutsche-boerse.com/", "XETR:DAX"],
+["Nikkei 225 — اليابان", "https://www.jpx.co.jp/english/markets/indices/nikkei/", "TVC:NI225"]
 ];
 return rows.map(function (r) {
 return '<div class="symrow" style="cursor:default"><span class="symname">' + r[0] +
-'</span><span style="display:flex;align-items:center;gap:8px"><span class="muted" style="font-size:11.5px">مفيش بيانات كافية للتنبؤ</span>' +
+'</span><span style="display:flex;align-items:center;gap:10px"><a href="https://www.tradingview.com/symbols/' + r[2].replace(":", "-") + '/" target="_blank" rel="noopener" class="symcode">السعر اللحظي ↗</a>' +
 '<a href="' + r[1] + '" target="_blank" rel="noopener" class="symcode">المصدر الرسمي ↗</a></span></div>';
 }).join("");
 }
