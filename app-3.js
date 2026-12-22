@@ -2107,6 +2107,18 @@ COINS.forEach(function (z) { if (z[0] === id) c = z; });
 if (!c) return "";
 return '<div class="cd-top"><button class="cd-x" id="cdClose">‹ رجوع</button><div class="cd-name">' + c[1] + " · " + c[2] + "</div></div>" + inner;
 }
+var CD_RANGES = [7, 30, 90, 120], CD_RANGE_KEY = "nabd.cdrange.v1";
+function cdRangeGet() { try { var v = parseInt(localStorage.getItem(CD_RANGE_KEY) || "", 10); return CD_RANGES.indexOf(v) >= 0 ? v : 120; } catch (e) { return 120; } }
+function cdRangeSet(d) { try { localStorage.setItem(CD_RANGE_KEY, String(d)); } catch (e) {} }
+function cdChartBlock(cs, days) {
+var s2 = cs.slice(-days);
+var up = s2.length > 1 && s2[s2.length - 1] >= s2[0];
+var cc = up ? "#31d0a5" : "#ff6b81";
+var mnc = s2.length ? Math.min.apply(null, s2) : null, mxc = s2.length ? Math.max.apply(null, s2) : null;
+return cdChart(cs, days) +
+'<div class="cd-legend"><span><i style="background:' + cc + '"></i>السعر</span><span><i style="background:#7fb3ff"></i>متوسط 20 يوم</span></div>' +
+'<div class="cd-legend" style="justify-content:space-between"><span>أدنى ' + days + ' يوم: <b dir="ltr" style="color:#cfe0f5;display:inline-block">' + (mnc != null ? fmtUsd(mnc) : "—") + '</b></span><span>أعلى ' + days + ' يوم: <b dir="ltr" style="color:#cfe0f5;display:inline-block">' + (mxc != null ? fmtUsd(mxc) : "—") + "</b></span></div>";
+}
 function openCoin(id) {
 var box = $("coinDet"); if (!box) return;
 try { clearTimeout(window.__cdNewsT); window.__cdNewsT = setTimeout(function () { try { fillCdNews(id); } catch (e) {} }, 150); } catch (e) {}
@@ -2151,13 +2163,12 @@ var was = pc === "up" ? "كان صاعد" : (pc === "down" ? "كان هابط" :
 return '<div class="cd-legend" style="margin-top:6px"><span class="fc-new">إشارتها اتغيرت من آخر حساب · ' + was + (ago ? " · " + ago : "") + "</span></div>";
 })() +
 (function () {
-var cs = coinCacheSeries(id, 120);
-var up = cs.length > 1 && cs[cs.length - 1] >= cs[0];
-var cc = up ? "#31d0a5" : "#ff6b81";
-var mnc = cs.length ? Math.min.apply(null, cs) : null, mxc = cs.length ? Math.max.apply(null, cs) : null;
-return cdChart(cs, 120) +
-'<div class="cd-legend"><span><i style="background:' + cc + '"></i>السعر</span><span><i style="background:#7fb3ff"></i>متوسط 20 يوم</span></div>' +
-'<div class="cd-legend" style="justify-content:space-between"><span>أدنى 120 يوم: <b dir="ltr" style="color:#cfe0f5;display:inline-block">' + (mnc != null ? fmtUsd(mnc) : "—") + '</b></span><span>أعلى 120 يوم: <b dir="ltr" style="color:#cfe0f5;display:inline-block">' + (mxc != null ? fmtUsd(mxc) : "—") + "</b></span></div>";
+var cs = coinCacheSeries(id, 400);
+var days = cdRangeGet();
+return '<div class="fchips" id="cdRange" aria-label="مدة الشارت">' +
+CD_RANGES.map(function (d) { return '<button type="button" data-cdr="' + d + '" aria-pressed="' + (d === days ? "true" : "false") + '">' + d + ' يوم</button>'; }).join("") +
+"</div>" +
+'<div id="cdChartWrap">' + cdChartBlock(cs, days) + "</div>";
 })() +
 '<div class="cd-h">الأرقام</div>' +
 '<div class="cd-grid">' +
@@ -2197,8 +2208,21 @@ hzRows(a) +
 '<div class="cd-h">آخر الأخبار عن العملة</div>' +
 '<div id="cdNews"><p class="note" style="margin:6px 0 0">بجيب العناوين…</p></div>' +
 '<div class="fc-basis" style="margin-top:12px">على أي أساس: ' + basisText(a) + "</div>" +
-'<div class="fc-note" style="margin-top:10px">الأعلى والأدنى محسوبين من إغلاقات الشموع اليومية (' + (a.bars || "—") + ' شمعة من OKX)، مش أعلى وأدنى لحظي جوه اليوم. الشارت لآخر 120 يوم. نسبة نجاح تاريخية، مش ضمان ومش توصية بشراء أو بيع.</div>');
+'<div class="fc-note" style="margin-top:10px">الأعلى والأدنى محسوبين من إغلاقات الشموع اليومية (' + (a.bars || "—") + ' شمعة من OKX)، مش أعلى وأدنى لحظي جوه اليوم. الشارت لآخر <span id="cdRangeNote">' + cdRangeGet() + '</span> يوم، وتقدر تغيّر المدة من فوقه. نسبة نجاح تاريخية، مش ضمان ومش توصية بشراء أو بيع.</div>');
 var cl3 = $("cdClose"); if (cl3) cl3.addEventListener("click", closeCoin);
+var rg3 = $("cdRange");
+if (rg3) rg3.addEventListener("click", function (e) {
+var b3 = e.target && e.target.closest ? e.target.closest("[data-cdr]") : null;
+if (!b3) return;
+var d3 = parseInt(b3.getAttribute("data-cdr"), 10);
+if (CD_RANGES.indexOf(d3) < 0) return;
+cdRangeSet(d3);
+Array.prototype.forEach.call(rg3.querySelectorAll("[data-cdr]"), function (x) { x.setAttribute("aria-pressed", x === b3 ? "true" : "false"); });
+var wrap3 = $("cdChartWrap");
+if (wrap3) wrap3.innerHTML = cdChartBlock(coinCacheSeries(id, 400), d3);
+var note3 = $("cdRangeNote");
+if (note3) note3.textContent = d3;
+});
 var sb = $("cdShareBtn");
 if (sb) sb.addEventListener("click", function () { openShare(id); });
 var lb2 = $("cdLinkBtn");
