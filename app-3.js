@@ -2174,6 +2174,9 @@ try {
 if (location.hash !== "#c/" + id) history.replaceState(null, "", "#c/" + id);
 } catch (e) {}
 var a = coinCacheGet(id), ser = coinCacheSeries(id, 400);
+if (!a && ser && ser.length > 60) {
+try { var an0 = analyze(ser); if (an0) { coinCacheSet(id, an0); a = an0; } } catch (e) {}
+}
 if (!a || !ser.length) {
 box.hidden = false;
 document.body.style.overflow = "hidden";
