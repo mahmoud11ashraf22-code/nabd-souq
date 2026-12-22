@@ -2070,6 +2070,7 @@ function closeCoin() {
 var box = $("coinDet"); if (!box) return;
 box.hidden = true;
 document.body.style.overflow = "";
+try { if (window.__cdPrevTitle) { document.title = window.__cdPrevTitle; window.__cdPrevTitle = ""; } } catch (e) {}
 try {
 if ((location.hash || "").indexOf("#c/") === 0) history.replaceState(null, "", window.__coinOrigin === "crypto" ? "#crypto" : "#forecast");
 } catch (e) {}
@@ -2218,6 +2219,12 @@ return;
 box.hidden = false;
 document.body.style.overflow = "hidden";
 box.scrollTop = 0;
+try {
+if (!window.__cdPrevTitle) window.__cdPrevTitle = document.title;
+var nmT = "";
+COINS.forEach(function (z) { if (z[0] === id) nmT = z[1]; });
+document.title = (arOf(id) ? arOf(id) + " · " : (nmT ? nmT + " · " : "")) + "نبض السوق";
+} catch (e) {}
 var chg = a.chg1 != null ? '<bdi dir="ltr">' + (a.chg1 >= 0 ? "+" : "") + a.chg1.toFixed(2) + "%</bdi> آخر يوم" : "—";
 var chgCls = a.chg1 != null && a.chg1 < 0 ? "down" : "up";
 function hiLo(arr) { return arr && arr.length ? [Math.max.apply(null, arr), Math.min.apply(null, arr)] : [null, null]; }
