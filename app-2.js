@@ -559,6 +559,34 @@ var h = Math.round(d / 60);
 if (h < 24) return "قبل " + h + " ساعة";
 return "قبل " + Math.round(h / 24) + " يوم";
 }
+var NEWSCOIN_KEY = "nabd.news.coin.v1";
+var newsCoinOnly = (function () { try { return localStorage.getItem(NEWSCOIN_KEY) === "1"; } catch (e) { return false; } })();
+function watchedIds() {
+try { var a = JSON.parse(localStorage.getItem("nabd.watch.v1") || "[]"); return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }) : []; } catch (e) { return []; }
+}
+function watchedTerms() {
+var ids = watchedIds(); if (!ids.length) return [];
+var meta = {}; try { meta = (window.__coinMeta && window.__coinMeta()) || {}; } catch (e) {}
+var out = [];
+ids.forEach(function (id) {
+var m = meta[id] || {};
+if (m.ar) out.push({ t: normAr(m.ar), ar: true });
+if (m.en && String(m.en).length >= 3) out.push({ t: String(m.en).toLowerCase(), ar: false });
+if (m.sym && String(m.sym).length >= 3) out.push({ t: String(m.sym).toLowerCase(), ar: false });
+});
+return out;
+}
+function coinHit(title) {
+var terms = watchedTerms(); if (!terms.length) return false;
+var nt = normAr(title), lt = String(title || "").toLowerCase(), i;
+for (i = 0; i < terms.length; i++) {
+var tm = terms[i];
+if (tm.ar) { if (nt.indexOf(tm.t) >= 0) return true; continue; }
+var esc2 = tm.t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+if (new RegExp("(^|[^a-z0-9])" + esc2 + "([^a-z0-9]|$)").test(lt)) return true;
+}
+return false;
+}
 var NEWS = null, NEWS_FAIL = [], newsLang = (function () { try { var v = localStorage.getItem("nabd.newslang.v1"); return (v === "عربي" || v === "إنجليزي" || v === "all") ? v : "all"; } catch (e) { return "all"; } })(), newsSrc = "", newsBusy = false, newsQ = "";
 var NEWSSRC_KEY = "nabd.newssrc.v1";
 function newsSrcFavs() {
@@ -591,6 +619,14 @@ return '<button type="button" data-lang="' + o[0] + '" aria-pressed="' + (newsLa
 }).join("");
 Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) {
 b.addEventListener("click", function () { newsLang = b.getAttribute("data-lang"); try { localStorage.setItem("nabd.newslang.v1", newsLang); } catch (e) {} renderNewsList(); });
+});
+box.insertAdjacentHTML("beforeend", '<button type="button" id="newsCoinChip" aria-pressed="' + (newsCoinOnly ? "true" : "false") + '">' + (newsCoinOnly ? "\u2605 " : "\u2606 ") + "أخبار عملاتي" + (watchedIds().length ? " (" + watchedIds().length + ")" : "") + "</button>");
+var ncc = $("newsCoinChip");
+if (ncc) ncc.addEventListener("click", function () {
+newsCoinOnly = !newsCoinOnly;
+try { localStorage.setItem(NEWSCOIN_KEY, newsCoinOnly ? "1" : "0"); } catch (e) {}
+say(newsCoinOnly ? "بنعرض العناوين اللي بتخص عملاتك المتابعة" : "بنعرض كل العناوين");
+newsChips(); renderNewsList();
 });
 var sb = $("newsSrcChips");
 if (sb) {
@@ -672,6 +708,7 @@ var safe = /^https?:\/\//i.test(link) ? link : "";
 var title = String(it.title || "").replace(/<[^>]*>/g, "");
 if (!safe || !title) return null;
 if (nq && normAr(title).indexOf(nq) < 0 && normAr(g.f.name).indexOf(nq) < 0) return null;
+if (newsCoinOnly && !coinHit(title)) return null;
 var pts = it.pubDate ? new Date(it.pubDate).getTime() : 0;
 return { url: safe, title: title, when: relTime(it.pubDate), sent: newsSentiment(title), fresh: !!(newsSeen && pts && pts > newsSeen) };
 }).filter(Boolean);
@@ -707,7 +744,7 @@ el.textContent = shown + " عنوان مطابق من " + all;
 })();
 var ar = newsLang === "إنجليزي" ? "" : colHTML(cols["عربي"], 12);
 var en = newsLang === "عربي" ? "" : colHTML(cols["إنجليزي"], 18);
-var empty = normAr(newsQ) ? '<p class="note">مفيش عنوان فيه «' + esc(newsQ) + '» في العناوين المحمّلة. جرّب كلمة تانية أو دوس «تحديث العناوين». <button type="button" id="newsClear" class="newsclear" style="margin-inline-start:6px">امسح البحث</button></p>' : '<p class="note">مفيش عناوين في القسم ده الآن.</p>';
+var empty = (newsCoinOnly && !watchedIds().length) ? '<p class="note">مفيش عملات في متابعتك لسه. علّم ★ على أي عملة من جدول العملات الرقمية أو من تبويب «تنبؤ»، وبعد كده العناوين اللي بتخصها هتظهر هنا. <button type="button" id="newsCoinOff" class="newsclear" style="margin-inline-start:6px">شيل الفلتر</button></p>' : (newsCoinOnly ? '<p class="note">مفيش عناوين النهاردة بتخص عملاتك المتابعة. <button type="button" id="newsCoinOff" class="newsclear" style="margin-inline-start:6px">شيل الفلتر</button></p>' : (normAr(newsQ) ? '<p class="note">مفيش عنوان فيه «' + esc(newsQ) + '» في العناوين المحمّلة. جرّب كلمة تانية أو دوس «تحديث العناوين». <button type="button" id="newsClear" class="newsclear" style="margin-inline-start:6px">امسح البحث</button></p>' : '<p class="note">مفيش عناوين في القسم ده الآن.</p>'));
 if (newsSrc) { var one = cols["عربي"].concat(cols["إنجليزي"]); box.innerHTML = (one.length ? colHTML(one, 30) : "") || empty; }
 else if (newsLang === "عربي") box.innerHTML = ar || empty;
 else if (newsLang === "إنجليزي") box.innerHTML = en || empty;
@@ -716,6 +753,8 @@ var colEmpty = normAr(newsQ) ? '<p class="note">مفيش عنوان مطابق �
 if (!ar && !en) box.innerHTML = empty;
 else box.innerHTML = '<div class="newsgrid"><div>' + (ar || colEmpty) + "</div><div>" + (en || colEmpty) + "</div></div>";
 }
+var nco = $("newsCoinOff");
+if (nco) nco.addEventListener("click", function () { newsCoinOnly = false; try { localStorage.setItem(NEWSCOIN_KEY, "0"); } catch (e) {} newsChips(); renderNewsList(); });
 var ncl = $("newsClear");
 if (ncl) ncl.addEventListener("click", function () { var q = $("newsQ"); if (q) { q.value = ""; q.dispatchEvent(new Event("input", { bubbles: true })); } });
 if (NEWS_FAIL.length) box.insertAdjacentHTML("beforeend", '<p class="note" style="margin-top:12px">مصادر مش راجعة دلوقتي: ' + esc(NEWS_FAIL.join("، ")) + ". العناوين اللي فوق من المصادر الباقية، ومفيش عناوين بديلة من عندنا.</p>");
