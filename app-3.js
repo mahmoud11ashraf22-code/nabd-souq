@@ -1904,7 +1904,7 @@ ma.push(X(i).toFixed(1) + "," + Y(sum / 20).toFixed(1));
 var up = s2[s2.length - 1] >= s2[0];
 var col = up ? "#31d0a5" : "#ff6b81";
 var area = "M " + X(0).toFixed(1) + "," + (H - P) + " L " + pts.replace(/ /g, " L ") + " L " + X(s2.length - 1).toFixed(1) + "," + (H - P) + " Z";
-return '<svg class="cd-chart" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="شارت سعر آخر ' + days + ' يوم">' +
+return '<svg class="cd-chart" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="شارت سعر آخر ' + daysWord(days) + '">' +
 '<path d="' + area + '" fill="' + col + '" opacity="0.10"></path>' +
 '<polyline points="' + pts + '" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linejoin="round"></polyline>' +
 (ma.length > 2 ? '<polyline points="' + ma.join(" ") + '" fill="none" stroke="#7fb3ff" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.85"></polyline>' : "") +
@@ -2150,6 +2150,7 @@ COINS.forEach(function (z) { if (z[0] === id) c = z; });
 if (!c) return "";
 return '<div class="cd-top"><button class="cd-x" id="cdClose">‹ رجوع</button><div class="cd-name">' + (arOf(id) ? arOf(id) + " · " : "") + c[1] + " · " + c[2] + "</div></div>" + inner;
 }
+function daysWord(d) { return d === 7 ? "7 أيام" : d + " يوم"; }
 var CD_RANGES = [7, 30, 90, 120], CD_RANGE_KEY = "nabd.cdrange.v1";
 function cdRangeGet() { try { var v = parseInt(localStorage.getItem(CD_RANGE_KEY) || "", 10); return CD_RANGES.indexOf(v) >= 0 ? v : 120; } catch (e) { return 120; } }
 function cdRangeSet(d) { try { localStorage.setItem(CD_RANGE_KEY, String(d)); } catch (e) {} }
@@ -2160,7 +2161,7 @@ var cc = up ? "#31d0a5" : "#ff6b81";
 var mnc = s2.length ? Math.min.apply(null, s2) : null, mxc = s2.length ? Math.max.apply(null, s2) : null;
 return cdChart(cs, days) +
 '<div class="cd-legend"><span><i style="background:' + cc + '"></i>السعر</span><span><i style="background:#7fb3ff"></i>متوسط 20 يوم</span></div>' +
-'<div class="cd-legend" style="justify-content:space-between"><span>أدنى ' + days + ' يوم: <b dir="ltr" style="color:#cfe0f5;display:inline-block">' + (mnc != null ? fmtUsd(mnc) : "—") + '</b></span><span>أعلى ' + days + ' يوم: <b dir="ltr" style="color:#cfe0f5;display:inline-block">' + (mxc != null ? fmtUsd(mxc) : "—") + "</b></span></div>";
+'<div class="cd-legend" style="justify-content:space-between"><span>أدنى ' + daysWord(days) + ': <b dir="ltr" style="color:#cfe0f5;display:inline-block">' + (mnc != null ? fmtUsd(mnc) : "—") + '</b></span><span>أعلى ' + daysWord(days) + ': <b dir="ltr" style="color:#cfe0f5;display:inline-block">' + (mxc != null ? fmtUsd(mxc) : "—") + "</b></span></div>";
 }
 function openCoin(id) {
 var box = $("coinDet"); if (!box) return;
@@ -2217,7 +2218,7 @@ return '<div class="cd-legend" style="margin-top:6px"><span class="fc-new">إش�
 var cs = coinCacheSeries(id, 400);
 var days = cdRangeGet();
 return '<div class="fchips" id="cdRange" aria-label="مدة الشارت">' +
-CD_RANGES.map(function (d) { return '<button type="button" data-cdr="' + d + '" aria-pressed="' + (d === days ? "true" : "false") + '">' + d + ' يوم</button>'; }).join("") +
+CD_RANGES.map(function (d) { return '<button type="button" data-cdr="' + d + '" aria-pressed="' + (d === days ? "true" : "false") + '">' + daysWord(d) + '</button>'; }).join("") +
 "</div>" +
 '<div id="cdChartWrap">' + cdChartBlock(cs, days) + "</div>";
 })() +
