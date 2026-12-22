@@ -102,6 +102,7 @@ var COIN_AR = {
 "the-open-network": "تون تونكوين",
 "stellar": "ستيلار ستيلر"
 };
+function arOf(id) { var v = (COIN_AR[id] || "").split(" ")[0]; return v || ""; }
 var CACHE_KEY = "nabd.fc.v3", TTL = 30 * 60 * 1000, busy = false, loaded = false;
 function fmtUsd(v) {
 if (v == null || isNaN(v)) return "—";
@@ -748,7 +749,7 @@ var srHTML = (a.sup != null && a.res != null && a.supPct != null && a.resPct != 
 : "";
 var onW = watchHas(c[0]);
 return '<article class="fc" data-coin="' + c[0] + '" role="button" tabindex="0" aria-label="تفاصيل ' + c[1] + '" style="cursor:pointer">' +
-'<div class="fc-top"><span>' + c[1] + ' <span style="color:#7f93b0;font-size:11.5px">' + c[2] + "</span></span>" +
+'<div class="fc-top"><span>' + (arOf(c[0]) ? arOf(c[0]) + " " : "") + c[1] + ' <span style="color:#7f93b0;font-size:11.5px">' + c[2] + "</span></span>" +
 '<button class="fc-star" type="button" data-star="' + c[0] + '" aria-pressed="' + (onW ? "true" : "false") + '" aria-label="' + (onW ? "شيل من متابعتي" : "ضيف لمتابعتي") + '">' + (onW ? "★" : "☆") + "</button>" +
 '<span class="fc-price">' + fmtUsd(a.price) + "</span></div>" +
 '<div class="fc-call"><span class="fc-pill ' + cls + '">' + label + " · 7 أيام</span>" +
@@ -860,10 +861,10 @@ return dir * (va - vb);
 window.__fcRows = rows;
 tb.innerHTML = rows.map(function (r) {
 if (r.call === "مفيش بيانات كافية") {
-return '<tr data-coin="' + r.id + '" role="button" tabindex="0" aria-label="' + r.name + ' — مفيش بيانات كافية"><td><span class="fct-coin">' + r.name + ' <span class="fct-sym">' + r.sym + '</span></span></td><td colspan="6" class="muted">مفيش بيانات كافية للتنبؤ</td></tr>';
+return '<tr data-coin="' + r.id + '" role="button" tabindex="0" aria-label="' + r.name + ' — مفيش بيانات كافية"><td><span class="fct-coin">' + (arOf(r.id) ? arOf(r.id) + " " : "") + r.name + ' <span class="fct-sym">' + r.sym + '</span></span></td><td colspan="6" class="muted">مفيش بيانات كافية للتنبؤ</td></tr>';
 }
 return '<tr data-coin="' + r.id + '" role="button" tabindex="0" aria-label="' + r.name + ' — ' + r.call + '، تفاصيل العملة">' +
-'<td><span class="fct-coin">' + r.name + ' <span class="fct-sym">' + r.sym + '</span></span></td>' +
+'<td><span class="fct-coin">' + (arOf(r.id) ? arOf(r.id) + " " : "") + r.name + ' <span class="fct-sym">' + r.sym + '</span></span></td>' +
 '<td><span class="fct-pill ' + r.cls + '">' + r.call + '</span></td>' +
 '<td class="fct-num">' + r.rateTxt + '</td>' +
 '<td class="fct-num">' + (r.n !== "" ? r.n : "—") + '</td>' +
@@ -1669,7 +1670,7 @@ if (!cand.length) { el.style.display = "none"; return; }
 cand.sort(function (a, b) { return b.r.rate - a.r.rate; });
 var t = cand[0];
 var br = fcBreadth();
-txt.innerHTML = "أقوى إشارة النهاردة: <b>" + t.r.c[1] + "</b> " + t.dir + ' · نجاح تاريخي <bdi dir="ltr">' + Math.round(t.r.rate * 100) + "%</bdi> على " + t.r.cases + " حالة" + (fcWin(t.r) ? " (" + fcWin(t.r) + ")" : "") +
+txt.innerHTML = "أقوى إشارة النهاردة: <b>" + (arOf(t.r.c[0]) || t.r.c[1]) + "</b> " + (arOf(t.r.c[0]) ? '<span style="font-size:11.5px;color:#8ba0bd">' + t.r.c[1] + "</span> " : "") + t.dir + ' · نجاح تاريخي <bdi dir="ltr">' + Math.round(t.r.rate * 100) + "%</bdi> على " + t.r.cases + " حالة" + (fcWin(t.r) ? " (" + fcWin(t.r) + ")" : "") +
 (br.rated >= 3 ? " · <b>" + br.above + "</b> من " + br.rated + " عملة نسبة نجاحها التاريخية فوق 60%" : "");
 el.style.display = "flex";
 }
