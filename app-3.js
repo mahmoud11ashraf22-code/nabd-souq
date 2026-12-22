@@ -746,7 +746,7 @@ var ch = (ser[ser.length - 1] / ser[0] - 1) * 100;
 var col = ch >= 0 ? "#31d0a5" : "#ff6b81";
 return '<div class="fc-spark"><svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="شارت آخر 30 يوم"><polyline points="' + pts +
 '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"></polyline></svg>' +
-'<span class="lbl">٣٠ يوم</span><span class="chg" style="color:' + col + '">' + (ch >= 0 ? "+" : "") + ch.toFixed(1) + "%</span></div>";
+'<span class="lbl">30 يوم</span><span class="chg" style="color:' + col + '">' + (ch >= 0 ? "+" : "") + ch.toFixed(1) + "%</span></div>";
 })();
 var srHTML = (a.sup != null && a.res != null && a.supPct != null && a.resPct != null)
 ? '<div class="fc-sr" style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#8ba0bd;margin-top:5px">' +
@@ -1491,7 +1491,7 @@ if (!best || h7.rate > best.r) best = { r: h7.rate, n: z[1] };
 var bestEl = $("fcHeroBest");
 if (bestEl) {
 bestEl.innerHTML = best
-? "أعلى نسبة نجاح تاريخية (٧ أيام): <b>" + best.n + " " + Math.round(best.r * 100) + "%</b> · <b>" + above + "</b> من " + rated + " عملة فوق 60%"
+? "أعلى نسبة نجاح تاريخية (7 أيام): <b>" + best.n + " " + Math.round(best.r * 100) + "%</b> · <b>" + above + "</b> من " + rated + " عملة فوق 60%"
 : "";
 }
 hz.innerHTML = a.hs.map(function (x) {
@@ -1825,7 +1825,7 @@ vol.innerHTML = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:
 '<span style="font-size:30px;font-weight:900;color:' + state[1] + '">±' + avg.toFixed(1) + "%</span>" +
 '<span class="fc-pill" style="background:' + state[1] + ';color:#0b1a12;border:0">' + state[0] + "</span>" +
 '<span class="muted" style="font-size:12px">متوسط التقلب المتوقع خلال 7 أيام لـ' + vals.length + " عملة (انحراف معياري يومي × جذر 7)</span></div>" +
-'<p class="note" style="margin-top:8px">الحدود: أقل من ٢٪ هادي، من ٢٪ لـ٤٪ عادي، فوق ٤٪ متقلب. الرقم بيتحسب من نفس السلاسل اليومية بتاعة الكروت، مش من مؤشر خارجي.</p>';
+'<p class="note" style="margin-top:8px">الحدود: أقل من 2% هادي، من 2% لـ4% عادي، فوق 4% متقلب. الرقم بيتحسب من نفس السلاسل اليومية بتاعة الكروت، مش من مؤشر خارجي.</p>';
 var st = $("fcVolStamp");
 if (st) st.textContent = "آخر حساب: " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
 }
@@ -1935,7 +1935,7 @@ var c = null;
 COINS.forEach(function (z) { if (z[0] === id) c = z; });
 var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
 var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% (" + a.hs[1].n + " حالة" + (shWin(a.hs[1]) ? " · " + shWin(a.hs[1]) : "") + ")" : "حالات قليلة — مفيش نسبة موثوقة";
-function row(x, f) { return (x.h === 1 ? "٢٤ ساعة" : (x.h === 7 ? "٧ أيام" : "٣٠ يوم")) + ": " + (x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي")) + " — " + f(x.lo) + " – " + f(x.hi); }
+function row(x, f) { return (x.h === 1 ? "24 ساعة" : (x.h === 7 ? "7 أيام" : "30 يوم")) + ": " + (x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي")) + " — " + f(x.lo) + " – " + f(x.hi); }
 function f4(v) { return v == null ? "—" : Number(v).toFixed(4); }
 var egpExtra = "";
 try {
@@ -1950,9 +1950,9 @@ egpExtra = "\nبالجنيه المصري: " + (egS >= 1000 ? Math.round(egS).to
 } catch (e) {}
 return "نبض السوق — " + c[1] + " (" + c[2] + ")\n" +
 "السعر: " + fmtUsd(a.price) + egpExtra + "\n" +
-"التوقع: " + lb + " خلال ٧ أيام · " + acc + "\n" +
+"التوقع: " + lb + " خلال 7 أيام · " + acc + "\n" +
 row(a.hs[0], f4) + "\n" + row(a.hs[1], f4) + "\n" + row(a.hs[2], f4) + "\n" +
-"دعم ٢٠ يوم: " + fmtUsd(a.sup) + " · مقاومة: " + fmtUsd(a.res) + " · توافق المؤشرات: " + a.trend + "/100\n" +
+"دعم 20 يوم: " + fmtUsd(a.sup) + " · مقاومة: " + fmtUsd(a.res) + " · توافق المؤشرات: " + a.trend + "/100\n" +
 "محسوب من شموع OKX اليومية. استقراء لقاعدة تاريخية، مش ضمان ومش توصية بشراء أو بيع.\n" +
 "https://mahmoud11ashraf22-code.github.io/nabd-souq/#c/" + id;
 }
@@ -2009,12 +2009,12 @@ ctx.fillText("بالجنيه المصري: " + egTxt + " ج.م — محسوب م
 var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
 var col = a.call === "up" ? "#31d0a5" : (a.call === "down" ? "#ff6b81" : "#ffdd85");
 ctx.fillStyle = col; ctx.font = "700 46px " + F;
-ctx.fillText("التوقع: " + lb + " خلال ٧ أيام", x, 470);
+ctx.fillText("التوقع: " + lb + " خلال 7 أيام", x, 470);
 var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (shWin(a.hs[1]) ? " (" + shWin(a.hs[1]) + ")" : "") : "حالات قليلة — مفيش نسبة موثوقة";
 ctx.fillStyle = "#9fb3cc"; ctx.font = "400 30px " + F;
 ctx.fillText(acc, x, 522);
 var rows = a.hs.map(function (z) {
-return { t: (z.h === 1 ? "٢٤ ساعة" : (z.h === 7 ? "٧ أيام" : "٣٠ يوم")), w: (z.call === "up" ? "صاعد" : (z.call === "down" ? "هابط" : "عرضي")), lo: z.lo, hi: z.hi, col: z.call === "up" ? "#31d0a5" : (z.call === "down" ? "#ff6b81" : "#ffdd85") };
+return { t: (z.h === 1 ? "24 ساعة" : (z.h === 7 ? "7 أيام" : "30 يوم")), w: (z.call === "up" ? "صاعد" : (z.call === "down" ? "هابط" : "عرضي")), lo: z.lo, hi: z.hi, col: z.call === "up" ? "#31d0a5" : (z.call === "down" ? "#ff6b81" : "#ffdd85") };
 });
 var y0 = 580;
 rows.forEach(function (r, i) {
@@ -2030,7 +2030,7 @@ ctx.direction = "rtl"; ctx.textAlign = "right";
 });
 ctx.textAlign = "right";
 ctx.fillStyle = "#9fb3cc"; ctx.font = "400 26px " + F;
-ctx.fillText("دعم ٢٠ يوم " + fmtUsd(a.sup) + " · مقاومة " + fmtUsd(a.res) + " · توافق المؤشرات " + a.trend + "/100", x, 918);
+ctx.fillText("دعم 20 يوم " + fmtUsd(a.sup) + " · مقاومة " + fmtUsd(a.res) + " · توافق المؤشرات " + a.trend + "/100", x, 918);
 ctx.fillStyle = "#7f93b0"; ctx.font = "400 24px " + F;
 ctx.fillText("من تطوير محمود أشرف · نبض السوق", x, 976);
 ctx.fillText("استقراء لقاعدة تاريخية مش ضمان ومش توصية بشراء أو بيع", x, 1012);
