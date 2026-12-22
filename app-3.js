@@ -2226,6 +2226,12 @@ try { var x = $("cdClose"); if (x && typeof x.focus === "function") x.focus({ pr
 }
 function openCoin(id) {
 var box = $("coinDet"); if (!box) return;
+var __known = false;
+for (var __i = 0; __i < COINS.length; __i++) { if (COINS[__i][0] === id) { __known = true; break; } }
+if (!__known) {
+try { history.replaceState(null, "", window.__coinOrigin === "forecast" ? "#forecast" : "#crypto"); } catch (e) {}
+return;
+}
 if (box.hidden) { try { window.__cdFocus = document.activeElement; } catch (e) {} }
 try {
 var vc = document.getElementById("view-crypto");
