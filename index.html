@@ -165,9 +165,9 @@ border-radius:999px;padding:8px 13px;font-family:inherit;font-size:12.5px;font-w
 }
 .chip[aria-pressed="true"]{background:rgba(47,216,234,.18);border-color:rgba(47,216,234,.6);color:#e6feff}
 .table-wrap{
-border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;overflow-y:hidden;
 background:linear-gradient(180deg,rgba(13,26,47,.92),rgba(9,18,34,.96));
-box-shadow:var(--shadow);
+box-shadow:var(--shadow);scrollbar-width:thin;
 }
 table{width:100%;border-collapse:collapse;font-size:14px}
 thead th{
@@ -411,10 +411,6 @@ table.cov th{font-size:11px}
 .brow:hover{background:rgba(47,216,234,.07)}
 .ltrnum{direction:ltr;unicode-bidi:embed;font-variant-numeric:tabular-nums}
 @media (max-width:560px){
-.qwrap table{min-width:470px}
-#marketTable th:nth-child(2),#marketTable td:nth-child(2){position:sticky;right:0;z-index:1;background:var(--panel-solid);box-shadow:-7px 0 9px -7px rgba(0,0,0,.65)}
-#marketTable thead th:nth-child(2){z-index:2}
-#marketTable tbody tr:hover td:nth-child(2){background:#12233c}
 #stockTable table{min-width:0}
 #stockTable .qtab th:nth-child(3),#stockTable .qtab td:nth-child(3){display:none}
 #stockTable .qtab{font-size:12.5px}
