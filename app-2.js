@@ -1204,6 +1204,7 @@ window.__pendingCoin = cid0;
 show(org0);
 if (org0 === "crypto") {
 window.__pendingCoin = null;
+try { if (window.__fcStart) window.__fcStart(); } catch (e) {}
 try { if (window.__openCoin) window.__openCoin(cid0); } catch (e) {}
 }
 try { history.replaceState(null, "", "#c/" + cid0); } catch (e) {}
@@ -1240,6 +1241,7 @@ window.__pendingCoin = cid0;
 show(org0);
 if (org0 === "crypto") {
 window.__pendingCoin = null;
+try { if (window.__fcStart) window.__fcStart(); } catch (e) {}
 try { if (window.__openCoin) window.__openCoin(cid0); } catch (e) {}
 }
 try { history.replaceState(null, "", "#c/" + cid0); } catch (e) {}
