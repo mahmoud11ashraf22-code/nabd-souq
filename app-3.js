@@ -1,4 +1,3 @@
-
 /* ================= share: Web Share API + نسخ اللينك ================= */
 (function () {
 var tEl = document.getElementById("toast"), tId = null;
@@ -1213,10 +1212,11 @@ return;
 var stale = force ? null : readCacheAny();
 busy = true;
 var out = [], fails = 0;
-var updAt = 0, updDone = 0;
+var updAt = 0, updDone = 0, updCold = false;
 function updStamp() {
 if (!updAt) return;
 var done = Math.min(updDone, COINS.length);
+if (updCold) { stamp("جارٍ الحساب… (" + done + " من " + COINS.length + " عملة — أول حساب للصفحة)"); return; }
 stamp("آخر حساب: " + hm(new Date(updAt)) + " — بيتحدّث دلوقتي… (" + done + " من " + COINS.length + " عملة، والباقي لسه)");
 }
 if (stale) {
@@ -1227,7 +1227,9 @@ updAt = stale.at;
 updStamp();
 } else {
 render([]);
-stamp("جارٍ التحميل…");
+updAt = Date.now();
+updCold = true;
+updStamp();
 }
 function putOut(c, a, isStale, at) {
 for (var k = 0; k < out.length; k++) {
