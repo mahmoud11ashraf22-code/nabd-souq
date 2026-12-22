@@ -44,7 +44,7 @@ localStorage.removeItem("nabd.coinfav.v1");
 }
 } catch (e) {}
 var CFKEY = "nabd.watch.v1";
-var state = { coins: [], global: null, sort: "mcap", dir: -1, query: "", filter: "all", open: null, source: "CoinGecko", sourceUrl: "https://www.coingecko.com", lastAt: null, demo: false, busy: false,
+var state = { coins: [], global: null, sort: "mcap", dir: -1, query: "", filter: "all", open: null, source: "CoinGecko", sourceUrl: "https://www.coingecko.com", lastAt: null, demo: false, busy: false, egpMode: false,
 fav: (function () { try { var a = JSON.parse(localStorage.getItem(CFKEY) || "[]"); return Object.prototype.toString.call(a) === "[object Array]" ? a : []; } catch (e) { return []; } })() };
 function isCFav(id) { return state.fav.indexOf(id) !== -1; }
 function cSay(msg) {
@@ -132,7 +132,18 @@ return fetch(url, {signal: ctrl.signal, headers: {"accept": "application/json"}}
 .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
 .finally(function(){ clearTimeout(timer); });
 }
-var EGP_KEY = "nabd.usdegp.v1", egpRate = null;
+var EGP_KEY = "nabd.usdegp.v1", EGP_MODE_KEY = "nabd.egpmode.v1", egpRate = null;
+function applyEgpUi() {
+var th = document.querySelector('thead th[data-sort="price"]');
+if (th) th.textContent = state.egpMode ? "السعر (ج.م)" : "السعر (USD)";
+var note = $("egpNote");
+if (!note) return;
+if (!state.egpMode) { note.hidden = true; return; }
+note.hidden = false;
+note.textContent = egpRate
+? "الأسعار بالجنيه محوّلة حسابيًا من سعر الدولار المرجعي المستخدم في تبويب «العملات» (1 دولار = " + Number(egpRate).toFixed(2) + " ج.م). ده تحويل حسابي، مش سعر بنك ولا صرافة."
+: "سعر الدولار المرجعي لسه ما وصلش، فالأرقام لسه بالدولار لحد ما يجي.";
+}
 function fmtEgp(v) {
 if (v == null || isNaN(v)) return "—";
 var n = v >= 1000 ? 0 : (v >= 10 ? 2 : 4);
@@ -368,9 +379,13 @@ fv.textContent = window.innerWidth <= 430 ? "★ " + n : "متابعتي (" + n 
 fv.setAttribute("aria-label", "متابعتي (" + n + ")");
 }
 window.addEventListener("resize", function(){ updateFavChip(); });
+function priceTxt(c){
+return (state.egpMode && egpRate && c.price != null) ? fmtEgp(c.price * egpRate) : fmtPrice(c.price);
+}
 function render(){
 updateFavChip();
 try { renderMovers(); } catch (e) {}
+try { applyEgpUi(); } catch (e) {}
 var list = visible();
 var body = $("tableBody");
 var cards = $("cardList");
@@ -387,7 +402,7 @@ list.forEach(function(c){
 html += '<tr data-id="' + esc(c.id) + '" tabindex="0">' +
 '<td class="rank">' + (c.rank != null ? c.rank : "—") + '</td>' +
 '<td>' + coinCell(c) + '</td>' +
-'<td class="price">' + fmtPrice(c.price) + '</td>' +
+'<td class="price">' + priceTxt(c) + '</td>' +
 '<td><span class="chg ' + cls(c.chg24) + '">' + pct(c.chg24) + '</span></td>' +
 '<td><div class="spkcell">' + sparkSVG(c.spark, 88, 30, (c.chg7 != null ? c.chg7 : c.chg24) >= 0) + '<b class="chg7txt ' + cls(c.chg7) + '" dir="ltr">' + pct(c.chg7) + '</b></div></td>' +
 '<td><span class="chg ' + cls(c.chg30) + '" dir="ltr">' + pct(c.chg30) + '</span></td>' +
@@ -402,7 +417,7 @@ body.innerHTML = html;
 var ch = "";
 list.forEach(function(c){
 ch += '<div class="card" data-id="' + esc(c.id) + '" tabindex="0">' +
-'<div class="card-top">' + coinCell(c) + '<span class="price">' + fmtPrice(c.price) + '</span></div>' +
+'<div class="card-top">' + coinCell(c) + '<span class="price">' + priceTxt(c) + '</span></div>' +
 '<div class="card-bottom"><span>قيمة سوقية ' + fmtMoney(c.mcap) + '</span><span class="card-chg"><i class="lbl">24س</i><b class="chg ' + cls(c.chg24) + '" dir="ltr">' + pct(c.chg24) + '</b><i class="lbl">7ي</i><b class="chg7txt ' + cls(c.chg7) + '" dir="ltr" title="تغيّر 7 أيام">' + pct(c.chg7) + '</b><i class="lbl">30ي</i><b class="chg ' + cls(c.chg30) + '" dir="ltr" title="تغيّر 30 يوم">' + pct(c.chg30) + '</b></span></div>' +
 (state.open === c.id ? chartPanel(c) : "") +
 '</div>';
@@ -468,6 +483,19 @@ var chips = $("cryptoChips");
 if (!chips) return;
 var b = document.createElement("button");
 b.type = "button"; b.className = "chip"; b.id = "cryptoCsv"; b.textContent = "نزّل CSV";
+try { state.egpMode = localStorage.getItem(EGP_MODE_KEY) === "1"; } catch (e) { state.egpMode = false; }
+var eb = document.createElement("button");
+eb.type = "button"; eb.className = "chip"; eb.id = "cryptoEgp"; eb.textContent = "بالجنيه";
+eb.setAttribute("aria-label", "اعرض أسعار العملات بالجنيه المصري (تحويل حسابي مش سعر بنك)");
+eb.setAttribute("aria-pressed", state.egpMode ? "true" : "false");
+chips.appendChild(eb);
+eb.addEventListener("click", function(){
+state.egpMode = !state.egpMode;
+try { localStorage.setItem(EGP_MODE_KEY, state.egpMode ? "1" : "0"); } catch (e) {}
+eb.setAttribute("aria-pressed", state.egpMode ? "true" : "false");
+if (state.egpMode && !egpRate) { toast("سعر الدولار المرجعي لسه ما وصلش — بنجيبه دلوقتي، جرّب بعد ثانية."); loadEgpRate(); }
+render();
+});
 b.setAttribute("aria-label", "نزّل أسعار العملات المعروضة كملف CSV");
 chips.appendChild(b);
 b.addEventListener("click", function(){
