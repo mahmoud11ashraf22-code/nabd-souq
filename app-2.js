@@ -1189,9 +1189,16 @@ dt.setAttribute("aria-expanded", String(dirOpen));
 dt.textContent = dirOpen ? "اقفل دليل الأسواق" : "اعرض دليل الأسواق (52 سوق)";
 if (dirOpen) grid();
 });
+function coinOrigin() {
+try {
+var vis = ["crypto", "forecast", "markets", "fx", "news", "about"].filter(function (k) { var el = $("view-" + k); return el && !el.hidden; })[0];
+window.__coinOrigin = (vis === "crypto") ? "crypto" : "forecast";
+} catch (e) { window.__coinOrigin = "forecast"; }
+return window.__coinOrigin;
+}
 (function () {
 var h = location.hash.replace("#", "");
-if (h.indexOf("c/") === 0) { window.__pendingCoin = h.slice(2); show("forecast"); try { history.replaceState(null, "", "#c/" + h.slice(2)); } catch (e) {} return; }
+if (h.indexOf("c/") === 0) { window.__pendingCoin = h.slice(2); show(coinOrigin()); try { history.replaceState(null, "", "#c/" + h.slice(2)); } catch (e) {} return; }
 if (h.indexOf("m/") === 0) {
 var c = h.slice(2);
 if (mkByCode(c)) { detail(c); return; }
@@ -1217,7 +1224,7 @@ if (target) { e.preventDefault(); target.focus(); target.select && target.select
 window.addEventListener("hashchange", function () {
 var h = location.hash.replace("#", "");
 if (h.indexOf("c/") !== 0) { try { window.__closeCoin && window.__closeCoin(); } catch (e) {} }
-if (h.indexOf("c/") === 0) { window.__pendingCoin = h.slice(2); show("forecast"); try { history.replaceState(null, "", "#c/" + h.slice(2)); } catch (e) {} return; }
+if (h.indexOf("c/") === 0) { window.__pendingCoin = h.slice(2); show(coinOrigin()); try { history.replaceState(null, "", "#c/" + h.slice(2)); } catch (e) {} return; }
 if (h.indexOf("m/") === 0) {
 var code = h.slice(2);
 if (code && code !== lastDetail) detail(code);
