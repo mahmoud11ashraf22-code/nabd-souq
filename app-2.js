@@ -1198,7 +1198,17 @@ return window.__coinOrigin;
 }
 (function () {
 var h = location.hash.replace("#", "");
-if (h.indexOf("c/") === 0) { window.__pendingCoin = h.slice(2); show(coinOrigin()); try { history.replaceState(null, "", "#c/" + h.slice(2)); } catch (e) {} return; }
+if (h.indexOf("c/") === 0) {
+var cid0 = h.slice(2), org0 = coinOrigin();
+window.__pendingCoin = cid0;
+show(org0);
+if (org0 === "crypto") {
+window.__pendingCoin = null;
+try { if (window.__openCoin) window.__openCoin(cid0); } catch (e) {}
+}
+try { history.replaceState(null, "", "#c/" + cid0); } catch (e) {}
+return;
+}
 if (h.indexOf("m/") === 0) {
 var c = h.slice(2);
 if (mkByCode(c)) { detail(c); return; }
@@ -1224,7 +1234,17 @@ if (target) { e.preventDefault(); target.focus(); target.select && target.select
 window.addEventListener("hashchange", function () {
 var h = location.hash.replace("#", "");
 if (h.indexOf("c/") !== 0) { try { window.__closeCoin && window.__closeCoin(); } catch (e) {} }
-if (h.indexOf("c/") === 0) { window.__pendingCoin = h.slice(2); show(coinOrigin()); try { history.replaceState(null, "", "#c/" + h.slice(2)); } catch (e) {} return; }
+if (h.indexOf("c/") === 0) {
+var cid0 = h.slice(2), org0 = coinOrigin();
+window.__pendingCoin = cid0;
+show(org0);
+if (org0 === "crypto") {
+window.__pendingCoin = null;
+try { if (window.__openCoin) window.__openCoin(cid0); } catch (e) {}
+}
+try { history.replaceState(null, "", "#c/" + cid0); } catch (e) {}
+return;
+}
 if (h.indexOf("m/") === 0) {
 var code = h.slice(2);
 if (code && code !== lastDetail) detail(code);
