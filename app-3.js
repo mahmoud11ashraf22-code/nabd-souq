@@ -2255,7 +2255,7 @@ hzRows(a) +
 '</div>' +
 '<div class="cd-alist" id="cdAlertList" data-coin="' + id + '"></div>' +
 '<p class="note" style="margin:8px 0 0">التنبيه بيتحقق كل دقيقة طول ما الصفحة مفتوحة، وبيوصلك إشعار في المتصفح لو وافقت على الإشعارات. مفيش سيرفر بيبعتلك وانت قافل الموقع، فمتعتبرهوش منبه موبايل.</p>' +
-'<div style="margin-top:12px"><button type="button" id="cdShareBtn" style="border:1px solid rgba(47,216,234,.45);background:rgba(47,216,234,.12);color:#dff9fd;border-radius:10px;padding:8px 13px;font-size:13px;cursor:pointer;font-family:inherit">📤 شارك التوقع</button> <button type="button" id="cdLinkBtn" style="border:1px solid rgba(120,190,255,.35);background:rgba(120,190,255,.08);color:#dceaff;border-radius:10px;padding:8px 13px;font-size:13px;cursor:pointer;font-family:inherit">🔗 انسخ لينك الصفحة</button> <button class="fc-star" type="button" id="cdStar" data-star="' + id + '" aria-pressed="' + (onW2 ? "true" : "false") + '" style="font-size:15px">' + (onW2 ? "★" : "☆") + '</button> <span style="font-size:12.5px;color:#8ba0bd">' + (onW2 ? "في متابعتي" : "ضيف لمتابعتي") + "</span></div>" +
+'<div style="margin-top:12px"><button type="button" id="cdShareBtn" style="border:1px solid rgba(47,216,234,.45);background:rgba(47,216,234,.12);color:#dff9fd;border-radius:10px;padding:8px 13px;font-size:13px;cursor:pointer;font-family:inherit">📤 شارك التوقع</button> <button type="button" id="cdLinkBtn" style="border:1px solid rgba(120,190,255,.35);background:rgba(120,190,255,.08);color:#dceaff;border-radius:10px;padding:8px 13px;font-size:13px;cursor:pointer;font-family:inherit">🔗 انسخ لينك الصفحة</button> <button type="button" id="cdCopyPrice" style="border:1px solid rgba(120,190,255,.35);background:rgba(120,190,255,.08);color:#dceaff;border-radius:10px;padding:8px 13px;font-size:13px;cursor:pointer;font-family:inherit">📋 انسخ السعر</button> <button class="fc-star" type="button" id="cdStar" data-star="' + id + '" aria-pressed="' + (onW2 ? "true" : "false") + '" style="font-size:15px">' + (onW2 ? "★" : "☆") + '</button> <span style="font-size:12.5px;color:#8ba0bd">' + (onW2 ? "في متابعتي" : "ضيف لمتابعتي") + "</span></div>" +
 '<div class="cd-h">آخر الأخبار عن العملة</div>' +
 '<div id="cdNews"><p class="note" style="margin:6px 0 0">بجيب العناوين…</p></div>' +
 '<div class="fc-basis" style="margin-top:12px">على أي أساس: ' + basisText(a) + "</div>" +
@@ -2276,6 +2276,24 @@ if (note3) note3.textContent = d3;
 });
 var sb = $("cdShareBtn");
 if (sb) sb.addEventListener("click", function () { openShare(id); });
+var cp2 = $("cdCopyPrice");
+if (cp2) cp2.addEventListener("click", function () {
+var line = (arOf(id) ? arOf(id) + " · " : "") + c[1] + " (" + c[2] + "): " + fmtUsd(a.price);
+try {
+if (localStorage.getItem("nabd.egpmode.v1") === "1") {
+var rr = window.__egpRate;
+if (!rr) { try { var oe = JSON.parse(localStorage.getItem("nabd.usdegp.v1") || "null"); if (oe && oe.rate > 0) rr = oe.rate; } catch (e) {} }
+if (rr && a.price != null) {
+var egv = Number(a.price) * Number(rr);
+line += " · " + (egv >= 1000 ? Math.round(egv).toLocaleString("en-US") : egv.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })) + " ج.م (محسوب من سعر الدولار المرجعي)";
+}
+}
+} catch (e) {}
+line += " — نبض السوق " + location.origin + location.pathname + "#c/" + id;
+var doneC = function () { showAlertBanner("السعر اتنسخ: " + line); };
+if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(line).then(doneC, function () { showAlertBanner(line); });
+else showAlertBanner(line);
+});
 var lb2 = $("cdLinkBtn");
 if (lb2) lb2.addEventListener("click", function () {
 var u2 = location.origin + location.pathname + "#c/" + id;
