@@ -622,6 +622,25 @@ if (new RegExp("(^|[^a-z0-9])" + esc2 + "([^a-z0-9]|$)").test(lt)) return true;
 }
 return false;
 }
+var NEWS_FILTERS_KEY = "nabd.news.filtersopen.v1";
+var newsFiltersOpen = (function () { try { return localStorage.getItem(NEWS_FILTERS_KEY) === "1"; } catch (e) { return false; } })();
+function newsFilterSync() {
+var t = $("newsFilterToggle"), f = $("newsFilters");
+if (!t || !f) return;
+f.classList.toggle("open", newsFiltersOpen);
+t.setAttribute("aria-expanded", String(newsFiltersOpen));
+var lbl = newsFiltersOpen ? "إخفاء الفلاتر" : (newsSrc ? "فلتر: " + newsSrc : "فلتر المصادر والأقسام");
+t.textContent = lbl + (newsFiltersOpen ? " \u25b4" : " \u25be");
+}
+(function () {
+var t = $("newsFilterToggle");
+if (!t) return;
+t.addEventListener("click", function () {
+newsFiltersOpen = !newsFiltersOpen;
+try { localStorage.setItem(NEWS_FILTERS_KEY, newsFiltersOpen ? "1" : "0"); } catch (e) {}
+newsFilterSync();
+});
+})();
 var NEWS = null, NEWS_FAIL = [], newsLang = (function () { try { var v = localStorage.getItem("nabd.newslang.v1"); return (v === "عربي" || v === "إنجليزي" || v === "all") ? v : "all"; } catch (e) { return "all"; } })(), newsSrc = "", newsBusy = false, newsQ = "";
 var NEWSSRC_KEY = "nabd.newssrc.v1";
 function newsSrcFavs() {
@@ -726,6 +745,7 @@ var newsSeenMem = null;
 function renderNewsList() {
 var box = $("newsList"); if (!box) return;
 newsChips();
+try { newsFilterSync(); } catch (e) {}
 if (newsSeenMem == null) newsSeenMem = newsSeenGet();
 var newsSeen = newsSeenMem;
 if (!NEWS) return;
