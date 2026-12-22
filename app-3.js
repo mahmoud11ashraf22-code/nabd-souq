@@ -1925,8 +1925,19 @@ var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عر�
 var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% (" + a.hs[1].n + " حالة" + (shWin(a.hs[1]) ? " · " + shWin(a.hs[1]) : "") + ")" : "حالات قليلة — مفيش نسبة موثوقة";
 function row(x, f) { return (x.h === 1 ? "٢٤ ساعة" : (x.h === 7 ? "٧ أيام" : "٣٠ يوم")) + ": " + (x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي")) + " — " + f(x.lo) + " – " + f(x.hi); }
 function f4(v) { return v == null ? "—" : Number(v).toFixed(4); }
+var egpExtra = "";
+try {
+if (localStorage.getItem("nabd.egpmode.v1") === "1") {
+var rrS = window.__egpRate;
+if (!rrS) { try { var oeS = JSON.parse(localStorage.getItem("nabd.usdegp.v1") || "null"); if (oeS && oeS.rate > 0) rrS = oeS.rate; } catch (e) {} }
+if (rrS && a.price != null) {
+var egS = Number(a.price) * Number(rrS);
+egpExtra = "\nبالجنيه المصري: " + (egS >= 1000 ? Math.round(egS).toLocaleString("en-US") : egS.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })) + " ج.م (محسوب من سعر الدولار المرجعي، مش سعر صرافة)";
+}
+}
+} catch (e) {}
 return "نبض السوق — " + c[1] + " (" + c[2] + ")\n" +
-"السعر: " + fmtUsd(a.price) + "\n" +
+"السعر: " + fmtUsd(a.price) + egpExtra + "\n" +
 "التوقع: " + lb + " خلال ٧ أيام · " + acc + "\n" +
 row(a.hs[0], f4) + "\n" + row(a.hs[1], f4) + "\n" + row(a.hs[2], f4) + "\n" +
 "دعم ٢٠ يوم: " + fmtUsd(a.sup) + " · مقاومة: " + fmtUsd(a.res) + " · توافق المؤشرات: " + a.trend + "/100\n" +
