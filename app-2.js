@@ -549,30 +549,39 @@ var FEEDS = [
 { g: "إنجليزي", name: "CoinDesk (عملات رقمية)", n: 4, url: "https://www.coindesk.com/arc/outboundfeeds/rss/" },
 { g: "إنجليزي", name: "Cointelegraph (عملات رقمية)", n: 4, url: "https://cointelegraph.com/rss" }
 ];
+function arAgoCount(n, one, two, few, many) {
+if (n === 1) return one;
+if (n === 2) return two;
+if (n <= 10) return n + " " + few;
+return n + " " + many;
+}
 function relTime(pub) {
-var t = Date.parse(pub);
+var t = typeof pub === "number" ? pub : Date.parse(pub);
 if (!t) return "";
 var d = Math.round((Date.now() - t) / 60000);
 if (d < 1) return "الآن";
-if (d < 60) return "قبل " + d + " دقيقة";
+if (d < 60) return "قبل " + arAgoCount(d, "دقيقة", "دقيقتين", "دقائق", "دقيقة");
 var h = Math.round(d / 60);
-if (h < 24) return "قبل " + h + " ساعة";
-return "قبل " + Math.round(h / 24) + " يوم";
+if (h < 24) return "قبل " + arAgoCount(h, "ساعة", "ساعتين", "ساعات", "ساعة");
+return "قبل " + arAgoCount(Math.round(h / 24), "يوم", "يومين", "أيام", "يوم");
 }
+function newsWhenTick() {
+var els = document.querySelectorAll("#newsList .nw-when");
+for (var i = 0; i < els.length; i++) {
+var v = parseInt(els[i].getAttribute("data-when"), 10);
+if (!v) continue;
+var str = relTime(v);
+if (str && els[i].textContent !== str) els[i].textContent = str;
+}
+}
+setInterval(newsWhenTick, 60000);
 var NEWS_STAMP_AT = 0, NEWS_STAMP_OK = -1, NEWS_STAMP_TOTAL = 0;
 function arAgo(mins) {
 if (mins < 1) return "";
-if (mins === 1) return "من دقيقة";
-if (mins === 2) return "من دقيقتين";
-if (mins < 60) return "من " + mins + " دقيقة";
+if (mins < 60) return "من " + arAgoCount(mins, "دقيقة", "دقيقتين", "دقائق", "دقيقة");
 var h = Math.floor(mins / 60);
-if (h === 1) return "من ساعة";
-if (h === 2) return "من ساعتين";
-if (h < 24) return "من " + h + " ساعة";
-var d = Math.floor(h / 24);
-if (d === 1) return "من يوم";
-if (d === 2) return "من يومين";
-return "من " + d + " أيام";
+if (h < 24) return "من " + arAgoCount(h, "ساعة", "ساعتين", "ساعات", "ساعة");
+return "من " + arAgoCount(Math.floor(h / 24), "يوم", "يومين", "أيام", "يوم");
 }
 function newsStampTick() {
 var el = $("newsStamp"); if (!el) return;
@@ -736,7 +745,7 @@ if (!safe || !title) return null;
 if (nq && normAr(title).indexOf(nq) < 0 && normAr(g.f.name).indexOf(nq) < 0) return null;
 if (newsCoinOnly && !coinHit(title)) return null;
 var pts = it.pubDate ? new Date(it.pubDate).getTime() : 0;
-return { url: safe, title: title, when: relTime(it.pubDate), sent: newsSentiment(title), fresh: !!(newsSeen && pts && pts > newsSeen) };
+return { url: safe, title: title, pts: pts, when: relTime(it.pubDate), sent: newsSentiment(title), fresh: !!(newsSeen && pts && pts > newsSeen) };
 }).filter(Boolean);
 if (items.length) cols[g.f.g].push({ name: g.f.name, items: items });
 });
@@ -749,7 +758,7 @@ var list = grp.items.slice(0, room);
 used += list.length;
 out += '<div class="newscol"><h4>' + esc(grp.name) + "</h4>" + list.map(function (it) {
 return '<div class="newsitem"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + (it.fresh ? '<span class="nw-new">جديد</span> ' : "") + esc(it.title) + "</a>" +
-'<div class="newsmeta">' + (it.sent.none ? "" : '<span class="sent ' + it.sent.cls + '">' + it.sent.label + '</span> <span class="sentwhy">' + esc(it.sent.why) + "</span> ") + esc(grp.name) + " • " + esc(it.when) +
+'<div class="newsmeta">' + (it.sent.none ? "" : '<span class="sent ' + it.sent.cls + '">' + it.sent.label + '</span> <span class="sentwhy">' + esc(it.sent.why) + "</span> ") + esc(grp.name) + " • " + '<span class="nw-when" data-when="' + it.pts + '">' + esc(it.when) + "</span>" +
 ' <button class="newsshare" type="button" data-u="' + esc(it.url) + '" data-t="' + esc(it.title) + '">شارك</button></div></div>';
 }).join("") + "</div>";
 });
