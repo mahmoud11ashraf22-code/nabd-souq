@@ -1503,7 +1503,7 @@ var cmpInit = false;
 function cmpFill() {
 var A = $("cmpA"), B = $("cmpB");
 if (!A || !B) return;
-A.innerHTML = COINS.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + " · " + c[2] + "</option>"; }).join("");
+A.innerHTML = COINS.map(function (c) { var ar = (COIN_AR[c[0]] || "").split(" ")[0]; return '<option value="' + c[0] + '">' + (ar ? ar + " · " : "") + c[1] + " · " + c[2] + "</option>"; }).join("");
 B.innerHTML = A.innerHTML;
 A.value = "bitcoin"; B.value = "ethereum";
 try {
@@ -1570,7 +1570,7 @@ function X(i) { return (P + (W - 2 * P) * (i / (n - 1))).toFixed(1); }
 function Y(v) { return (P + (H - 2 * P) * (1 - (v - mn) / sp)).toFixed(1); }
 var pa = na.map(function (v, i) { return X(i) + "," + Y(v); }).join(" ");
 var pb = nb.map(function (v, i) { return X(i) + "," + Y(v); }).join(" ");
-function nm(id) { var o = id; COINS.forEach(function (c) { if (c[0] === id) o = c[1]; }); return o; }
+function nm(id) { var o = id; COINS.forEach(function (c) { if (c[0] === id) o = c[1]; }); var ar = (COIN_AR[id] || "").split(" ")[0]; return ar ? (ar + " · " + o) : o; }
 function perf(arr) { return (arr[arr.length - 1] / arr[0] - 1) * 100; }
 var pA = perf(a2), pB = perf(b2);
 function cell(vA, vB, label, fmt) {
