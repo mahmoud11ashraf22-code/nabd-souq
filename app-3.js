@@ -1177,7 +1177,17 @@ return { a: e.a, at: e.at };
 } catch (err) { return null; }
 }
 function writeCache(list) {
-try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), list: list })); } catch (e) {}
+try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), list: list, src: FCSRC })); } catch (e) {}
+}
+var FCSRC = {};
+function hm(d) { return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }); }
+function srcLabel(map) {
+var okx = 0, cg = 0, k;
+for (k in (map || {})) { if (map[k] === "okx") okx++; else if (map[k] === "cg") cg++; }
+if (!okx && !cg) return "من بيانات السوق اليومية";
+if (!cg) return "من شموع OKX اليومية";
+if (!okx) return "من أسعار CoinGecko اليومية — OKX مرجّعش بيانات";
+return "من شموع OKX اليومية (" + okx + " عملة) وبديل CoinGecko لـ " + cg + " عملة";
 }
 function load(force) {
 if (busy) return;
@@ -1189,18 +1199,24 @@ if (cached) {
 loaded = true;
 render(cached.list);
 var d = new Date(cached.at);
-stamp("آخر حساب: " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " — من بيانات OKX");
+stamp("آخر حساب: " + hm(d) + " — " + srcLabel(cached.src) + " · نسخة محفوظة");
 return;
 }
 var stale = force ? null : readCacheAny();
 busy = true;
 var out = [], fails = 0;
+var updAt = 0, updDone = 0;
+function updStamp() {
+if (!updAt) return;
+var done = Math.min(updDone, COINS.length);
+stamp("آخر حساب: " + hm(new Date(updAt)) + " — بيتحدّث دلوقتي… (" + done + " من " + COINS.length + " عملة، والباقي لسه)");
+}
 if (stale) {
 out = stale.list.slice();
 loaded = true;
 render(out);
-var d0 = new Date(stale.at);
-stamp("آخر حساب: " + d0.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " — بيتحدّث دلوقتي…");
+updAt = stale.at;
+updStamp();
 } else {
 render([]);
 stamp("جارٍ التحميل…");
@@ -1238,13 +1254,15 @@ render(out);
 .then(function () { setTimeout(retryPass, 2500); });
 }
 function next() {
+updDone = i;
+updStamp();
 if (FC_PAUSE > Date.now()) { setTimeout(next, FC_PAUSE - Date.now() + 500); return; }
 if (i >= COINS.length) {
 busy = false; loaded = true;
 setTimeout(retryPass, 2000);
 var t = new Date();
-stamp("آخر حساب: " + t.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) +
-" — من أسعار OKX اليومية" + (fails ? " (" + fails + " عملة بدون بيانات كافية)" : ""));
+updAt = 0;
+stamp("آخر حساب: " + hm(t) + " — " + srcLabel(FCSRC) + (fails ? " (" + fails + " عملة بدون بيانات كافية)" : ""));
 if (!fails && !out.some(function (x) { return x && x.stale; })) writeCache(out);
 return;
 }
@@ -1332,7 +1350,9 @@ return (j && j.prices ? j.prices : []).map(function (p) { return p[1]; });
 }
 function fcFetchChart(id) {
 if (INFLIGHT[id]) return INFLIGHT[id];
-var pr = okxCloses(id).catch(function () { return cgCloses(id); }).then(function (cl) {
+var pr = okxCloses(id).then(function (cl) { FCSRC[id] = "okx"; return cl; }, function () {
+return cgCloses(id).then(function (cl) { FCSRC[id] = "cg"; return cl; });
+}).then(function (cl) {
 if (cl.length > 60) serSet(id, cl);
 INFLIGHT[id] = null;
 return cl;
