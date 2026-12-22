@@ -183,7 +183,7 @@ if (!note) return;
 if (!state.egpMode) { note.hidden = true; return; }
 note.hidden = false;
 note.textContent = egpRate
-? "الأسعار بالجنيه محوّلة حسابيًا من سعر الدولار المرجعي المستخدم في تبويب «العملات» (1 دولار = " + Number(egpRate).toFixed(2) + " ج.م). ده تحويل حسابي، مش سعر بنك ولا صرافة."
+? "الأسعار بالجنيه محوّلة حسابيًا من سعر الدولار المرجعي المستخدم في تبويب «العملات» (1 دولار = " + Number(egpRate).toFixed(2) + " ج.م). ده تحويل حسابي، مش سعر بنك ولا صرافة. عمودَي القيمة السوقية وحجم التداول فاضلين بالدولار زي ما هما."
 : "سعر الدولار المرجعي لسه ما وصلش، فالأرقام لسه بالدولار لحد ما يجي.";
 }
 function fmtEgp(v) {
@@ -387,7 +387,8 @@ var ups = sorted.filter(function(c){ return c.chg24 > 0; });
 var downs = sorted.filter(function(c){ return c.chg24 < 0; }).reverse();
 var top = ups.slice(0, 3), bot = downs.slice(0, 3);
 function chip(c){
-return '<button type="button" class="mv" data-mv="' + esc(c.id) + '" aria-label="' + esc(c.name) + ' ' + pct(c.chg24) + ' في 24 ساعة — افتح صفحة العملة">' +
+var arn = (COIN_AR[c.id] || "").split(" ")[0];
+return '<button type="button" class="mv" data-mv="' + esc(c.id) + '" title="' + esc((arn ? arn + " — " : "") + c.name) + '" aria-label="' + esc((arn ? arn + " " : "") + c.name) + ' ' + pct(c.chg24) + ' في 24 ساعة — افتح صفحة العملة">' +
 '<span class="mvn">' + esc(c.symbol ? String(c.symbol).toUpperCase() : c.name) + '</span>' +
 '<b class="mvp ' + cls(c.chg24) + '" dir="ltr">' + pct(c.chg24) + '</b></button>';
 }
