@@ -370,7 +370,7 @@ try { localStorage.setItem(FIRED_KEY, JSON.stringify(a.slice(-8))); } catch (e) 
 }
 function firedName(id) {
 var nm = id;
-try { COINS.forEach(function (z) { if (z[0] === id) nm = z[1]; }); } catch (e) {}
+try { COINS.forEach(function (z) { if (z[0] === id) nm = arOf(z[0]) || z[1]; }); } catch (e) {}
 return nm;
 }
 function renderFiredLog(items) {
@@ -456,7 +456,7 @@ return d(x) - d(y);
 });
 box.innerHTML = list.map(function (al) {
 var nm = al.coin;
-COINS.forEach(function (z) { if (z[0] === al.coin) nm = z[1]; });
+COINS.forEach(function (z) { if (z[0] === al.coin) nm = arOf(z[0]) || z[1]; });
 var a = coinCacheGet(al.coin);
 var cur = a && a.price != null ? a.price : null;
 var dist = (cur != null && cur > 0) ? ((al.price / cur - 1) * 100) : null;
@@ -1406,7 +1406,7 @@ var pr = $("fcHeroPrice"), callEl = $("fcHeroCall"), meta = $("fcHeroMeta"), hz 
 if (chips && !chips.dataset.done) {
 chips.dataset.done = "1";
 chips.innerHTML = COINS.slice(0, 8).map(function (z) {
-return '<button type="button" data-hero="' + z[0] + '" aria-pressed="' + (z[0] === heroSel) + '">' + z[1] + "</button>";
+return '<button type="button" data-hero="' + z[0] + '" aria-pressed="' + (z[0] === heroSel) + '">' + (arOf(z[0]) || z[1]) + "</button>";
 }).join("");
 chips.addEventListener("click", function (e) {
 var b = e.target.closest ? e.target.closest("[data-hero]") : null;
@@ -2039,7 +2039,7 @@ var box = $("coinRecentStrip"); if (!box) return;
 var ids = coinRecentGet(), out = [];
 ids.forEach(function (id) {
 var nm = null;
-COINS.forEach(function (z) { if (z[0] === id) nm = z[1]; });
+COINS.forEach(function (z) { if (z[0] === id) nm = arOf(z[0]) || z[1]; });
 if (nm) out.push({ id: id, name: nm });
 });
 if (!out.length) { box.hidden = true; box.innerHTML = ""; return; }
