@@ -765,7 +765,7 @@ if (!safe || !title) return null;
 if (nq && normAr(title).indexOf(nq) < 0 && normAr(g.f.name).indexOf(nq) < 0) return null;
 if (newsCoinOnly && !coinHit(title)) return null;
 var pts = it.pubDate ? new Date(it.pubDate).getTime() : 0;
-return { url: safe, title: title, pts: pts, when: relTime(it.pubDate), sent: newsSentiment(title), fresh: !!(newsSeen && pts && pts > newsSeen) };
+return { url: safe, title: title, pts: pts, pub: it.pubDate || "", when: relTime(it.pubDate), sent: newsSentiment(title), fresh: !!(newsSeen && pts && pts > newsSeen) };
 }).filter(Boolean);
 if (items.length) cols[g.f.g].push({ name: g.f.name, items: items });
 });
@@ -778,7 +778,7 @@ var list = grp.items.slice(0, room);
 used += list.length;
 out += '<div class="newscol"><h4>' + esc(grp.name) + "</h4>" + list.map(function (it) {
 return '<div class="newsitem"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + (it.fresh ? '<span class="nw-new">جديد</span> ' : "") + esc(it.title) + "</a>" +
-'<div class="newsmeta">' + (it.sent.none ? "" : '<span class="sent ' + it.sent.cls + '">' + it.sent.label + '</span> <span class="sentwhy">' + esc(it.sent.why) + "</span> ") + esc(grp.name) + " • " + '<span class="nw-when" data-when="' + it.pts + '">' + esc(it.when) + "</span>" +
+'<div class="newsmeta">' + (it.sent.none ? "" : '<span class="sent ' + it.sent.cls + '">' + it.sent.label + '</span> <span class="sentwhy">' + esc(it.sent.why) + "</span> ") + esc(grp.name) + " • " + '<span class="nw-when" data-when="' + it.pts + '"' + (it.pub ? ' title="نُشر: ' + esc(fxWhenLabel(it.pub)) + '"' : "") + '>' + esc(it.when) + "</span>" +
 ' <button class="newsshare" type="button" data-u="' + esc(it.url) + '" data-t="' + esc(it.title) + '">شارك</button></div></div>';
 }).join("") + "</div>";
 });
