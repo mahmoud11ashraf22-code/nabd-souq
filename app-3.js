@@ -1157,13 +1157,14 @@ try {
 var o = JSON.parse(localStorage.getItem(COIN_KEY) || "{}");
 var e = o[id];
 if (!e || !e.at || Date.now() - e.at > TTL) return undefined;
+if (e.src) FCSRC[id] = e.src;
 return e.a;
 } catch (err) { return undefined; }
 }
 function coinCacheSet(id, a) {
 try {
 var o = JSON.parse(localStorage.getItem(COIN_KEY) || "{}");
-o[id] = { at: Date.now(), a: a };
+o[id] = { at: Date.now(), a: a, src: FCSRC[id] || "" };
 localStorage.setItem(COIN_KEY, JSON.stringify(o));
 } catch (err) {}
 }
@@ -1173,6 +1174,7 @@ var o = JSON.parse(localStorage.getItem(COIN_KEY) || "{}");
 var e = o[id];
 if (!e || !e.at) return null;
 if (!e.a) return null;
+if (e.src) FCSRC[id] = e.src;
 return { a: e.a, at: e.at };
 } catch (err) { return null; }
 }
