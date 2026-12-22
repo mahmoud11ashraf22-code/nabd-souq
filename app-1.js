@@ -272,6 +272,14 @@ updated: g.updated_at
 };
 });
 }
+/* CoinPaprika uses "<sym>-<slug>" ids; the rest of the site (coin pages, Arabic names, charts) is keyed by the CoinGecko id */
+var PAP_ALIAS = {"binance-coin":"binancecoin","xrp":"ripple","avalanche":"avalanche-2","near-protocol":"near","polygon-ecosystem-token":"matic-network","polygon-pos":"matic-network","matic":"matic-network","hedera":"hedera-hashgraph","bittensor":"bittensor","artificial-superintelligence-alliance":"artificial-superintelligence-alliance"};
+function papId(id){
+var s = String(id || "");
+var m = /^[a-z0-9]+-(.+)$/.exec(s);
+var base = m ? m[1] : s;
+return PAP_ALIAS[base] || base;
+}
 function fromCoinPaprika(){
 return Promise.all([fetchJSON(PAP_MARKETS), fetchJSON(PAP_GLOBAL)]).then(function(res){
 var rows = res[0], g = res[1];
@@ -282,7 +290,7 @@ sourceUrl: "https://coinpaprika.com",
 coins: rows.map(function(c){
 var q = c.quotes && c.quotes.USD || {};
 return {
-id: c.id, rank: c.rank, name: c.name, symbol: c.symbol, image: null,
+id: papId(c.id), rank: c.rank, name: c.name, symbol: c.symbol, image: null,
 price: q.price, chg24: q.percent_change_24h, chg7: q.percent_change_7d,
 mcap: q.market_cap, vol: q.volume_24h, high: null, low: null,
 spark: null, updated: c.last_updated
@@ -421,7 +429,7 @@ var top = ups.slice(0, 3), bot = downs.slice(0, 3);
 function chip(c){
 var arn = (COIN_AR[c.id] || "").split(" ")[0];
 return '<button type="button" class="mv" data-mv="' + esc(c.id) + '" title="' + esc((arn ? arn + " — " : "") + c.name) + '" aria-label="' + esc((arn ? arn + " " : "") + c.name) + ' ' + pct(c.chg24) + ' في 24 ساعة — افتح صفحة العملة">' +
-'<span class="mvn">' + esc(c.symbol ? String(c.symbol).toUpperCase() : c.name) + '</span>' +
+'<span class="mvn">' + esc(c.symbol ? String(c.symbol).toUpperCase() : c.name) + '</span>' + (c.name ? '<span class="mvar">' + esc(c.name) + '</span>' : '') +
 '<b class="mvp ' + cls(c.chg24) + '" dir="ltr">' + pct(c.chg24) + '</b></button>';
 }
 host.innerHTML =
