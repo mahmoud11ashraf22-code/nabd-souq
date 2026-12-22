@@ -2044,17 +2044,6 @@ navigator.share({ files: [file], text: text }).catch(function () {});
 }
 var cdBusy = {};
 function closeCoin() {
-function cdEgpLine(usd) {
-try {
-if (localStorage.getItem("nabd.egpmode.v1") !== "1") return "";
-var r = window.__egpRate;
-if (!r) { try { var o = JSON.parse(localStorage.getItem("nabd.usdegp.v1") || "null"); if (o && o.rate > 0) r = o.rate; } catch (e) {} }
-if (!r || usd == null || !isFinite(usd)) return "";
-var eg = Number(usd) * Number(r);
-var s = eg >= 1000 ? Math.round(eg).toLocaleString("en-US") : eg.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-return '<div class="cd-egp" style="font-size:12.5px;color:#8ba0bd;margin-top:4px">بالجنيه المصري: <bdi dir="ltr" style="color:#dbe9ff;font-weight:700">' + s + ' ج.م</bdi> — محسوب من سعر الدولار المرجعي، مش سعر صرافة</div>';
-} catch (e) { return ""; }
-}
 var box = $("coinDet"); if (!box) return;
 box.hidden = true;
 document.body.style.overflow = "";
@@ -2143,6 +2132,17 @@ box.innerHTML = items.map(function (it) {
 return '<div class="newsitem"><a href="' + escN(it.url) + '" target="_blank" rel="noopener">' + escN(it.title) + '</a>' +
 '<div class="newsmeta">' + escN(it.src) + " • " + escN(it.when) + "</div></div>";
 }).join("");
+}
+function cdEgpLine(usd) {
+try {
+if (localStorage.getItem("nabd.egpmode.v1") !== "1") return "";
+var r = window.__egpRate;
+if (!r) { try { var o = JSON.parse(localStorage.getItem("nabd.usdegp.v1") || "null"); if (o && o.rate > 0) r = o.rate; } catch (e) {} }
+if (!r || usd == null || !isFinite(usd)) return "";
+var eg = Number(usd) * Number(r);
+var s = eg >= 1000 ? Math.round(eg).toLocaleString("en-US") : eg.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+return '<div class="cd-egp" style="font-size:12.5px;color:#8ba0bd;margin-top:4px">بالجنيه المصري: <bdi dir="ltr" style="color:#dbe9ff;font-weight:700">' + s + ' ج.م</bdi> — محسوب من سعر الدولار المرجعي، مش سعر صرافة</div>';
+} catch (e) { return ""; }
 }
 function cdShell(id, inner) {
 var c = null;
