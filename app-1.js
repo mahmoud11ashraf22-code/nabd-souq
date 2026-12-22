@@ -313,6 +313,44 @@ return '<div class="chart-box"><div><h4>' + esc(c.name) + ' — آخر 7 أيا�
 '<div><span class="muted">آخر تحديث</span><b style="font-size:11.5px">' + (c.updated ? new Date(c.updated).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", hour12:false}) : "—") + '</b></div>' +
 '</div></div>';
 }
+/* حالة السوق النهاردة — محسوبة من العملات المحمّلة في الصفحة، مش من السوق كله */
+function renderMovers(){
+var host = $("cryptoMovers"); if (!host) return;
+var all = (state && state.coins) ? state.coins : [];
+var arr = all.filter(function(c){ return c && c.chg24 != null && isFinite(c.chg24); });
+if (arr.length < 4) { host.innerHTML = ""; return; }
+var up = 0, dn = 0;
+arr.forEach(function(c){ if (c.chg24 > 0) up++; else if (c.chg24 < 0) dn++; });
+var flat = arr.length - up - dn;
+var sum = 0;
+arr.forEach(function(c){ sum += c.chg24; });
+var avg = sum / arr.length;
+var sorted = arr.slice().sort(function(a, b){ return b.chg24 - a.chg24; });
+var top = sorted.slice(0, 3), bot = sorted.slice(-3).reverse();
+function chip(c){
+return '<button type="button" class="mv" data-mv="' + esc(c.id) + '" aria-label="' + esc(c.name) + ' ' + pct(c.chg24) + ' في 24 ساعة — افتح صفحة العملة">' +
+'<span class="mvn">' + esc(c.symbol ? String(c.symbol).toUpperCase() : c.name) + '</span>' +
+'<b class="mvp ' + cls(c.chg24) + '" dir="ltr">' + pct(c.chg24) + '</b></button>';
+}
+host.innerHTML =
+'<div class="mvrow"><span class="mvlbl">النهاردة (24س)</span>' +
+'<span class="mv"><span class="mvn">صاعدين</span><b class="mvp" dir="ltr">' + up + '</b></span>' +
+'<span class="mv"><span class="mvn">نازلين</span><b class="mvp" dir="ltr">' + dn + '</b></span>' +
+(flat ? '<span class="mv"><span class="mvn">ثابتين</span><b class="mvp" dir="ltr">' + flat + '</b></span>' : '') +
+'<span class="mv"><span class="mvn">متوسط التغيّر</span><b class="mvp ' + cls(avg) + '" dir="ltr">' + pct(avg) + '</b></span>' +
+'</div>' +
+'<div class="mvrow"><span class="mvlbl">أعلى 3</span>' + top.map(chip).join("") + '</div>' +
+'<div class="mvrow"><span class="mvlbl">أدنى 3</span>' + bot.map(chip).join("") + '</div>' +
+'<p class="note" style="margin:2px 0 0;font-size:11.5px">محسوب من الـ' + arr.length + ' عملة اللي الصفحة محمّلة دلوقتي وتغيّرها في 24 ساعة — مش من السوق كله، وبيتحدّث مع كل تحديث سعر.</p>';
+}
+(function(){
+var mvHost = $("cryptoMovers");
+if (!mvHost) return;
+mvHost.addEventListener("click", function(e){
+var b = e.target && e.target.closest ? e.target.closest("[data-mv]") : null;
+if (b) location.hash = "c/" + b.getAttribute("data-mv");
+});
+})();
 window.__cryptoFavSync = function () {
 try {
 var a = JSON.parse(localStorage.getItem(CFKEY) || "[]");
@@ -330,6 +368,7 @@ fv.setAttribute("aria-label", "متابعتي (" + n + ")");
 window.addEventListener("resize", function(){ updateFavChip(); });
 function render(){
 updateFavChip();
+try { renderMovers(); } catch (e) {}
 var list = visible();
 var body = $("tableBody");
 var cards = $("cardList");
