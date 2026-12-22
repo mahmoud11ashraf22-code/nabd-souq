@@ -559,6 +559,31 @@ var h = Math.round(d / 60);
 if (h < 24) return "قبل " + h + " ساعة";
 return "قبل " + Math.round(h / 24) + " يوم";
 }
+var NEWS_STAMP_AT = 0, NEWS_STAMP_OK = -1, NEWS_STAMP_TOTAL = 0;
+function arAgo(mins) {
+if (mins < 1) return "";
+if (mins === 1) return "من دقيقة";
+if (mins === 2) return "من دقيقتين";
+if (mins < 60) return "من " + mins + " دقيقة";
+var h = Math.floor(mins / 60);
+if (h === 1) return "من ساعة";
+if (h === 2) return "من ساعتين";
+if (h < 24) return "من " + h + " ساعة";
+var d = Math.floor(h / 24);
+if (d === 1) return "من يوم";
+if (d === 2) return "من يومين";
+return "من " + d + " أيام";
+}
+function newsStampTick() {
+var el = $("newsStamp"); if (!el) return;
+if (!NEWS_STAMP_AT) return;
+var t = new Date(NEWS_STAMP_AT).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+var ago = arAgo(Math.floor((Date.now() - NEWS_STAMP_AT) / 60000));
+var tail = ago ? " · " + ago : "";
+if (NEWS_STAMP_OK === 0) { el.textContent = "مفيش أخبار — آخر محاولة " + t + tail; return; }
+el.textContent = "آخر تحميل " + t + tail + " — " + NEWS_STAMP_OK + " من " + NEWS_STAMP_TOTAL + " مصادر";
+}
+setInterval(newsStampTick, 30000);
 var NEWSCOIN_KEY = "nabd.news.coin.v1";
 var newsCoinOnly = (function () { try { return localStorage.getItem(NEWSCOIN_KEY) === "1"; } catch (e) { return false; } })();
 function watchedIds() {
@@ -811,6 +836,8 @@ newsBusy = false;
 var ok = groups.filter(function (g) { return g.items.length; });
 if (!ok.length) {
 box.innerHTML = '<p class="note">تعذّر تحميل العناوين من المصادر الآن. جرّب تحديث الصفحة، أو افتح المصادر الرسمية تحت.</p>';
+NEWS_STAMP_AT = Date.now(); NEWS_STAMP_OK = 0; NEWS_STAMP_TOTAL = FEEDS.length;
+newsStampTick();
 return;
 }
 NEWS = ok;
@@ -838,8 +865,8 @@ return out.slice(0, cap || 3);
 } catch (e) {}
 NEWS_FAIL = groups.filter(function (g) { return !g.items.length; }).map(function (g) { return g.f.name; });
 renderNewsList();
-$("newsStamp").textContent = "آخر تحميل " + new Date().toLocaleTimeString("en-GB", { hour12: false }) +
-" — " + ok.length + " من " + FEEDS.length + " مصادر";
+NEWS_STAMP_AT = Date.now(); NEWS_STAMP_OK = ok.length; NEWS_STAMP_TOTAL = FEEDS.length;
+newsStampTick();
 });
 }
 window.__newsLoad = loadNews;
