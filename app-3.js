@@ -2106,7 +2106,7 @@ function cdShell(id, inner) {
 var c = null;
 COINS.forEach(function (z) { if (z[0] === id) c = z; });
 if (!c) return "";
-return '<div class="cd-top"><button class="cd-x" id="cdClose">‹ رجوع</button><div class="cd-name">' + c[1] + " · " + c[2] + "</div></div>" + inner;
+return '<div class="cd-top"><button class="cd-x" id="cdClose">‹ رجوع</button><div class="cd-name">' + (arOf(id) ? arOf(id) + " · " : "") + c[1] + " · " + c[2] + "</div></div>" + inner;
 }
 var CD_RANGES = [7, 30, 90, 120], CD_RANGE_KEY = "nabd.cdrange.v1";
 function cdRangeGet() { try { var v = parseInt(localStorage.getItem(CD_RANGE_KEY) || "", 10); return CD_RANGES.indexOf(v) >= 0 ? v : 120; } catch (e) { return 120; } }
