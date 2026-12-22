@@ -2278,7 +2278,9 @@ var sb = $("cdShareBtn");
 if (sb) sb.addEventListener("click", function () { openShare(id); });
 var cp2 = $("cdCopyPrice");
 if (cp2) cp2.addEventListener("click", function () {
-var line = (arOf(id) ? arOf(id) + " · " : "") + c[1] + " (" + c[2] + "): " + fmtUsd(a.price);
+var cc2 = null;
+COINS.forEach(function (z) { if (z[0] === id) cc2 = z; });
+var line = (arOf(id) ? arOf(id) + " · " : "") + (cc2 ? cc2[1] : id) + (cc2 ? " (" + cc2[2] + ")" : "") + ": " + fmtUsd(a.price);
 try {
 if (localStorage.getItem("nabd.egpmode.v1") === "1") {
 var rr = window.__egpRate;
