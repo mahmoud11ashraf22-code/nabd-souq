@@ -201,7 +201,7 @@ return fetch(url, {signal: ctrl.signal, headers: {"accept": "application/json"}}
 .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
 .finally(function(){ clearTimeout(timer); });
 }
-var EGP_KEY = "nabd.usdegp.v1", EGP_MODE_KEY = "nabd.egpmode.v1", egpRate = null;
+var EGP_KEY = "nabd.usdegp.v1", EGP_MODE_KEY = "nabd.egpmode.v1", egpRate = null, egpRateFailed = false;
 function applyEgpUi() {
 var th = document.querySelector('thead th[data-sort="price"]');
 if (th) th.textContent = state.egpMode ? "السعر (ج.م / دولار)" : "السعر (USD)";
@@ -211,7 +211,7 @@ if (!state.egpMode) { note.hidden = true; return; }
 note.hidden = false;
 note.textContent = egpRate
 ? "الأسعار بالجنيه محوّلة حسابيًا من سعر الدولار المرجعي المستخدم في تبويب «العملات» (1 دولار = " + Number(egpRate).toFixed(2) + " ج.م). ده تحويل حسابي، مش سعر بنك ولا صرافة. سعر الدولار الأصلي ظاهر تحت سعر الجنيه في الكارت وفي عمود السعر، وعمودَي القيمة السوقية وحجم التداول فاضلين بالدولار زي ما هما."
-: "سعر الدولار المرجعي لسه ما وصلش، فالأرقام لسه بالدولار لحد ما يجي.";
+: (egpRateFailed ? "مش قادر أجيب سعر الدولار المرجعي دلوقتي (مصدر سعر الصرف مش رادّ)، فالأرقام بالدولار. جرّب تحديث الصفحة بعد شوية." : "سعر الدولار المرجعي لسه ما وصلش، فالأرقام لسه بالدولار لحد ما يجي.");
 }
 function fmtEgp(v) {
 if (v == null || isNaN(v)) return "—";
@@ -229,10 +229,14 @@ var r = j && j.rates && j.rates.EGP;
 if (r > 0) {
 egpRate = r;
 window.__egpRate = r;
+egpRateFailed = false;
 try { localStorage.setItem(EGP_KEY, JSON.stringify({ rate: r, at: Date.now() })); } catch (e) {}
 try { render(); } catch (e) {}
+} else {
+egpRateFailed = true;
+try { applyEgpUi(); } catch (e) {}
 }
-}).catch(function () {});
+}).catch(function () { egpRateFailed = true; try { applyEgpUi(); } catch (e) {} });
 } catch (e) {}
 }
 loadEgpRate();
@@ -568,7 +572,7 @@ eb.addEventListener("click", function(){
 state.egpMode = !state.egpMode;
 try { localStorage.setItem(EGP_MODE_KEY, state.egpMode ? "1" : "0"); } catch (e) {}
 eb.setAttribute("aria-pressed", state.egpMode ? "true" : "false");
-if (state.egpMode && !egpRate) { toast("سعر الدولار المرجعي لسه ما وصلش — بنجيبه دلوقتي، جرّب بعد ثانية."); loadEgpRate(); }
+if (state.egpMode && !egpRate) { toast(egpRateFailed ? "سعر الدولار المرجعي مش متاح دلوقتي، فالأرقام بالدولار. بحاول تاني." : "سعر الدولار المرجعي لسه ما وصلش — بنجيبه دلوقتي، جرّب بعد ثانية."); loadEgpRate(); }
 render();
 });
 b.setAttribute("aria-label", "نزّل أسعار العملات المعروضة كملف CSV");
@@ -576,12 +580,13 @@ chips.appendChild(b);
 b.addEventListener("click", function(){
 try {
 var list = visible();
-var head = ["#", "العملة", "الرمز", "السعر (USD)", "تغيّر 24س %", "تغيّر 7 أيام %", "تغيّر 30 يوم %", "القيمة السوقية (USD)", "حجم التداول (USD)"];
+var withEgp = !!(state.egpMode && egpRate);
+var head = ["#", "العملة", "الرمز", "السعر (USD)"].concat(withEgp ? ["السعر (ج.م — تحويل حسابي بسعر مرجعي)"] : []).concat(["تغيّر 24س %", "تغيّر 7 أيام %", "تغيّر 30 يوم %", "القيمة السوقية (USD)", "حجم التداول (USD)"]);
 function esc2(v){ v = (v == null) ? "" : String(v); return /[",\n]/.test(v) ? ('"' + v.replace(/"/g, '""') + '"') : v; }
 function num(v){ return (v == null || isNaN(v)) ? "" : Number(Number(v).toPrecision(8)); }
 var lines = [head.map(esc2).join(",")];
 list.forEach(function(c){
-lines.push([c.rank != null ? c.rank : "", c.name || "", c.symbol || "", num(c.price), num(c.chg24), num(c.chg7), num(c.chg30), num(c.mcap), num(c.vol)].map(esc2).join(","));
+lines.push([c.rank != null ? c.rank : "", c.name || "", c.symbol || "", num(c.price)].concat(withEgp ? [num(c.price != null ? c.price * egpRate : null)] : []).concat([num(c.chg24), num(c.chg7), num(c.chg30), num(c.mcap), num(c.vol)]).map(esc2).join(","));
 });
 var d = new Date();
 var stamp = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
