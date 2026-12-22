@@ -656,6 +656,7 @@ var out = {};
 (state.coins || []).forEach(function (c) {
 out[c.id] = { ar: (COIN_AR[c.id] || "").split(" ")[0], en: c.name || "", sym: (c.symbol || "").toUpperCase() };
 });
+for (var k in COIN_AR) if (!out[k]) out[k] = { ar: String(COIN_AR[k] || "").split(" ")[0], en: "", sym: "" };
 return out;
 };
 })();
