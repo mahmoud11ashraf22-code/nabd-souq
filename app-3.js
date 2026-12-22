@@ -1189,6 +1189,18 @@ try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), list: lis
 }
 var FCSRC = {};
 function hm(d) { return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }); }
+function hmDate(d) {
+var dt = (d instanceof Date) ? d : new Date(d);
+if (isNaN(dt.getTime())) return "—";
+try {
+var parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(dt);
+var nowp = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", day: "numeric", month: "numeric", year: "numeric" }).formatToParts(new Date());
+var g = function (arr, t) { for (var i = 0; i < arr.length; i++) if (arr[i].type === t) return arr[i].value; return ""; };
+var clock = g(parts, "hour") + ":" + g(parts, "minute");
+var sameDay = g(parts, "day") === g(nowp, "day") && g(parts, "month") === g(nowp, "month") && g(parts, "year") === g(nowp, "year");
+return sameDay ? clock : g(parts, "day") + "/" + g(parts, "month") + " " + clock;
+} catch (e) { return hm(dt); }
+}
 function srcLabel(map) {
 var okx = 0, cg = 0, k;
 for (k in (map || {})) { if (map[k] === "okx") okx++; else if (map[k] === "cg") cg++; }
@@ -1207,7 +1219,7 @@ if (cached) {
 loaded = true;
 render(cached.list);
 var d = new Date(cached.at);
-stamp("آخر حساب: " + hm(d) + " — " + srcLabel(cached.src) + " · نسخة محفوظة");
+stamp("آخر حساب: " + hmDate(d) + " — " + srcLabel(cached.src) + " · نسخة محفوظة");
 return;
 }
 var stale = force ? null : readCacheAny();
@@ -1218,7 +1230,7 @@ function updStamp() {
 if (!updAt) return;
 var done = Math.min(updDone, COINS.length);
 if (updCold) { stamp("جارٍ الحساب… (" + done + " من " + COINS.length + " عملة — أول حساب للصفحة)"); return; }
-stamp("آخر حساب: " + hm(new Date(updAt)) + " — بيتحدّث دلوقتي… (" + done + " من " + COINS.length + " عملة، والباقي لسه)");
+stamp("آخر حساب: " + hmDate(new Date(updAt)) + " — بيتحدّث دلوقتي… (" + done + " من " + COINS.length + " عملة، والباقي لسه)");
 }
 if (stale) {
 out = stale.list.slice();
@@ -1273,7 +1285,7 @@ busy = false; loaded = true;
 setTimeout(retryPass, 2000);
 var t = new Date();
 updAt = 0;
-stamp("آخر حساب: " + hm(t) + " — " + srcLabel(FCSRC) + (fails ? " (" + fails + " عملة بدون بيانات كافية)" : ""));
+stamp("آخر حساب: " + hmDate(t) + " — " + srcLabel(FCSRC) + (fails ? " (" + fails + " عملة بدون بيانات كافية)" : ""));
 if (!fails && !out.some(function (x) { return x && x.stale; })) writeCache(out);
 return;
 }
