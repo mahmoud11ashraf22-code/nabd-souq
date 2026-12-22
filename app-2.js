@@ -1043,7 +1043,7 @@ return '<div class="mrow"><span class="k">' + esc(r[1]) +
 }).join("");
 var ifr = document.querySelector("#boardWrap iframe");
 var failed = document.querySelector("#boardWrap .tvfail");
-var tv = ifr ? "الويدجت محمّل في الصفحة" : (failed ? "الويدجت ما حمّلش خلال ٨ ثواني (شبكة أو حجب)" : "الويدجت بيتحمّل لما تفتح تبويب الدول");
+var tv = ifr ? "الويدجت محمّل في الصفحة" : (failed ? "الويدجت ما حمّلش خلال 8 ثواني (شبكة أو حجب)" : "الويدجت بيتحمّل لما تفتح تبويب الدول");
 var fx = txt("fxStamp"), news = txt("newsStamp"), crypto = txt("freshText"), fc = txt("fcStamp");
 function orNot(v) { return (!v || /جارٍ/.test(v)) ? "لسه ما اتحمّلتش" : v; }
 var rows2 = [
