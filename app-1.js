@@ -204,13 +204,13 @@ return fetch(url, {signal: ctrl.signal, headers: {"accept": "application/json"}}
 var EGP_KEY = "nabd.usdegp.v1", EGP_MODE_KEY = "nabd.egpmode.v1", egpRate = null;
 function applyEgpUi() {
 var th = document.querySelector('thead th[data-sort="price"]');
-if (th) th.textContent = state.egpMode ? "السعر (ج.م)" : "السعر (USD)";
+if (th) th.textContent = state.egpMode ? "السعر (ج.م / دولار)" : "السعر (USD)";
 var note = $("egpNote");
 if (!note) return;
 if (!state.egpMode) { note.hidden = true; return; }
 note.hidden = false;
 note.textContent = egpRate
-? "الأسعار بالجنيه محوّلة حسابيًا من سعر الدولار المرجعي المستخدم في تبويب «العملات» (1 دولار = " + Number(egpRate).toFixed(2) + " ج.م). ده تحويل حسابي، مش سعر بنك ولا صرافة. عمودَي القيمة السوقية وحجم التداول فاضلين بالدولار زي ما هما."
+? "الأسعار بالجنيه محوّلة حسابيًا من سعر الدولار المرجعي المستخدم في تبويب «العملات» (1 دولار = " + Number(egpRate).toFixed(2) + " ج.م). ده تحويل حسابي، مش سعر بنك ولا صرافة. سعر الدولار الأصلي ظاهر تحت سعر الجنيه في الكارت وفي عمود السعر، وعمودَي القيمة السوقية وحجم التداول فاضلين بالدولار زي ما هما."
 : "سعر الدولار المرجعي لسه ما وصلش، فالأرقام لسه بالدولار لحد ما يجي.";
 }
 function fmtEgp(v) {
@@ -230,7 +230,7 @@ if (r > 0) {
 egpRate = r;
 window.__egpRate = r;
 try { localStorage.setItem(EGP_KEY, JSON.stringify({ rate: r, at: Date.now() })); } catch (e) {}
-try { if (state.open) render(); } catch (e) {}
+try { render(); } catch (e) {}
 }
 }).catch(function () {});
 } catch (e) {}
@@ -477,7 +477,7 @@ list.forEach(function(c){
 html += '<tr data-id="' + esc(c.id) + '" tabindex="0">' +
 '<td class="rank">' + (c.rank != null ? c.rank : "—") + '</td>' +
 '<td>' + coinCell(c) + '</td>' +
-'<td class="price">' + priceTxt(c) + '</td>' +
+'<td class="price">' + priceTxt(c) + (state.egpMode && egpRate && c.price != null ? '<i class="priceusd" dir="ltr">' + fmtPrice(c.price) + '</i>' : "") + '</td>' +
 '<td><span class="chg ' + cls(c.chg24) + '">' + pct(c.chg24) + '</span></td>' +
 '<td><div class="spkcell">' + sparkSVG(c.spark, 88, 30, (c.chg7 != null ? c.chg7 : c.chg24) >= 0) + '<b class="chg7txt ' + cls(c.chg7) + '" dir="ltr">' + pct(c.chg7) + '</b></div></td>' +
 '<td><span class="chg ' + cls(c.chg30) + '" dir="ltr">' + pct(c.chg30) + '</span></td>' +
