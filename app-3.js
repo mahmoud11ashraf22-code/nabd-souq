@@ -2017,7 +2017,7 @@ var box = $("coinDet"); if (!box) return;
 box.hidden = true;
 document.body.style.overflow = "";
 try {
-if ((location.hash || "").indexOf("#c/") === 0) history.replaceState(null, "", "#forecast");
+if ((location.hash || "").indexOf("#c/") === 0) history.replaceState(null, "", window.__coinOrigin === "crypto" ? "#crypto" : "#forecast");
 } catch (e) {}
 }
 try { window.__closeCoin = closeCoin; } catch (e) {}
