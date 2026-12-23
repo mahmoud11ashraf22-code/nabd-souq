@@ -182,6 +182,7 @@ if (typeof state === "undefined" || !state.lastAt) return;
 var mins = Math.floor((Date.now() - state.lastAt) / 60000);
 if (mins < 2) return;
 var el = $("freshText"); if (!el) return;
+if (mins >= 5) { var dt = $("freshDot"); if (dt && dt.className.indexOf("stale") < 0) dt.className = "dot stale"; }
 var base = (el.textContent || "").split(" · من ")[0];
 var mw = mins === 1 ? "دقيقة" : (mins === 2 ? "دقيقتين" : (mins <= 10 ? mins + " دقائق" : mins + " دقيقة"));
 el.textContent = base + " · من " + mw;
@@ -659,13 +660,35 @@ lines.push("بيتكوين: " + fmtPrice(btc.price) + egp);
 lines.push("المصدر: " + (state.source || "CoinGecko") + " · التفاصيل: https://mahmoud11ashraf22-code.github.io/nabd-souq/#crypto");
 return lines.join("\n");
 }
+var canShare = false;
+try { canShare = !!navigator.share && window.matchMedia && window.matchMedia("(max-width:720px)").matches; } catch (e) { canShare = false; }
+if (canShare) { sumBtn.textContent = "شارك الملخص"; sumBtn.setAttribute("aria-label", "شارك ملخص سوق العملات الرقمية"); }
 sumBtn.addEventListener("click", function(){
 var txt = marketSummary();
 if (!txt) { toast("لسه الأسعار ما وصلتش — جرّب بعد ثانية."); return; }
+if (canShare) {
+try {
+navigator.share({ text: txt }).catch(function(){ copyText(txt, "الملخص اتنسخ — الصقه في واتساب أو تليجرام"); });
+return;
+} catch (e) {}
+}
 copyText(txt, "الملخص اتنسخ — الصقه في واتساب أو تليجرام");
 });
 })();
 $("searchInput").addEventListener("input", function(e){ state.query = e.target.value; render(); });
+document.addEventListener("keydown", function(e){
+try {
+if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+var t = e.target || {};
+var tag = (t.tagName || "").toLowerCase();
+if (tag === "input" || tag === "textarea" || tag === "select" || t.isContentEditable) return;
+var inp = $("searchInput");
+if (!inp) return;
+e.preventDefault();
+if (location.hash !== "#crypto") location.hash = "crypto";
+setTimeout(function(){ try { inp.focus(); inp.select(); } catch (x) {} }, 60);
+} catch (x) {}
+});
 var CHIPS = ["All","Gainers","Losers","W7","Favs"];
 CHIPS.forEach(function(k){
 var el = $("chip" + k); if (!el) return;
