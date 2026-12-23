@@ -629,7 +629,12 @@ var t = $("newsFilterToggle"), f = $("newsFilters");
 if (!t || !f) return;
 f.classList.toggle("open", newsFiltersOpen);
 t.setAttribute("aria-expanded", String(newsFiltersOpen));
-var lbl = newsFiltersOpen ? "إخفاء الفلاتر" : (newsSrc ? "فلتر: " + newsSrc : "فلتر المصادر والأقسام");
+var parts = [];
+if (newsSrc) parts.push(newsSrc);
+var _age = (typeof newsAge === "number") ? newsAge : 0;
+if (_age > 0) parts.push(_age === 3600000 ? "آخر ساعة" : (_age === 21600000 ? "آخر 6 ساعات" : "آخر 24 ساعة"));
+if (newsCoinOnly) parts.push("عملاتي");
+var lbl = newsFiltersOpen ? "إخفاء الفلاتر" : (parts.length ? "فلتر: " + parts.join(" · ") : "فلتر المصادر والأقسام");
 t.textContent = lbl + (newsFiltersOpen ? " \u25b4" : " \u25be");
 }
 (function () {
