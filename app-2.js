@@ -1367,6 +1367,34 @@ if (!h && LAST_VIEW && LAST_VIEW !== "markets" && ["crypto", "fx", "news", "fore
 })();
 var fxb = $("fxRefresh");
 if (fxb) fxb.addEventListener("click", function () { fxLoad(true); });
+var fxc = $("fxCopyAll");
+if (fxc && !fxc.__b) {
+fxc.__b = 1;
+fxc.addEventListener("click", function () {
+if (!FX || !FX.EGP) { say("الأسعار لسه مش محمّلة — استنى ثانية أو دوس «تحديث أسعار العملات»."); return; }
+var lines = ["أسعار العملات مقابل الجنيه المصري — " + fxWhenLabel(FX_WHEN) + " (المصدر: " + FX_SRC + ")"];
+FX_MAIN.forEach(function (x) {
+var per = FX[x[0]] ? FX.EGP / FX[x[0]] : null;
+if (per != null) lines.push(x[1] + " (" + x[0] + ") = " + fxNum(per) + " جنيه");
+});
+lines.push("سعر مرجعي يومي، مش سعر بنك أو صرافة ومش سعر تنفيذ.");
+lines.push("https://mahmoud11ashraf22-code.github.io/nabd-souq/#fx");
+var txt = lines.join("\n");
+var done = function (ok) {
+fxc.textContent = ok ? "اتنسخ \u2713" : "المتصفح رفض النسخ";
+setTimeout(function () { fxc.textContent = "انسخ أسعار العملات"; }, 2200);
+};
+try {
+if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(false); }); return; }
+} catch (e) {}
+try {
+var ta = document.createElement("textarea"); ta.value = txt;
+ta.style.position = "fixed"; ta.style.opacity = "0"; ta.style.top = "-1000px";
+document.body.appendChild(ta); ta.select();
+var ok = document.execCommand("copy"); ta.remove(); done(!!ok);
+} catch (e2) { done(false); }
+});
+}
 document.addEventListener("keydown", function (e) {
 var tag = (e.target && e.target.tagName || "").toLowerCase();
 var typing = tag === "input" || tag === "textarea" || tag === "select" || (e.target && e.target.isContentEditable);
