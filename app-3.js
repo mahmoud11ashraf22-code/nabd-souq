@@ -255,6 +255,46 @@ lo: w != null ? price * Math.exp(-w) : null,
 hi: w != null ? price * Math.exp(w) : null
 };
 }
+/* آخر الإشارات اللي القاعدة نفسها طلّعتها، بالتواريخ — نفس القاعدة، مش إشارة جديدة */
+function fcRecentSignals(a, horizon, count) {
+var runs = [], cur = null, t = a.length - 1, guard = 0, want = count || 5;
+while (runs.length < want && t >= 60 && guard < 600) {
+guard++;
+var sig = fcSignal(a.slice(Math.max(0, t - 130), t + 1));
+if (sig) {
+if (cur && sig === cur.call) { cur.t = t; }
+else { if (cur) runs.push(cur); cur = { call: sig, t: t }; }
+}
+t--;
+}
+if (cur && runs.length < want) runs.push(cur);
+var last = a.length - 1;
+return runs.slice(0, want).map(function (r) {
+var open = (r.t + horizon) > last, ch = null;
+if (!open) {
+var now = a[r.t], later = a[r.t + horizon];
+if (now > 0) ch = later / now - 1;
+}
+return {
+t: r.t, date: fcBarDate(a.length, r.t), call: r.call, open: open, ch: ch,
+ok: (ch == null) ? null : (r.call === "up" ? ch > 0 : (r.call === "down" ? ch < 0 : Math.abs(ch) <= 0.02))
+};
+});
+}
+function fcRecentRows(a) {
+if (!a || !a.length || a.length < 60) return '<p class="note" style="margin:6px 0 0">مفيش شموع كفاية للعملة دي عشان نعرض تاريخ الإشارات.</p>';
+var rows = fcRecentSignals(a, 7, 5);
+if (!rows.length) return '<p class="note" style="margin:6px 0 0">مفيش إشارات كفاية على الشموع المتاحة عشان نعرض تاريخها.</p>';
+var lbl = { up: "صاعد", down: "هابط", flat: "عرضي" };
+var html = rows.map(function (r, i) {
+var res = r.ok == null
+? '<span class="muted" style="font-size:12px">مفتوحة — لسه ما كملتش 7 أيام</span>'
+: (r.ok ? '<span class="chg up">صح</span>' : '<span class="chg down">غلط</span>');
+var mv = r.ch == null ? "" : ' <bdi dir="ltr" style="font-size:12px;color:#9db2cf">' + (r.ch >= 0 ? "+" : "") + (r.ch * 100).toFixed(1) + "%</bdi>";
+return '<div class="cd-sig"><span class="cd-sigd">' + fcDateShort(r.date) + " · " + lbl[r.call] + (i === 0 ? ' <span style="font-size:11px;color:#7fdcff">· الإشارة الحالية</span>' : "") + '</span><span class="cd-sigr">' + res + mv + "</span></div>";
+}).join("");
+return html + '<p class="note" style="margin:6px 0 0">نفس القاعدة اللي فوق بالتواريخ: أول يوم اتغيّرت فيه الإشارة، ونتيجة الـ7 أيام اللي بعده على أسعار فعلية. «عرضي» معناها الحركة فضلت جوه ±2%. الحالات المتداخلة بتتعدّ في النسبة اللي فوق، ودي عيّنة صغيرة عشان تشوف الشغل نفسه مش وعد.</p>';
+}
 function analyze(closes) {
 if (!closes || closes.length < 55) return null;
 var price = closes[closes.length - 1];
@@ -2319,6 +2359,8 @@ cdCell("متوسط الحركة اليومية", a.atr != null ? fmtUsd(a.atr) :
 "</div>" +
 '<div class="cd-h">التوقع (' + lb + ' خلال 7 أيام)</div>' +
 hzRows(a) +
+'<div class="cd-h">آخر 5 إشارات (7 أيام لكل واحدة)</div>' +
+fcRecentRows(coinCacheSeries(id, 400)) +
 '<div class="cd-h">تنبيه سعري</div>' +
 '<div class="cd-alert">' +
 '<input id="cdAlertPrice" type="text" inputmode="decimal" placeholder="السعر اللي عايزه (' + fmtUsd(a.price) + ')' + '" aria-label="سعر التنبيه">' +
