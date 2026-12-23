@@ -1093,6 +1093,11 @@ details.panel[open]{padding-bottom:6px}
 </div>
 <div class="panel">
 <h3><span>أسعار العملات</span><small id="fxStamp">جارٍ التحميل…</small></h3>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 8px">
+<label class="note" for="fxQ" style="margin:0">دوّر على عملة</label>
+<input id="fxQ" type="search" placeholder="دولار، يورو، EUR… (اختصار: /)" autocomplete="off" title="اضغط / في أي وقت للبحث" aria-label="بحث في أسعار العملات" style="max-width:250px">
+<span id="fxQCount" class="muted" style="font-size:12px"></span>
+</div>
 <div id="fxBox"><p class="note">جارٍ تحميل أسعار العملات…</p></div>
 <p class="note" id="fxNote"></p>
 <div class="conv">
@@ -1376,7 +1381,7 @@ details.panel[open]{padding-bottom:6px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app-1.js?v=20261223f"></script>
 
-<script src="app-2.js?v=20261223h"></script>
+<script src="app-2.js?v=20261224a"></script>
 <button id="toTop" type="button" aria-label="رجوع لأعلى الصفحة" title="رجوع لأعلى">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
 </button>
