@@ -1841,6 +1841,8 @@ var h7r = fcRated7(r.a);
 if (h7r && h7r.rate >= 0.6) strong++;
 });
 var n = rows.length;
+var ratedN = 0;
+rows.forEach(function (r) { if (fcRated7(r.a)) ratedN++; });
 var avgT = tN ? Math.round(tSum / tN) : null;
 var avgW = wN ? Math.round(wSum / wN * 100) : null;
 var tWord = avgT == null ? "—" : (avgT >= 65 ? "قوي" : (avgT >= 45 ? "متوسط" : "ضعيف"));
@@ -1859,7 +1861,7 @@ box3("صاعد خلال 7 أيام", up, "#4be3a4") + box3("عرضي", flat, "#f
 '<i style="width:' + pctUp + '%;background:#4be3a4"></i><i style="width:' + pctFlat + '%;background:#ffdd85"></i><i style="width:' + Math.max(0, 100 - pctUp - pctFlat) + '%;background:#ff9aa5"></i></div>' +
 '<div class="mrow"><span class="k">متوسط توافق المؤشرات</span><span class="v"><span class="sent ' + (avgT != null && avgT >= 65 ? "pos" : (avgT != null && avgT >= 45 ? "neu" : "neg")) + '">' + (avgT == null ? "—" : avgT + "/100") + "</span> " + tWord + "</span></div>" +
 '<div class="mrow"><span class="k">متوسط نسبة النجاح التاريخية (7 أيام)</span><span class="v">' + (avgW == null ? "—" : avgW + "%") + ' <small style="color:#7f93b0">(' + wN + ' حالة)</small></span></div>' +
-'<div class="mrow"><span class="k">أسواق بنسبة نجاح تاريخية 60% أو أكتر (صاعد/هابط، بحالات 15+)</span><span class="v">' + strong + " من " + n + "</span></div>" +
+'<div class="mrow"><span class="k">أسواق بنسبة نجاح تاريخية 60% أو أكتر (صاعد/هابط، بحالات 15+)</span><span class="v">' + strong + " من " + ratedN + "</span></div>" +
 '<div class="mrow"><span class="k">إشارتها اتغيرت من آخر حساب</span><span class="v">' + (function () {
 var chg = window.__changedNow || [];
 if (!window.__prevKnown) return "أول حساب — مفيش مقارنة";
