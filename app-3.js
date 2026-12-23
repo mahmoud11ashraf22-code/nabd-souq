@@ -303,6 +303,13 @@ var r = fcRsi(closes, 14);
 if (ma20 == null || ma50 == null || r == null) return null;
 var mom = closes.length > 30 ? (price / closes[closes.length - 31] - 1) * 100 : null;
 var hs = [fcHorizon(closes, 1), fcHorizon(closes, 7), fcHorizon(closes, 30)];
+var sigNow = hs[1].call, sigT = closes.length - 1, sigGuard = 0;
+while (sigT > 60 && sigGuard < 240) {
+var sigPrev = fcSignal(closes.slice(Math.max(0, sigT - 1 - 130), sigT));
+if (!sigPrev || sigPrev !== sigNow) break;
+sigT--;
+sigGuard++;
+}
 var macd = fcMacd(closes), boll = fcBoll(closes), atr = fcAtr(closes);
 var w20 = closes.slice(-20), w60 = closes.slice(-60);
 var sup = Math.min.apply(null, w20), res = Math.max.apply(null, w20);
@@ -323,6 +330,7 @@ resPct: res > 0 ? (res / price - 1) * 100 : null,
 chg1: closes.length > 1 && closes[closes.length - 2] > 0 ? (price / closes[closes.length - 2] - 1) * 100 : null,
 vol7: (fcSd(closes, 30) != null ? fcSd(closes, 30) * Math.sqrt(7) * 100 : null),
 hs: hs, call: hs[1].call, lo: hs[1].lo, hi: hs[1].hi,
+sigSince: fcBarDate(closes.length, sigT), sigDays: closes.length - 1 - sigT,
 prob: hs[1].rate != null ? Math.round(hs[1].rate * 100) : null,
 rate: hs[1].rate, bars: closes.length
 };
@@ -892,6 +900,8 @@ call: a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي
 cls: a.call === "up" ? "up" : (a.call === "down" ? "down" : "flat"),
 rateTxt: rateTxt + lowMark,
 rate: (a.rate != null && n != null && n >= 15) ? Math.round(a.rate * 100) : "",
+since: a.sigSince ? fcDateShort(a.sigSince) : "",
+sinceDays: (a.sigDays != null) ? a.sigDays : "",
 n: n != null ? n : "",
 win: win,
 trend: a.trend != null ? a.trend : "",
@@ -918,7 +928,7 @@ return '<tr data-coin="' + r.id + '" role="button" tabindex="0" aria-label="' + 
 }
 return '<tr data-coin="' + r.id + '" role="button" tabindex="0" aria-label="' + r.name + ' — ' + r.call + '، تفاصيل العملة">' +
 '<td><span class="fct-coin">' + (arOf(r.id) ? arOf(r.id) + " " : "") + r.name + ' <span class="fct-sym">' + r.sym + '</span></span></td>' +
-'<td><span class="fct-pill ' + r.cls + '">' + r.call + '</span></td>' +
+'<td><span class="fct-pill ' + r.cls + '">' + r.call + '</span>' + (r.since ? '<div class="fct-since">من ' + r.since + (r.sinceDays ? ' · ' + r.sinceDays + ' يوم' : '') + '</div>' : '') + '</td>' +
 '<td class="fct-num">' + r.rateTxt + '</td>' +
 '<td class="fct-num">' + (r.n !== "" ? r.n : "—") + '</td>' +
 '<td class="fct-sm" style="font-size:11.5px;color:#8ba0bd">' + (r.win || "—") + '</td>' +
@@ -1523,7 +1533,7 @@ callEl.textContent = lb;
 pr.textContent = fmtUsd(a.price);
 var _hw = (typeof window.__shWin === "function") ? window.__shWin(a.hs[1]) : "";
 var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (_hw ? " (" + _hw + ")" : "") : "حالات قليلة — مفيش نسبة موثوقة";
-meta.textContent = "التوقع الأساسي خلال 7 أيام — " + acc;
+meta.textContent = "التوقع الأساسي خلال 7 أيام — " + acc + (a.sigSince ? " · الإشارة من " + fcDateShort(a.sigSince) + (a.sigDays ? " (" + a.sigDays + " يوم)" : "") : "");
 try { window.__homePulse && window.__homePulse(); } catch (e) {}
 var best = null, above = 0, rated = 0;
 COINS.forEach(function (z) {
@@ -2357,7 +2367,7 @@ cdCell("زخم 30 يوم", a.mom != null ? (a.mom >= 0 ? "+" : "") + a.mom.toFix
 cdCell("بولينجر", a.boll ? Math.round(a.boll.pctB * 100) + "% من النطاق" : "—") +
 cdCell("متوسط الحركة اليومية", a.atr != null ? fmtUsd(a.atr) : "—") +
 "</div>" +
-'<div class="cd-h">التوقع (' + lb + ' خلال 7 أيام)</div>' +
+'<div class="cd-h">التوقع (' + lb + ' خلال 7 أيام)' + (a.sigSince ? ' <span style="font-weight:600;font-size:11.5px;color:#8ba0bd">— الإشارة من ' + fcDateShort(a.sigSince) + (a.sigDays ? ' (' + a.sigDays + ' يوم)' : '') + '</span>' : '') + '</div>' +
 hzRows(a) +
 '<div class="cd-h">آخر 5 إشارات (7 أيام لكل واحدة)</div>' +
 fcRecentRows(coinCacheSeries(id, 400)) +
