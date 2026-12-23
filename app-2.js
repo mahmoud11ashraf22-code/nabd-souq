@@ -1156,6 +1156,16 @@ if (!b) return;
 e.preventDefault(); e.stopPropagation();
 fxFavToggle(b.getAttribute("data-fx"));
 });
+function fxAmtNum() {
+var el = $("fxAmt"); if (!el) return NaN;
+var v = String(el.value || "")
+.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+.replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+.replace(/\u066B/g, ".")
+.replace(/[,\u060C\u066C\s\u00A0]/g, "");
+var n = parseFloat(v);
+return isFinite(n) ? n : NaN;
+}
 function fxRender() {
 var box = $("fxBox"); if (!box) return;
 if (!FX || !FX.EGP) { box.innerHTML = '<p class="note">المصدر رجّع بيانات من غير سعر الجنيه المصري، فمفيش جدول معروض.</p>'; return; }
@@ -1216,16 +1226,6 @@ if (__fxSaved.a != null && isFinite(__fxSaved.a)) $("fxAmt").value = __fxSaved.a
 ["fxAmt", "fxFrom", "fxTo"].forEach(function (id) {
 var el = $(id); if (el) el.addEventListener("input", function () { fxConvert(); fxSavePair(); });
 });
-function fxAmtNum() {
-var el = $("fxAmt"); if (!el) return NaN;
-var v = String(el.value || "")
-.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
-.replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
-.replace(/\u066B/g, ".")
-.replace(/[,\u060C\u066C\s\u00A0]/g, "");
-var n = parseFloat(v);
-return isFinite(n) ? n : NaN;
-}
 function fxSavePair() {
 try {
 var a = fxAmtNum();
