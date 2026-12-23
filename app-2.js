@@ -819,8 +819,21 @@ el.textContent = shown + " عنوان مطابق من " + all;
 })();
 var ar = newsLang === "إنجليزي" ? "" : colHTML(cols["عربي"], 12);
 var en = newsLang === "عربي" ? "" : colHTML(cols["إنجليزي"], 18);
-var ageEmpty = newsAge > 0 ? '<p class="note">مفيش عناوين اتنشرت في الفترة اللي مختارها (' + (newsAge === 3600000 ? "آخر ساعة" : (newsAge === 21600000 ? "آخر 6 ساعات" : "آخر 24 ساعة")) + '). جرّب فترة أوسع أو «كل الأوقات». <button type="button" id="newsAgeOff" class="newsclear" style="margin-inline-start:6px">كل الأوقات</button></p>' : null;
-var empty = ageEmpty || ((newsCoinOnly && !watchedIds().length) ? '<p class="note">مفيش عملات في متابعتك لسه. علّم ★ على أي عملة من جدول العملات الرقمية أو من تبويب «تنبؤ»، وبعد كده العناوين اللي بتخصها هتظهر هنا. <button type="button" id="newsCoinOff" class="newsclear" style="margin-inline-start:6px">شيل الفلتر</button></p>' : (newsCoinOnly ? ('<p class="note">مفيش عناوين ' + (newsLang === "all" ? "" : "في القسم ال" + newsLang + " ") + 'بتخص عملاتك المتابعة.' + (newsLang === "all" ? "" : " جرّب «الكل» فوق عشان تشوف العناوين الإنجليزية كمان.") + ' <button type="button" id="newsCoinOff" class="newsclear" style="margin-inline-start:6px">شيل الفلتر</button></p>') : (normAr(newsQ) ? '<p class="note">مفيش عنوان فيه «' + esc(newsQ) + '» في العناوين المحمّلة. جرّب كلمة تانية أو دوس «تحديث العناوين». <button type="button" id="newsClear" class="newsclear" style="margin-inline-start:6px">امسح البحث</button></p>' : '<p class="note">مفيش عناوين في القسم ده الآن.</p>')));
+var _ageLbl = newsAge === 3600000 ? "آخر ساعة" : (newsAge === 21600000 ? "آخر 6 ساعات" : "آخر 24 ساعة");
+var _act = [];
+if (newsAge > 0) _act.push("الفترة: " + _ageLbl);
+if (newsSrc) _act.push("المصدر: " + newsSrc);
+if (newsLang !== "all") _act.push("اللغة: " + newsLang);
+if (newsCoinOnly) _act.push("عملاتي بس");
+if (normAr(newsQ)) _act.push("بحث: «" + esc(newsQ) + "»");
+var _clr = (newsAge > 0 ? '<button type="button" id="newsAgeOff" class="newsclear" style="margin-inline-start:6px">كل الأوقات</button>' : "") +
+(newsCoinOnly ? '<button type="button" id="newsCoinOff" class="newsclear" style="margin-inline-start:6px">شيل فلتر العملات</button>' : "") +
+(normAr(newsQ) ? '<button type="button" id="newsClear" class="newsclear" style="margin-inline-start:6px">امسح البحث</button>' : "");
+var empty = (newsCoinOnly && !watchedIds().length)
+? '<p class="note">مفيش عملات في متابعتك لسه. علّم ★ على أي عملة من جدول العملات الرقمية أو من تبويب «تنبؤ»، وبعد كده العناوين اللي بتخصها هتظهر هنا. <button type="button" id="newsCoinOff" class="newsclear" style="margin-inline-start:6px">شيل الفلتر</button></p>'
+: (_act.length
+  ? '<p class="note">مفيش عناوين مطابقة للفلاتر الشغالة (' + esc(_act.join(" · ")) + "). جرّب تشيل واحد منهم، أو دوس «تحديث العناوين» لو العناوين قديمة." + _clr + "</p>"
+  : '<p class="note">مفيش عناوين في القسم ده الآن.</p>');
 if (newsSrc) { var one = cols["عربي"].concat(cols["إنجليزي"]); box.innerHTML = (one.length ? colHTML(one, 30) : "") || empty; }
 else if (newsLang === "عربي") box.innerHTML = ar || empty;
 else if (newsLang === "إنجليزي") box.innerHTML = en || empty;
