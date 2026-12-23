@@ -1144,7 +1144,7 @@ list.forEach(function (x) { map[x.c[0]] = x; });
 setTimeout(function () { try { checkAlerts(); } catch (e) {} try { renderAlertsPanel(); } catch (e) {} try { renderHero(); } catch (e) {} try { renderBreadth(); } catch (e) {} try { renderStrong(); } catch (e) {} try { if (cmpInit) renderCompare(); } catch (e) {} try { renderAcc(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
 var wl = watchGet();
 var order = COINS.slice();
-if (onlyWatched && wl.length) order = order.filter(function (c) { return wl.indexOf(c[0]) >= 0; });
+if (onlyWatched) order = order.filter(function (c) { return wl.indexOf(c[0]) >= 0; });
 else order.sort(function (a, b) { return (wl.indexOf(a[0]) >= 0 ? 0 : 1) - (wl.indexOf(b[0]) >= 0 ? 0 : 1); });
 try { bindSort(); } catch (e) {}
 if (sortMode !== "def") {
@@ -1175,6 +1175,11 @@ return '<article class="fc fc-sk" data-coin="' + c[0] + '"><div class="fc-top"><
 }
 return cardHTML(x.c, x.a, x.stale, x.at);
 }).join("");
+if (!order.length && onlyWatched) {
+g.innerHTML = '<p class="note" style="grid-column:1/-1;margin:6px 0">مفيش أسواق في متابعتك دلوقتي. اضغط ☆ على أي كارت تحت أو ★ في جدول العملات الرقمية تضيفه، وبعد كده ارجع هنا. <button type="button" id="fcWatchReset" class="newsclear" style="margin-inline-start:6px">عرض كل الأسواق</button></p>';
+var _wr = $("fcWatchReset");
+if (_wr) _wr.addEventListener("click", function () { onlyWatched = false; try { renderWatchBar(); } catch (e) {} try { render(lastList); } catch (e) {} });
+}
 } catch (e) {}
 try { fcFilterApply(); } catch (e) {}
 try { renderFcTable(order, map); } catch (e) {}
