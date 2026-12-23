@@ -1019,6 +1019,7 @@ renderExMap();
 setInterval(renderExMap, 60000);
 var SRC_NAMES = [
 ["api.coingecko.com", "أسعار وتاريخ العملات الرقمية (CoinGecko)", "بيتخدم تبويب العملات الرقمية وكروت التنبؤ"],
+["api.coinpaprika.com", "أسعار العملات الرقمية (CoinPaprika)", "احتياطي تبويب العملات الرقمية لو CoinGecko وقف"],
 ["open.er-api.com", "أسعار العملات اللحظية (open.er-api)", "بيتخدم تبويب العملات"],
 ["cdn.jsdelivr.net", "تاريخ أزواج العملات اليومي (currency-api عبر jsDelivr)", "بيتخدم توقعات الدولار والأزواج"],
 ["api.rss2json.com", "عناوين الأخبار (RSS عبر rss2json)", "بيتخدم تبويب الأخبار"],
