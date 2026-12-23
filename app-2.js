@@ -1216,9 +1216,19 @@ if (__fxSaved.a != null && isFinite(__fxSaved.a)) $("fxAmt").value = __fxSaved.a
 ["fxAmt", "fxFrom", "fxTo"].forEach(function (id) {
 var el = $(id); if (el) el.addEventListener("input", function () { fxConvert(); fxSavePair(); });
 });
+function fxAmtNum() {
+var el = $("fxAmt"); if (!el) return NaN;
+var v = String(el.value || "")
+.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+.replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+.replace(/\u066B/g, ".")
+.replace(/[,\u060C\u066C\s\u00A0]/g, "");
+var n = parseFloat(v);
+return isFinite(n) ? n : NaN;
+}
 function fxSavePair() {
 try {
-var a = parseFloat(($("fxAmt") || {}).value);
+var a = fxAmtNum();
 localStorage.setItem("nabd.fxpair.v1", JSON.stringify({ f: ($("fxFrom") || {}).value, t: ($("fxTo") || {}).value, a: isFinite(a) ? a : null }));
 } catch (e) {}
 }
@@ -1252,7 +1262,7 @@ document.body.removeChild(ta);
 }
 function fxConvert() {
 var out = $("fxRes"); if (!out) return;
-var amt = parseFloat(($("fxAmt") || {}).value);
+var amt = fxAmtNum();
 var f = ($("fxFrom") || {}).value, t = ($("fxTo") || {}).value;
 var ra = $("fxRateA"), rb = $("fxRateB");
 var clearRates = function () { if (ra) ra.textContent = ""; if (rb) rb.textContent = ""; };
