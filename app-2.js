@@ -641,6 +641,7 @@ try { localStorage.setItem(NEWS_FILTERS_KEY, newsFiltersOpen ? "1" : "0"); } cat
 newsFilterSync();
 });
 })();
+var NEWSAGE_KEY = "nabd.newsage.v1", newsAge = (function () { try { var v = parseInt(localStorage.getItem("nabd.newsage.v1"), 10); return (v === 3600000 || v === 21600000 || v === 86400000) ? v : 0; } catch (e) { return 0; } })();
 var NEWS = null, NEWS_FAIL = [], newsLang = (function () { try { var v = localStorage.getItem("nabd.newslang.v1"); return (v === "عربي" || v === "إنجليزي" || v === "all") ? v : "all"; } catch (e) { return "all"; } })(), newsSrc = "", newsBusy = false, newsQ = "";
 var NEWSSRC_KEY = "nabd.newssrc.v1";
 function newsSrcFavs() {
@@ -673,6 +674,17 @@ return '<button type="button" data-lang="' + o[0] + '" aria-pressed="' + (newsLa
 }).join("");
 Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) {
 b.addEventListener("click", function () { newsLang = b.getAttribute("data-lang"); try { localStorage.setItem("nabd.newslang.v1", newsLang); } catch (e) {} renderNewsList(); });
+});
+box.insertAdjacentHTML("beforeend", '<span class="newschips-sep" aria-hidden="true"></span>' + [[0, "كل الأوقات"], [3600000, "آخر ساعة"], [21600000, "آخر 6 ساعات"], [86400000, "آخر 24 ساعة"]].map(function (o) {
+return '<button type="button" data-age="' + o[0] + '" aria-pressed="' + (newsAge === o[0]) + '">' + o[1] + "</button>";
+}).join(""));
+Array.prototype.forEach.call(box.querySelectorAll("[data-age]"), function (b) {
+b.addEventListener("click", function () {
+newsAge = parseInt(b.getAttribute("data-age"), 10) || 0;
+try { localStorage.setItem(NEWSAGE_KEY, String(newsAge)); } catch (e) {}
+say(newsAge ? "بنعرض العناوين اللي اتنشرت في الفترة دي بس" : "بنعرض كل العناوين بغض النظر عن وقتها");
+newsChips(); renderNewsList();
+});
 });
 box.insertAdjacentHTML("beforeend", '<button type="button" id="newsCoinChip" aria-pressed="' + (newsCoinOnly ? "true" : "false") + '">' + (newsCoinOnly ? "\u2605 " : "\u2606 ") + "أخبار عملاتي" + (watchedIds().length ? " (" + watchedIds().length + ")" : "") + "</button>");
 var ncc = $("newsCoinChip");
@@ -765,6 +777,7 @@ if (!safe || !title) return null;
 if (nq && normAr(title).indexOf(nq) < 0 && normAr(g.f.name).indexOf(nq) < 0) return null;
 if (newsCoinOnly && !coinHit(title)) return null;
 var pts = it.pubDate ? new Date(it.pubDate).getTime() : 0;
+if (newsAge > 0 && pts && (Date.now() - pts) > newsAge) return null;
 return { url: safe, title: title, pts: pts, pub: it.pubDate || "", when: relTime(it.pubDate), sent: newsSentiment(title), fresh: !!(newsSeen && pts && pts > newsSeen) };
 }).filter(Boolean);
 if (items.length) cols[g.f.g].push({ name: g.f.name, items: items });
@@ -801,7 +814,8 @@ el.textContent = shown + " عنوان مطابق من " + all;
 })();
 var ar = newsLang === "إنجليزي" ? "" : colHTML(cols["عربي"], 12);
 var en = newsLang === "عربي" ? "" : colHTML(cols["إنجليزي"], 18);
-var empty = (newsCoinOnly && !watchedIds().length) ? '<p class="note">مفيش عملات في متابعتك لسه. علّم ★ على أي عملة من جدول العملات الرقمية أو من تبويب «تنبؤ»، وبعد كده العناوين اللي بتخصها هتظهر هنا. <button type="button" id="newsCoinOff" class="newsclear" style="margin-inline-start:6px">شيل الفلتر</button></p>' : (newsCoinOnly ? ('<p class="note">مفيش عناوين ' + (newsLang === "all" ? "" : "في القسم ال" + newsLang + " ") + 'بتخص عملاتك المتابعة.' + (newsLang === "all" ? "" : " جرّب «الكل» فوق عشان تشوف العناوين الإنجليزية كمان.") + ' <button type="button" id="newsCoinOff" class="newsclear" style="margin-inline-start:6px">شيل الفلتر</button></p>') : (normAr(newsQ) ? '<p class="note">مفيش عنوان فيه «' + esc(newsQ) + '» في العناوين المحمّلة. جرّب كلمة تانية أو دوس «تحديث العناوين». <button type="button" id="newsClear" class="newsclear" style="margin-inline-start:6px">امسح البحث</button></p>' : '<p class="note">مفيش عناوين في القسم ده الآن.</p>'));
+var ageEmpty = newsAge > 0 ? '<p class="note">مفيش عناوين اتنشرت في الفترة اللي مختارها (' + (newsAge === 3600000 ? "آخر ساعة" : (newsAge === 21600000 ? "آخر 6 ساعات" : "آخر 24 ساعة")) + '). جرّب فترة أوسع أو «كل الأوقات». <button type="button" id="newsAgeOff" class="newsclear" style="margin-inline-start:6px">كل الأوقات</button></p>' : null;
+var empty = ageEmpty || ((newsCoinOnly && !watchedIds().length) ? '<p class="note">مفيش عملات في متابعتك لسه. علّم ★ على أي عملة من جدول العملات الرقمية أو من تبويب «تنبؤ»، وبعد كده العناوين اللي بتخصها هتظهر هنا. <button type="button" id="newsCoinOff" class="newsclear" style="margin-inline-start:6px">شيل الفلتر</button></p>' : (newsCoinOnly ? ('<p class="note">مفيش عناوين ' + (newsLang === "all" ? "" : "في القسم ال" + newsLang + " ") + 'بتخص عملاتك المتابعة.' + (newsLang === "all" ? "" : " جرّب «الكل» فوق عشان تشوف العناوين الإنجليزية كمان.") + ' <button type="button" id="newsCoinOff" class="newsclear" style="margin-inline-start:6px">شيل الفلتر</button></p>') : (normAr(newsQ) ? '<p class="note">مفيش عنوان فيه «' + esc(newsQ) + '» في العناوين المحمّلة. جرّب كلمة تانية أو دوس «تحديث العناوين». <button type="button" id="newsClear" class="newsclear" style="margin-inline-start:6px">امسح البحث</button></p>' : '<p class="note">مفيش عناوين في القسم ده الآن.</p>')));
 if (newsSrc) { var one = cols["عربي"].concat(cols["إنجليزي"]); box.innerHTML = (one.length ? colHTML(one, 30) : "") || empty; }
 else if (newsLang === "عربي") box.innerHTML = ar || empty;
 else if (newsLang === "إنجليزي") box.innerHTML = en || empty;
@@ -810,6 +824,8 @@ var colEmpty = normAr(newsQ) ? '<p class="note">مفيش عنوان مطابق �
 if (!ar && !en) box.innerHTML = empty;
 else box.innerHTML = '<div class="newsgrid"><div>' + (ar || colEmpty) + "</div><div>" + (en || colEmpty) + "</div></div>";
 }
+var nao = $("newsAgeOff");
+if (nao) nao.addEventListener("click", function () { newsAge = 0; try { localStorage.setItem(NEWSAGE_KEY, "0"); } catch (e) {} newsChips(); renderNewsList(); });
 var nco = $("newsCoinOff");
 if (nco) nco.addEventListener("click", function () { newsCoinOnly = false; try { localStorage.setItem(NEWSCOIN_KEY, "0"); } catch (e) {} newsChips(); renderNewsList(); });
 var ncl = $("newsClear");
