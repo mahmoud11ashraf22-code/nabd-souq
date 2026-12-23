@@ -676,19 +676,6 @@ copyText(txt, "الملخص اتنسخ — الصقه في واتساب أو ت�
 });
 })();
 $("searchInput").addEventListener("input", function(e){ state.query = e.target.value; render(); });
-document.addEventListener("keydown", function(e){
-try {
-if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
-var t = e.target || {};
-var tag = (t.tagName || "").toLowerCase();
-if (tag === "input" || tag === "textarea" || tag === "select" || t.isContentEditable) return;
-var inp = $("searchInput");
-if (!inp) return;
-e.preventDefault();
-if (location.hash !== "#crypto") location.hash = "crypto";
-setTimeout(function(){ try { inp.focus(); inp.select(); } catch (x) {} }, 60);
-} catch (x) {}
-});
 var CHIPS = ["All","Gainers","Losers","W7","Favs"];
 CHIPS.forEach(function(k){
 var el = $("chip" + k); if (!el) return;
