@@ -1362,10 +1362,11 @@ var tag = (e.target && e.target.tagName || "").toLowerCase();
 var typing = tag === "input" || tag === "textarea" || tag === "select" || (e.target && e.target.isContentEditable);
 if (e.key === "Escape" && typing) { e.target.value = ""; e.target.dispatchEvent(new Event("input")); e.target.blur(); return; }
 if (e.key === "/" && !typing) {
-var vis = ["markets", "crypto", "fx", "news", "about"].filter(function (k) { var el = $("view-" + k); return el && !el.hidden; })[0];
+var vis = ["markets", "crypto", "fx", "news", "forecast", "about"].filter(function (k) { var el = $("view-" + k); return el && !el.hidden; })[0];
 var target = null;
 if (vis === "news") target = $("newsQ");
 else if (vis === "crypto") target = $("searchInput");
+else if (vis === "forecast") target = $("fcGridFilter");
 else if (vis === "markets") { target = $("mktSearch"); if (target && $("dirBody") && $("dirBody").hidden) { var dt2 = $("dirToggle"); if (dt2) dt2.click(); } }
 if (target) { e.preventDefault(); target.focus(); target.select && target.select(); }
 }
