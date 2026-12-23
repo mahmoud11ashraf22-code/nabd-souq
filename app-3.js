@@ -1506,8 +1506,16 @@ if (c) nameEl.textContent = c[1] + " · " + c[2];
 var pr = $("fcHeroPrice"), callEl = $("fcHeroCall"), meta = $("fcHeroMeta"), hz = $("fcHeroHz"), chips = $("fcHeroChips");
 if (chips && !chips.dataset.done) {
 chips.dataset.done = "1";
-chips.innerHTML = COINS.slice(0, 8).map(function (z) {
-return '<button type="button" data-hero="' + z[0] + '" aria-pressed="' + (z[0] === heroSel) + '">' + (arOf(z[0]) || z[1]) + "</button>";
+var _wat = [];
+try { var _w = JSON.parse(localStorage.getItem("nabd.watch.v1") || "[]"); if (Array.isArray(_w)) _wat = _w.filter(function (x) { return typeof x === "string"; }); } catch (e) {}
+var _heroIds = COINS.slice(0, 8).map(function (z) { return z[0]; });
+_wat.forEach(function (id) { if (_heroIds.indexOf(id) < 0) _heroIds.push(id); });
+if (heroSel && _heroIds.indexOf(heroSel) < 0) _heroIds.push(heroSel);
+chips.innerHTML = _heroIds.map(function (id) {
+var z = null;
+COINS.forEach(function (q) { if (q[0] === id) z = q; });
+if (!z) return "";
+return '<button type="button" data-hero="' + z[0] + '" aria-pressed="' + (z[0] === heroSel) + '">' + (_wat.indexOf(z[0]) >= 0 ? "\u2605 " : "") + (arOf(z[0]) || z[1]) + "</button>";
 }).join("");
 chips.addEventListener("click", function (e) {
 var b = e.target.closest ? e.target.closest("[data-hero]") : null;
