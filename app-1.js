@@ -201,7 +201,7 @@ return fetch(url, {signal: ctrl.signal, headers: {"accept": "application/json"}}
 .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
 .finally(function(){ clearTimeout(timer); });
 }
-var EGP_KEY = "nabd.usdegp.v1", EGP_MODE_KEY = "nabd.egpmode.v1", egpRate = null, egpRateFailed = false;
+var EGP_KEY = "nabd.usdegp.v1", EGP_MODE_KEY = "nabd.egpmode.v1", egpRate = null, egpRateFailed = false, egpRateSrc = "";
 function applyEgpUi() {
 var th = document.querySelector('thead th[data-sort="price"]');
 if (th) th.textContent = state.egpMode ? "السعر (ج.م / دولار)" : "السعر (USD)";
@@ -210,7 +210,7 @@ if (!note) return;
 if (!state.egpMode) { note.hidden = true; return; }
 note.hidden = false;
 note.textContent = egpRate
-? "الأسعار بالجنيه محوّلة حسابيًا من سعر الدولار المرجعي المستخدم في تبويب «العملات» (1 دولار = " + Number(egpRate).toFixed(2) + " ج.م). ده تحويل حسابي، مش سعر بنك ولا صرافة. سعر الدولار الأصلي ظاهر تحت سعر الجنيه في الكارت وفي عمود السعر، وعمودَي القيمة السوقية وحجم التداول فاضلين بالدولار زي ما هما."
+? "الأسعار بالجنيه محوّلة حسابيًا من سعر الدولار المرجعي المستخدم في تبويب «العملات» (1 دولار = " + Number(egpRate).toFixed(2) + " ج.م" + (egpRateSrc ? "، مصدره " + egpRateSrc : "") + "). ده تحويل حسابي، مش سعر بنك ولا صرافة. سعر الدولار الأصلي ظاهر تحت سعر الجنيه في الكارت وفي عمود السعر، وعمودَي القيمة السوقية وحجم التداول فاضلين بالدولار زي ما هما."
 : (egpRateFailed ? "مش قادر أجيب سعر الدولار المرجعي دلوقتي (مصدر سعر الصرف مش رادّ)، فالأرقام بالدولار. جرّب تحديث الصفحة بعد شوية." : "سعر الدولار المرجعي لسه ما وصلش، فالأرقام لسه بالدولار لحد ما يجي.");
 }
 function fmtEgp(v) {
@@ -218,26 +218,34 @@ if (v == null || isNaN(v)) return "—";
 var n = v >= 1000 ? 0 : (v >= 10 ? 2 : 4);
 return "ج.م " + Number(v).toLocaleString("en-US", { minimumFractionDigits: n, maximumFractionDigits: n });
 }
+function egpSetRate(r, src) {
+egpRate = r;
+window.__egpRate = r;
+egpRateFailed = false;
+egpRateSrc = src || "";
+try { localStorage.setItem(EGP_KEY, JSON.stringify({ rate: r, at: Date.now(), src: egpRateSrc })); } catch (e) {}
+try { render(); } catch (e) {}
+}
+function egpRateFail() { egpRateFailed = true; try { applyEgpUi(); } catch (e) {} }
 function loadEgpRate() {
 try {
 var o = JSON.parse(localStorage.getItem(EGP_KEY) || "null");
-if (o && o.rate > 0 && (Date.now() - (o.at || 0)) < 86400000) { egpRate = o.rate; window.__egpRate = o.rate; return; }
+if (o && o.rate > 0 && (Date.now() - (o.at || 0)) < 86400000) { egpRate = o.rate; window.__egpRate = o.rate; egpRateSrc = o.src || ""; return; }
 } catch (e) {}
 try {
 fetchJSON("https://open.er-api.com/v6/latest/USD", 9000).then(function (j) {
 var r = j && j.rates && j.rates.EGP;
-if (r > 0) {
-egpRate = r;
-window.__egpRate = r;
-egpRateFailed = false;
-try { localStorage.setItem(EGP_KEY, JSON.stringify({ rate: r, at: Date.now() })); } catch (e) {}
-try { render(); } catch (e) {}
-} else {
-egpRateFailed = true;
-try { applyEgpUi(); } catch (e) {}
-}
-}).catch(function () { egpRateFailed = true; try { applyEgpUi(); } catch (e) {} });
-} catch (e) {}
+if (!(r > 0)) throw new Error("no egp");
+egpSetRate(r, "open.er-api.com");
+}).catch(function () {
+/* same fallback source the currencies tab uses, so the two tabs never disagree */
+return fetchJSON("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json", 9000).then(function (j) {
+var r = j && j.usd && j.usd.egp;
+if (!(r > 0)) throw new Error("no egp");
+egpSetRate(r, "currency-api");
+});
+}).catch(egpRateFail);
+} catch (e) { egpRateFail(); }
 }
 loadEgpRate();
 function fromCoinGecko(){
