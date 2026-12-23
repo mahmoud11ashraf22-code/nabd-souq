@@ -822,6 +822,7 @@ var was = pc === "up" ? "كان صاعد" : (pc === "down" ? "كان هابط" :
 var ago = fcAgo(prevAt(c[0]));
 return '<span class="fc-new">اتغيّرت · ' + was + (ago ? " · " + ago : "") + "</span>";
 })() + "</div>" +
+(a.sigSince ? '<div class="fc-since">الإشارة قائمة من ' + fcDateShort(a.sigSince) + (a.sigDays ? " · " + a.sigDays + " يوم" : "") + "</div>" : "") +
 hzRows(a) +
 sparkHTML +
 '<div class="fc-bar"><i style="left:' + pct.toFixed(1) + '%"></i></div>' +
