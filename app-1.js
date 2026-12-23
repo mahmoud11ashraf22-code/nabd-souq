@@ -489,8 +489,25 @@ if (!list.length){
 var emptyMsg = state.filter === "favs"
 ? "مفيش عملات في متابعتك — دوس ☆ على أي عملة تضيفها، أو نجمة في تبويب «تنبؤ»."
 : "مفيش عملة مطابقة للبحث — جرّب الاسم بالعربي أو الإنجليزي أو الكود (BTC).";
-body.innerHTML = '<tr><td colspan="8" class="muted" style="padding:26px;text-align:center">' + emptyMsg + '</td></tr>';
-cards.innerHTML = '<div class="card muted">' + emptyMsg + '</div>';
+var emptyBtn = state.filter === "favs"
+? ' <button type="button" class="newsclear" data-cf="all" style="margin-inline-start:8px">كل العملات</button>'
+: ' <button type="button" class="newsclear" data-cf="clear" style="margin-inline-start:8px">امسح البحث</button>';
+body.innerHTML = '<tr><td colspan="8" class="muted" style="padding:26px;text-align:center">' + emptyMsg + emptyBtn + '</td></tr>';
+cards.innerHTML = '<div class="card muted">' + emptyMsg + emptyBtn + '</div>';
+Array.prototype.forEach.call(document.querySelectorAll("[data-cf]"), function (b) {
+b.addEventListener("click", function () {
+var what = b.getAttribute("data-cf");
+if (what === "all") {
+state.filter = "all"; state.query = ""; state.q = "";
+var si = $("searchInput"); if (si) si.value = "";
+["All","Gainers","Losers","W7","Favs"].forEach(function (k) { var el = $("chip" + k); if (el) el.setAttribute("aria-pressed", String(k === "All")); });
+} else {
+state.query = ""; state.q = "";
+var si2 = $("searchInput"); if (si2) { si2.value = ""; try { si2.focus(); } catch (x) {} }
+}
+render();
+});
+});
 return;
 }
 var html = "";
