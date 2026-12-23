@@ -1538,19 +1538,17 @@ meta.textContent = "التوقع الأساسي خلال 7 أيام — " + acc 
 try { window.__homePulse && window.__homePulse(); } catch (e) {}
 var best = null, above = 0, rated = 0;
 COINS.forEach(function (z) {
-var v = coinCacheGet(z[0]);
-if (!v || !v.hs) return;
-var h7 = v.hs.filter(function (q) { return q.h === 7; })[0];
-if (!h7 || h7.rate == null) return;
+var h7 = fcRated7(coinCacheGet(z[0]));
+if (!h7) return;
 rated++;
 if (h7.rate >= 0.6) above++;
-if (!best || h7.rate > best.r) best = { r: h7.rate, n: z[1] };
+if (!best || h7.rate > best.r) best = { r: h7.rate, n: z[1], cases: h7.n, id: z[0] };
 });
 var bestEl = $("fcHeroBest");
 if (bestEl) {
 bestEl.innerHTML = best
-? "أعلى نسبة نجاح تاريخية (7 أيام): <b>" + best.n + " " + Math.round(best.r * 100) + "%</b> · <b>" + above + "</b> من " + rated + " عملة فوق 60%"
-: "";
+? "أعلى نسبة نجاح تاريخية (7 أيام): <b>" + (arOf(best.id) || best.n) + " <bdi dir=\"ltr\">" + Math.round(best.r * 100) + "%</bdi></b> · " + best.cases + " حالة · <b>" + above + "</b> من " + rated + " عملات فوق 60% (بحالات 15 على الأقل)"
+: "مفيش عملة عندها 15 حالة على الأقل — مفيش نسبة نجاح تاريخية موثوقة";
 }
 hz.innerHTML = a.hs.map(function (x) {
 var l2 = x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي");
@@ -1748,13 +1746,16 @@ if (cache.list[k] && cache.list[k].c && cache.list[k].c[0] === id && cache.list[
 } catch (e) {}
 return null;
 }
+function fcRated7(v) {
+var h7 = (v && v.hs) ? v.hs.filter(function (q) { return q.h === 7; })[0] : null;
+return (h7 && h7.rate != null && h7.n >= 15) ? h7 : null;
+}
 function fcBreadth() {
 var above = 0, rated = 0;
 try {
 COINS.forEach(function (c) {
-var v = fcVal(c[0]); if (!v || !v.hs) return;
-var h7 = v.hs.filter(function (q) { return q.h === 7; })[0];
-if (!h7 || h7.rate == null) return;
+var h7 = fcRated7(fcVal(c[0]));
+if (!h7) return;
 rated++;
 if (h7.rate >= 0.6) above++;
 });
@@ -1772,7 +1773,7 @@ cand.sort(function (a, b) { return b.r.rate - a.r.rate; });
 var t = cand[0];
 var br = fcBreadth();
 txt.innerHTML = "أقوى إشارة النهاردة: <b>" + (arOf(t.r.c[0]) || t.r.c[1]) + "</b> " + (arOf(t.r.c[0]) ? '<span style="font-size:11.5px;color:#8ba0bd">' + t.r.c[1] + "</span> " : "") + t.dir + ' · نجاح تاريخي <bdi dir="ltr">' + Math.round(t.r.rate * 100) + "%</bdi> على " + t.r.cases + " حالة" + (fcWin(t.r) ? " (" + fcWin(t.r) + ")" : "") +
-(br.rated >= 3 ? " · <b>" + br.above + "</b> من " + br.rated + " عملة نسبة نجاحها التاريخية فوق 60%" : "");
+(br.rated >= 3 ? " · <b>" + br.above + "</b> من " + br.rated + " عملات نسبة نجاحها التاريخية فوق 60% (بحالات 15+)" : "");
 el.style.display = "flex";
 }
 var __tsAt = 0;
@@ -1833,7 +1834,7 @@ rows.forEach(function (r) {
 if (r.a.call === "up") up++; else if (r.a.call === "down") down++; else flat++;
 if (r.a.trend != null) { tSum += r.a.trend; tN++; if (!best || r.a.trend > best.a.trend) best = r; if (!worst || r.a.trend < worst.a.trend) worst = r; }
 var h7 = r.a.hs ? r.a.hs.filter(function (q) { return q.h === 7; })[0] : null;
-if (h7 && h7.rate != null && h7.n) { wSum += h7.w; wN += h7.n; if (h7.rate >= 0.6) strong++; }
+if (h7 && h7.rate != null && h7.n) { wSum += h7.w; wN += h7.n; if (h7.n >= 15 && h7.rate >= 0.6) strong++; }
 });
 var n = rows.length;
 var avgT = tN ? Math.round(tSum / tN) : null;
@@ -1854,7 +1855,7 @@ box3("صاعد خلال 7 أيام", up, "#4be3a4") + box3("عرضي", flat, "#f
 '<i style="width:' + pctUp + '%;background:#4be3a4"></i><i style="width:' + pctFlat + '%;background:#ffdd85"></i><i style="width:' + Math.max(0, 100 - pctUp - pctFlat) + '%;background:#ff9aa5"></i></div>' +
 '<div class="mrow"><span class="k">متوسط توافق المؤشرات</span><span class="v"><span class="sent ' + (avgT != null && avgT >= 65 ? "pos" : (avgT != null && avgT >= 45 ? "neu" : "neg")) + '">' + (avgT == null ? "—" : avgT + "/100") + "</span> " + tWord + "</span></div>" +
 '<div class="mrow"><span class="k">متوسط نسبة النجاح التاريخية (7 أيام)</span><span class="v">' + (avgW == null ? "—" : avgW + "%") + ' <small style="color:#7f93b0">(' + wN + ' حالة)</small></span></div>' +
-'<div class="mrow"><span class="k">أسواق بنسبة نجاح تاريخية 60% أو أكتر</span><span class="v">' + strong + " من " + n + "</span></div>" +
+'<div class="mrow"><span class="k">أسواق بنسبة نجاح تاريخية 60% أو أكتر (بحالات 15+)</span><span class="v">' + strong + " من " + n + "</span></div>" +
 '<div class="mrow"><span class="k">إشارتها اتغيرت من آخر حساب</span><span class="v">' + (function () {
 var chg = window.__changedNow || [];
 if (!window.__prevKnown) return "أول حساب — مفيش مقارنة";
@@ -2540,7 +2541,7 @@ var acc = (btc && btc.rate != null) ? "نجاح تاريخي " + Math.round(btc.
 var head = btc ? ("Bitcoin " + lb + (acc ? " · " + acc : "")) : "";
 box.innerHTML = '<div class="hp-text"><div class="hp-row">' + (head || "افتح التوقعات عشان تشوف نبض النهاردة") + "</div>" +
 (topSig ? '<div class="hp-sub">أقوى إشارة النهاردة: <b>' + topSig.n + " " + (topSig.call === "up" ? "صاعد" : (topSig.call === "down" ? "هابط" : "عرضي")) + " " + Math.round(topSig.r * 100) + "%</b> نجاح تاريخي · " + topSig.cases + " حالة</div>" : "") +
-(rated ? '<div class="hp-sub"><b>' + above + "</b> من " + rated + " عملة نسبة نجاحها التاريخية فوق 60%</div>" : "") +
+(rated ? '<div class="hp-sub"><b>' + above + "</b> من " + rated + " عملات نسبة نجاحها التاريخية فوق 60% (بحالات 15+)</div>" : "") +
 '</div><div class="hp-go"><button type="button" class="fc-help primary" id="hpGo">افتح تبويب التوقعات ›</button>' +
 '<button type="button" class="fc-help" id="hpCopy" style="margin-inline-start:6px">انسخ نبض النهاردة</button></div>';
 wrap.hidden = false;
@@ -2554,7 +2555,7 @@ if (cp) cp.addEventListener("click", function () {
 var lines = ["نبض السوق — نبض النهاردة (بتوقيت مصر " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + ")"];
 if (head) lines.push(head.replace(/\s+/g, " "));
 if (topSig) lines.push("أقوى إشارة النهاردة: " + topSig.n + " " + (topSig.call === "up" ? "صاعد" : (topSig.call === "down" ? "هابط" : "عرضي")) + " " + Math.round(topSig.r * 100) + "% نجاح تاريخي · " + topSig.cases + " حالة");
-if (rated) lines.push(above + " من " + rated + " عملة نسبة نجاحها التاريخية فوق 60%");
+if (rated) lines.push(above + " من " + rated + " عملات نسبة نجاحها التاريخية فوق 60% (بحالات 15+)");
 lines.push("دي نسب نجاح تاريخية على عينة، مش توصية شراء أو بيع.");
 lines.push("https://mahmoud11ashraf22-code.github.io/nabd-souq/#forecast");
 var txt = lines.join("\n");
