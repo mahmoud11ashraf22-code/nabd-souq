@@ -616,6 +616,54 @@ b.textContent = "اتنزّل ✓";
 setTimeout(function(){ b.textContent = "نزّل CSV"; }, 2500);
 } catch (e) {}
 });
+var sumBtn = document.createElement("button");
+sumBtn.type = "button"; sumBtn.className = "chip"; sumBtn.id = "cryptoSummary"; sumBtn.textContent = "انسخ ملخص";
+sumBtn.setAttribute("aria-label", "انسخ ملخص سوق العملات الرقمية كلام جاهز تنشره");
+chips.appendChild(sumBtn);
+function copyText(txt, okMsg){
+function done(ok){ toast(ok ? okMsg : "المتصفح رفض النسخ — حدّد النص وانسخه يدوي."); }
+try {
+if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ done(false); }); return; }
+} catch (e) {}
+try {
+var ta = document.createElement("textarea"); ta.value = txt;
+ta.style.position = "fixed"; ta.style.opacity = "0"; ta.style.top = "-1000px";
+document.body.appendChild(ta); ta.select();
+var ok = document.execCommand("copy"); ta.remove(); done(!!ok);
+} catch (e) { done(false); }
+}
+function marketSummary(){
+var all = (state && state.coins) ? state.coins : [];
+var arr = all.filter(function(c){ return c && c.chg24 != null && isFinite(c.chg24); });
+if (!arr.length) return null;
+var up = 0, dn = 0, sum = 0;
+arr.forEach(function(c){ if (c.chg24 > 0) up++; else if (c.chg24 < 0) dn++; sum += c.chg24; });
+var avg = sum / arr.length;
+var sorted = arr.slice().sort(function(a, b){ return b.chg24 - a.chg24; });
+var top = sorted.filter(function(c){ return c.chg24 > 0; }).slice(0, 3);
+var bot = sorted.filter(function(c){ return c.chg24 < 0; }).slice(-3).reverse();
+function nm(c){ return (c.symbol ? String(c.symbol).toUpperCase() : (c.name || "")) + " " + pct(c.chg24); }
+var d = new Date();
+var dayTxt = d.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" });
+var timeTxt = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+var lines = [];
+lines.push("نبض السوق — " + dayTxt + " · " + timeTxt);
+lines.push("من " + arr.length + " عملة محمّلة في الصفحة: صاعدين " + up + " · نازلين " + dn + " · متوسط التغيّر " + pct(avg));
+if (top.length) lines.push("أعلى صاعدين: " + top.map(nm).join(" · "));
+if (bot.length) lines.push("أعلى نازلين: " + bot.map(nm).join(" · "));
+var btc = arr.filter(function(c){ return String(c.symbol).toUpperCase() === "BTC"; })[0];
+if (btc && btc.price != null) {
+var egp = (egpRate ? " (حوالي ج.م " + Number(btc.price * egpRate).toLocaleString("en-US", { maximumFractionDigits: 0 }) + " بتحويل حسابي)" : "");
+lines.push("بيتكوين: " + fmtPrice(btc.price) + egp);
+}
+lines.push("المصدر: " + (state.source || "CoinGecko") + " · التفاصيل: https://mahmoud11ashraf22-code.github.io/nabd-souq/#crypto");
+return lines.join("\n");
+}
+sumBtn.addEventListener("click", function(){
+var txt = marketSummary();
+if (!txt) { toast("لسه الأسعار ما وصلتش — جرّب بعد ثانية."); return; }
+copyText(txt, "الملخص اتنسخ — الصقه في واتساب أو تليجرام");
+});
 })();
 $("searchInput").addEventListener("input", function(e){ state.query = e.target.value; render(); });
 var CHIPS = ["All","Gainers","Losers","W7","Favs"];
