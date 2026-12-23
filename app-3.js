@@ -1835,9 +1835,8 @@ var best = null, worst = null;
 rows.forEach(function (r) {
 if (r.a.call === "up") up++; else if (r.a.call === "down") down++; else flat++;
 if (r.a.trend != null) { tSum += r.a.trend; tN++; if (!best || r.a.trend > best.a.trend) best = r; if (!worst || r.a.trend < worst.a.trend) worst = r; }
-var h7 = r.a.hs ? r.a.hs.filter(function (q) { return q.h === 7; })[0] : null;
-if (h7 && h7.rate != null && h7.n) { wSum += h7.w; wN += h7.n; }
 var h7r = fcRated7(r.a);
+if (h7r) { wSum += h7r.w; wN += h7r.n; }
 if (h7r && h7r.rate >= 0.6) strong++;
 });
 var n = rows.length;
@@ -1860,7 +1859,7 @@ box3("صاعد خلال 7 أيام", up, "#4be3a4") + box3("عرضي", flat, "#f
 '<div style="display:flex;height:9px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.06);margin-bottom:12px">' +
 '<i style="width:' + pctUp + '%;background:#4be3a4"></i><i style="width:' + pctFlat + '%;background:#ffdd85"></i><i style="width:' + Math.max(0, 100 - pctUp - pctFlat) + '%;background:#ff9aa5"></i></div>' +
 '<div class="mrow"><span class="k">متوسط توافق المؤشرات</span><span class="v"><span class="sent ' + (avgT != null && avgT >= 65 ? "pos" : (avgT != null && avgT >= 45 ? "neu" : "neg")) + '">' + (avgT == null ? "—" : avgT + "/100") + "</span> " + tWord + "</span></div>" +
-'<div class="mrow"><span class="k">متوسط نسبة النجاح التاريخية (7 أيام)</span><span class="v">' + (avgW == null ? "—" : avgW + "%") + ' <small style="color:#7f93b0">(' + wN + ' حالة)</small></span></div>' +
+'<div class="mrow"><span class="k">متوسط نسبة النجاح التاريخية (7 أيام، صاعد/هابط، 15+ حالة)</span><span class="v">' + (avgW == null ? "—" : avgW + "%") + ' <small style="color:#7f93b0">(' + wN + ' حالة)</small></span></div>' +
 '<div class="mrow"><span class="k">أسواق بنسبة نجاح تاريخية 60% أو أكتر (صاعد/هابط، بحالات 15+)</span><span class="v">' + strong + " من " + ratedN + "</span></div>" +
 '<div class="mrow"><span class="k">إشارتها اتغيرت من آخر حساب</span><span class="v">' + (function () {
 var chg = window.__changedNow || [];
