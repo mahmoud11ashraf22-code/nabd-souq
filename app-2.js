@@ -1132,6 +1132,15 @@ var get = function (t) { for (var i = 0; i < p.length; i++) if (p[i].type === t)
 return get("day") + " " + AR_MONTHS[Number(get("month")) - 1] + " " + get("year") + " — " + get("hour") + ":" + get("minute") + " بتوقيت القاهرة";
 }
 var FX_MAIN = [["USD","دولار أمريكي"],["EUR","يورو"],["GBP","جنيه إسترليني"],["SAR","ريال سعودي"],["AED","درهم إماراتي"],["KWD","دينار كويتي"],["QAR","ريال قطري"],["OMR","ريال عماني"],["JOD","دينار أردني"],["TRY","ليرة تركية"],["CNY","يوان صيني"],["JPY","ين ياباني"]];
+var FX_Q = "";
+function fxHit(name, codes) {
+var raw = String(FX_Q || "").toLowerCase().trim();
+if (!raw) return true;
+var q = normAr(raw);
+if (q && normAr(name).indexOf(q) >= 0) return true;
+for (var i = 0; i < codes.length; i++) { if (String(codes[i] || "").toLowerCase().indexOf(raw) >= 0) return true; }
+return false;
+}
 var FX_PAIRS = [["EUR","USD","يورو / دولار"],["GBP","USD","جنيه إسترليني / دولار"],["USD","JPY","دولار / ين"],["USD","CHF","دولار / فرنك سويسري"],["USD","CNY","دولار / يوان"],["USD","TRY","دولار / ليرة"],["USD","SAR","دولار / ريال سعودي"],["USD","AED","دولار / درهم"]];
 function fxNum(v) {
 if (v == null || isNaN(v)) return "—";
@@ -1156,6 +1165,19 @@ if (!b) return;
 e.preventDefault(); e.stopPropagation();
 fxFavToggle(b.getAttribute("data-fx"));
 });
+document.addEventListener("input", function (e) {
+if (!e.target || e.target.id !== "fxQ") return;
+FX_Q = e.target.value || "";
+fxRender();
+});
+document.addEventListener("click", function (e) {
+var c = e.target && e.target.closest ? e.target.closest("[data-fxclear]") : null;
+if (!c) return;
+e.preventDefault();
+FX_Q = "";
+var qi = $("fxQ"); if (qi) { qi.value = ""; try { qi.focus(); } catch (x) {} }
+fxRender();
+});
 function fxAmtNum() {
 var el = $("fxAmt"); if (!el) return NaN;
 var v = String(el.value || "")
@@ -1179,6 +1201,7 @@ if (ia < 0) return 1;
 if (ib < 0) return -1;
 return ia - ib;
 });
+if (FX_Q) ordered = ordered.filter(function (x) { return fxHit(x[1], [x[0]]); });
 var t1 = "";
 var seenFav = false, seenRest = false;
 ordered.forEach(function (x) {
@@ -1194,12 +1217,16 @@ t1 += "<tr><td>" + '<button class="fxstar" type="button" data-fx="' + x[0] + '" 
 '</td><td class="ltrnum">' + fxNum(per(x[0])) +
 '</td><td class="ltrnum muted" style="font-size:12.5px">' + (FX[x[0]] != null ? fxNum(FX[x[0]]) : "—") + "</td></tr>";
 });
-var t2 = FX_PAIRS.map(function (p) {
+if (!ordered.length) t1 = '<tr><td colspan="4" class="muted" style="padding:22px;text-align:center">مفيش عملة بالاسم أو الكود ده <button type="button" class="newsclear" data-fxclear="1" style="margin-inline-start:8px">امسح البحث</button></td></tr>';
+var pairs = FX_Q ? FX_PAIRS.filter(function (p) { return fxHit(p[2], [p[0], p[1], p[0] + "/" + p[1]]); }) : FX_PAIRS;
+var t2 = pairs.map(function (p) {
 return "<tr><td>" + esc(p[2]) + '</td><td class="ltrnum">' + fxNum(cross(p[0], p[1])) + "</td></tr>";
 }).join("");
 box.innerHTML = '<div class="qwrap"><table class="qtab"><thead><tr><th>العملة</th><th>الكود</th><th>جنيه مصري لكل وحدة</th><th>1 دولار =</th></tr></thead><tbody>' + t1 + "</tbody></table></div>" +
-'<h4 style="margin:18px 0 6px;font-size:13.5px;color:#9fe0ff">العملات الرئيسية</h4>' +
-'<div class="qwrap"><table class="qtab"><thead><tr><th>الزوج</th><th>السعر</th></tr></thead><tbody>' + t2 + "</tbody></table></div>";
+(pairs.length ? '<h4 style="margin:18px 0 6px;font-size:13.5px;color:#9fe0ff">العملات الرئيسية</h4>' +
+'<div class="qwrap"><table class="qtab"><thead><tr><th>الزوج</th><th>السعر</th></tr></thead><tbody>' + t2 + "</tbody></table></div>" : "");
+var qcnt = $("fxQCount");
+if (qcnt) qcnt.textContent = FX_Q ? (ordered.length ? (ordered.length + " من " + FX_MAIN.length + " عملة") : "مفيش نتيجة") : "";
 $("fxStamp").textContent = "المصدر: " + FX_SRC + " • آخر تحديث للسعر عند المصدر: " + fxWhenLabel(FX_WHEN);
 fxSelects(); fxConvert();
 $("fxNote").textContent = "الجدول مبني على مصدر واحد أساسه الدولار، فالأزواج المتقاطعة زي يورو/دولار محسوبة من نفس الجدول مش من سوق تداول. الدولار = " + fxNum(FX.EGP) + " جنيه حسب هذا المصدر، والرقم مرجعي يومي مش سعر بنك.";
@@ -1405,6 +1432,7 @@ var target = null;
 if (vis === "news") target = $("newsQ");
 else if (vis === "crypto") target = $("searchInput");
 else if (vis === "forecast") target = $("fcGridFilter");
+else if (vis === "fx") target = $("fxQ");
 else if (vis === "markets") { target = $("mktSearch"); if (target && $("dirBody") && $("dirBody").hidden) { var dt2 = $("dirToggle"); if (dt2) dt2.click(); } }
 if (target) { e.preventDefault(); target.focus(); target.select && target.select(); }
 }
