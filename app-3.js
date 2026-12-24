@@ -2584,6 +2584,7 @@ else { cp.textContent = "المتصفح مش بيسمح بالنسخ"; setTimeou
 }
 try { window.__homePulse = renderHomePulse; } catch (e) {}
 window.__fcStart = function () { load(false); };
+window.__fcStartReal = function () { load(false); };
 try { window.__homePulse && window.__homePulse(); } catch (e) {}
 (function () {
 function wantId() {
