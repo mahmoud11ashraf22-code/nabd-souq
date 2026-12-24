@@ -750,9 +750,33 @@ e.preventDefault(); toggle(e.target.getAttribute("data-id"));
 }
 });
 document.addEventListener("visibilitychange", function(){
+if (!AUTO_ON) return;
 if (cryptoStarted && !document.hidden && state.lastAt && (Date.now() - state.lastAt > REFRESH_MS)) load({silent:true});
 });
-setInterval(function(){ if (cryptoStarted && !document.hidden && !state.demo) load({silent:true}); }, REFRESH_MS);
+setInterval(function(){ if (!AUTO_ON) return; if (cryptoStarted && !document.hidden && !state.demo) load({silent:true}); }, REFRESH_MS);
+var AUTO_KEY = "nabd.auto.v1";
+var AUTO_ON = (function () { try { return localStorage.getItem(AUTO_KEY) !== "0"; } catch (e) { return true; } })();
+function applyAutoUI() {
+var b = $("autoToggle"), n = $("autoNow");
+if (b) { b.setAttribute("aria-pressed", String(AUTO_ON)); b.textContent = AUTO_ON ? "تحديث تلقائي: شغال" : "تحديث تلقائي: موقوف"; }
+if (n) n.style.display = AUTO_ON ? "none" : "";
+}
+(function () {
+var b = $("autoToggle");
+if (b) b.addEventListener("click", function () {
+AUTO_ON = !AUTO_ON;
+try { localStorage.setItem(AUTO_KEY, AUTO_ON ? "1" : "0"); } catch (e) {}
+applyAutoUI();
+toast(AUTO_ON ? "رجع التحديث التلقائي — كل 60 ثانية" : "وقفت التحديث التلقائي — الأسعار ثابتة لحد ما تدوس «حدّث الآن»");
+});
+var n = $("autoNow");
+if (n) n.addEventListener("click", function () {
+n.disabled = true; n.textContent = "جارٍ التحديث…";
+load({ silent: true });
+setTimeout(function () { n.disabled = false; n.textContent = "حدّث الآن"; }, 1200);
+});
+applyAutoUI();
+})();
 function cryptoStart(){
 if (cryptoStarted) return;
 cryptoStarted = true;
