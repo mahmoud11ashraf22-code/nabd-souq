@@ -174,6 +174,12 @@ var dot = $("freshDot");
 freshKind = kind;
 dot.className = "dot" + (kind === "demo" ? " demo" : (kind === "stale" ? " stale" : ""));
 $("freshText").textContent = text;
+var foot = $("cryptoFoot");
+if (foot) {
+var src = state && state.source ? state.source : "CoinGecko";
+var extra = (typeof AUTO_ON !== "undefined" && !AUTO_ON) ? " · التحديث التلقائي موقوف" : "";
+foot.textContent = "المصدر: " + src + " · " + text + extra + " · سعر الجنيه تحويل حسابي بسعر مرجعي يومي، مش سعر بنك.";
+}
 }
 function freshnessAge(){
 try {
@@ -767,6 +773,7 @@ if (b) b.addEventListener("click", function () {
 AUTO_ON = !AUTO_ON;
 try { localStorage.setItem(AUTO_KEY, AUTO_ON ? "1" : "0"); } catch (e) {}
 applyAutoUI();
+try { if (typeof freshKind !== "undefined" && freshKind) setFreshness(freshKind, $("freshText").textContent); } catch (e) {}
 toast(AUTO_ON ? "رجع التحديث التلقائي — كل 60 ثانية" : "وقفت التحديث التلقائي — الأسعار ثابتة لحد ما تدوس «حدّث الآن»");
 });
 var n = $("autoNow");
