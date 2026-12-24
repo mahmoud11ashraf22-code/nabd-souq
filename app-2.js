@@ -908,13 +908,41 @@ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.wr
 else say("مقدرناش ننسخ اللينك");
 }, true);
 })();
+var NEWS_SNAP_KEY = "nabd.newssnap.v1";
+var NEWS_SAVED_AT = null;
+function newsSnapSave(groups) {
+try {
+var slim = groups.map(function (g) {
+return { name: g.f.name, g: g.f.g, items: (g.items || []).slice(0, 12).map(function (it) { return { title: it.title, link: it.link, pubDate: it.pubDate }; }) };
+});
+localStorage.setItem(NEWS_SNAP_KEY, JSON.stringify({ at: Date.now(), groups: slim }));
+} catch (e) {}
+}
+function newsSnapLoad() {
+try {
+var o = JSON.parse(localStorage.getItem(NEWS_SNAP_KEY) || "null");
+if (!o || !o.at || !o.groups || !o.groups.length) return null;
+if (Date.now() - o.at > 6 * 3600 * 1000) return null;
+return o;
+} catch (e) { return null; }
+}
 function loadNews() {
 var box = $("newsList");
 if (!box) return;
 if (NEWS) { renderNewsList(); return; }
 if (newsBusy) return;
 newsBusy = true;
-box.innerHTML = '<p class="note">جارٍ تحميل العناوين…</p>';
+if (!NEWS) {
+var nsnap = newsSnapLoad();
+if (nsnap) {
+NEWS_SAVED_AT = nsnap.at;
+NEWS = nsnap.groups.map(function (g) { return { f: { name: g.name, g: g.g || "عربي" }, items: g.items || [] }; });
+try { renderNewsList(); } catch (e) {}
+var st0 = $("newsStamp");
+if (st0) st0.textContent = "عناوين محفوظة من " + new Date(nsnap.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " — بحدّثها دلوقتي";
+}
+}
+if (!NEWS) box.innerHTML = '<p class="note">جارٍ تحميل العناوين…</p>';
 Promise.all(FEEDS.map(function (f) {
 var u = "https://api.rss2json.com/v1/api.json?count=" + (f.n || 5) + "&rss_url=" + encodeURIComponent(f.url);
 return fetch(u).then(function (r) { return r.json(); }).then(function (j) {
@@ -924,12 +952,19 @@ return { f: f, items: (j && j.items) || [] };
 newsBusy = false;
 var ok = groups.filter(function (g) { return g.items.length; });
 if (!ok.length) {
+if (NEWS_SAVED_AT) {
+var st1 = $("newsStamp");
+if (st1) st1.textContent = "تعذّر التحديث — دي عناوين محفوظة من " + new Date(NEWS_SAVED_AT).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+return;
+}
 box.innerHTML = '<p class="note">تعذّر تحميل العناوين من المصادر الآن. جرّب تحديث الصفحة، أو افتح المصادر الرسمية تحت.</p>';
 NEWS_STAMP_AT = Date.now(); NEWS_STAMP_OK = 0; NEWS_STAMP_TOTAL = FEEDS.length;
 newsStampTick();
 return;
 }
 NEWS = ok;
+NEWS_SAVED_AT = null;
+newsSnapSave(ok);
 try {
 window.__newsFor = function (terms, cap) {
 if (!NEWS) return null;
