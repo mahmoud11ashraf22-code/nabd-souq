@@ -159,6 +159,7 @@ border:0;background:transparent;color:var(--text);font-family:inherit;font-size:
 outline:none;width:100%;min-width:0;
 }
 .search input::placeholder{color:#7b8fae}
+.nw-abs{font-size:11px;color:#7f93b0;direction:ltr;font-variant-numeric:tabular-nums}
 .chip{
 border:1px solid var(--line-strong);background:rgba(14,27,49,.7);color:#cfe3ff;
 border-radius:999px;padding:8px 13px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
@@ -1162,7 +1163,7 @@ details.panel[open]{padding-bottom:6px}
 <button class="back" id="newsRefresh" type="button" style="font-size:13px;margin-bottom:12px">تحديث العناوين</button>
 <div id="newsList" aria-live="polite"><p class="note">جارٍ تحميل العناوين…</p></div>
 </div>
-<p class="note">العناوين بتتحمّل من RSS الخاص بكل مصدر عبر rss2json، وكل عنوان بيفتح عند مصدره. دي أخبار عامة واقتصادية، مش إفصاحات بورصة، ومفيش تعديل على نصها. التصنيف (إيجابي/سلبي/محايد) آلي بكلمات مفتاحية في العنوان وسبب التصنيف مكتوب جنبه — مش تحليل ولا توصية. ولو العنوان مفيهوش كلمات دالة، مفيش تصنيف خالص — بنسيب العنوان من غير لافتة.</p>
+<p class="note">العناوين بتتحمّل من RSS الخاص بكل مصدر عبر rss2json، وكل عنوان بيفتح عند مصدره. دي أخبار عامة واقتصادية، مش إفصاحات بورصة، ومفيش تعديل على نصها. التصنيف (إيجابي/سلبي/محايد) آلي بكلمات مفتاحية في العنوان وسبب التصنيف مكتوب جنبه — مش تحليل ولا توصية. ولو العنوان مفيهوش كلمات دالة، مفيش تصنيف خالص — بنسيب العنوان من غير لافتة. والوقت المكتوب جنب كل عنوان هو وقت النشر عند المصدر، معروض بتوقيت جهازك (اليوم والساعة) جنب «من كام ساعة».</p>
 <div class="panel">
 <h3><span>المصادر الرسمية للأسواق الثلاثة الأولى</span><small>لينكات اتفتحت</small></h3>
 <div id="newsOfficial"></div>
@@ -1386,7 +1387,7 @@ details.panel[open]{padding-bottom:6px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app-1.js?v=20261224d"></script>
 
-<script src="app-2.js?v=20261224b"></script>
+<script src="app-2.js?v=20261224c"></script>
 <button id="toTop" type="button" aria-label="رجوع لأعلى الصفحة" title="رجوع لأعلى">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
 </button>
