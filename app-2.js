@@ -939,7 +939,7 @@ NEWS_SAVED_AT = nsnap.at;
 NEWS = nsnap.groups.map(function (g) { return { f: { name: g.name, g: g.g || "عربي" }, items: g.items || [] }; });
 try { renderNewsList(); } catch (e) {}
 var st0 = $("newsStamp");
-if (st0) st0.textContent = "عناوين محفوظة من " + new Date(nsnap.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " — بحدّثها دلوقتي";
+if (st0) st0.textContent = "عناوين محفوظة من " + fxSnapWhen(nsnap.at) + " — بحدّثها دلوقتي";
 }
 }
 if (!NEWS) box.innerHTML = '<p class="note">جارٍ تحميل العناوين…</p>';
@@ -954,7 +954,7 @@ var ok = groups.filter(function (g) { return g.items.length; });
 if (!ok.length) {
 if (NEWS_SAVED_AT) {
 var st1 = $("newsStamp");
-if (st1) st1.textContent = "تعذّر التحديث — دي عناوين محفوظة من " + new Date(NEWS_SAVED_AT).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+if (st1) st1.textContent = "تعذّر التحديث — دي عناوين محفوظة من " + fxSnapWhen(NEWS_SAVED_AT);
 return;
 }
 box.innerHTML = '<p class="note">تعذّر تحميل العناوين من المصادر الآن. جرّب تحديث الصفحة، أو افتح المصادر الرسمية تحت.</p>';
