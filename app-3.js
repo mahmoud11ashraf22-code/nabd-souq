@@ -785,7 +785,7 @@ a.macd ? { t: "MACD " + (a.macd.hist >= 0 ? "+" : "") + fcNum(a.macd.hist), h: "
 a.boll ? { t: "بولينجر " + Math.round(a.boll.pctB * 100) + "%", h: "موقع السعر جوه نطاق بولينجر: 0% عند الحد الأدنى و100% عند الأعلى." } : null,
 a.vol7 != null ? { t: "تقلب 7 أيام ±" + a.vol7.toFixed(1) + "%", h: "انحراف معياري واحد للحركة على 7 أيام، محسوب من تقلّب آخر 30 يوم — رقم إحصائي، مش مدى مضمون." } : null,
 a.mom == null ? null : { t: "زخم 30 يوم " + (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%", h: "تغيّر السعر في آخر 30 يوم بالنسبة المئوية." }
-].filter(Boolean).map(function (x) { return '<span class="fc-chip" title="' + esc(x.h) + '">' + x.t + "</span>"; }).join("");
+].filter(Boolean).map(function (x) { return '<span class="fc-chip" title="' + String(x.h).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;") + '">' + x.t + "</span>"; }).join("");
 var staleNote = stale && at
 ? '<div class="fc-stale">بيانات محفوظة من ' + new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " — المصدر مش متاح دلوقتي</div>"
 : "";
