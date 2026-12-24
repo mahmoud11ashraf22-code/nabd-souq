@@ -1550,3 +1550,68 @@ if (!h || h === "markets") { lastDetail = null; show("markets"); return; }
 if (["crypto", "fx", "news", "about", "forecast"].indexOf(h) !== -1) { lastDetail = null; show(h); }
 });
 })();
+
+/* ============ نبض النهاردة على الرئيسية — من غير ما نحمّل محرك التوقعات ============ */
+/* المحرك (app-3) هو اللي بيحسب وبيحفظ اللقطة في nabd.pulse.v1. هنا بنعرض اللقطة بس،
+   عشان الزائر الراجع يشوف النبض من أول ما يفتح الصفحة، من غير 137 كيلوبايت زيادة. */
+(function () {
+"use strict";
+var KEY = "nabd.pulse.v1", MAXAGE = 36 * 60 * 60 * 1000;
+var $ = function (id) { return document.getElementById(id); };
+function strip(s) { return String(s == null ? "" : s).replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim(); }
+function hhmm(d) { return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }); }
+function read() {
+try {
+var raw = localStorage.getItem(KEY);
+if (!raw) return null;
+var o = JSON.parse(raw);
+if (!o || !o.at || !o.head) return null;
+if (!isFinite(Number(o.at)) || Date.now() - Number(o.at) > MAXAGE) return null;
+return o;
+} catch (e) { return null; }
+}
+function stampText(at) {
+var d = new Date(Number(at));
+var same = new Date().toDateString() === d.toDateString();
+var t = same ? ("آخر حساب النهاردة " + hhmm(d)) : ("آخر حساب " + d.toLocaleDateString("en-GB") + " " + hhmm(d));
+if (Date.now() - Number(at) > 6 * 60 * 60 * 1000) t += " · قديم — افتح التوقعات لتحديثه";
+return t;
+}
+function paint(snap) {
+var box = $("hpBody"), wrap = $("homePulse"), st = $("hpStamp");
+if (!box || !wrap) return false;
+var s = snap || read();
+if (!s) { wrap.hidden = true; return false; }
+var subs = "";
+if (s.sub1) subs += '<div class="hp-sub">' + s.sub1 + "</div>";
+if (s.sub2) subs += '<div class="hp-sub">' + s.sub2 + "</div>";
+box.innerHTML = '<div class="hp-text"><div class="hp-row">' + s.head + "</div>" + subs + "</div>" +
+'<div class="hp-go"><button type="button" class="fc-help primary" id="hpGo">افتح تبويب التوقعات ›</button>' +
+'<button type="button" class="fc-help" id="hpCopy" style="margin-inline-start:6px">انسخ نبض النهاردة</button></div>';
+wrap.hidden = false;
+if (st) st.textContent = stampText(s.at);
+var go = $("hpGo");
+if (go) go.addEventListener("click", function () { location.hash = "forecast"; });
+var cp = $("hpCopy");
+if (cp) cp.addEventListener("click", function () {
+var lines = ["نبض السوق — نبض النهاردة (بتوقيت مصر " + hhmm(new Date()) + ")"];
+lines.push(strip(s.head));
+if (s.sub1) lines.push(strip(s.sub1));
+if (s.sub2) lines.push(strip(s.sub2));
+lines.push("دي نسب نجاح تاريخية على عينة، مش توصية شراء أو بيع.");
+lines.push("https://mahmoud11ashraf22-code.github.io/nabd-souq/#forecast");
+var txt = lines.join("\n");
+var done = function () { cp.textContent = "اتنسخ ✓"; setTimeout(function () { cp.textContent = "انسخ نبض النهاردة"; }, 2200); };
+if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { cp.textContent = "مقدرناش ننسخ"; setTimeout(function () { cp.textContent = "انسخ نبض النهاردة"; }, 2200); });
+else { cp.textContent = "المتصفح مش بيسمح بالنسخ"; setTimeout(function () { cp.textContent = "انسخ نبض النهاردة"; }, 2200); }
+});
+return true;
+}
+window.__homePulsePaint = function (snap) { return paint(snap); };
+window.__homePulseSave = function (o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
+function boot() { try { paint(); } catch (e) {} }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+window.addEventListener("hashchange", function () {
+setTimeout(function () { var h = (location.hash || "").replace("#", ""); if (!h || h === "markets") { try { paint(); } catch (e) {} } }, 80);
+});
+})();
