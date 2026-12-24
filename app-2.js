@@ -351,9 +351,12 @@ return fa - fb;
 });
 }
 if (!list.length) {
-$("mktGrid").innerHTML = state.favOnly && !state.fav.length
-? '<p class="note">مفيش أسواق في متابعتك لسه. دوّر على السوق اللي يهمك ودوس النجمة \u2606 جنبه، وهتلاقيه هنا.</p>'
-: '<p class="note">مفيش سوق مطابق للبحث.</p>';
+var mq = (state.q || "").trim();
+var mmsg;
+if (state.favOnly && !state.fav.length) mmsg = 'مفيش أسواق في متابعتك لسه — دوّر على السوق اللي يهمك ودوس النجمة \u2606 جنبه. <button type="button" class="newsclear" data-mktclear="all">اعرض كل الأسواق</button>';
+else if (mq) mmsg = 'مفيش سوق مطابق للبحث «' + esc(mq) + '» — جرّب اسم الدولة أو الكود (EG). <button type="button" class="newsclear" data-mktclear="q">امسح البحث</button>';
+else mmsg = 'مفيش سوق مطابق للفلاتر الحالية. <button type="button" class="newsclear" data-mktclear="filters">شيل الفلاتر</button>';
+$("mktGrid").innerHTML = '<p class="note">' + mmsg + '</p>';
 updFavUI();
 return;
 }
@@ -383,6 +386,21 @@ if (e.key === "Enter" || e.key === " ") detail(b.getAttribute("data-c"));
 updFavUI();
 }
 $("mktSearch").addEventListener("input", function (e) { state.q = e.target.value; grid(); });
+document.addEventListener("click", function (e) {
+var b = e.target && e.target.closest ? e.target.closest("[data-mktclear]") : null;
+if (!b) return;
+e.preventDefault();
+var what = b.getAttribute("data-mktclear");
+var si = $("mktSearch");
+if (what === "all") { state.favOnly = false; }
+else if (what === "q") { state.q = ""; if (si) { si.value = ""; try { si.focus(); } catch (x) {} } }
+else {
+state.favOnly = false; state.px = false; state.region = "all"; state.q = "";
+if (si) si.value = "";
+applyPxUI(); chips(); savePrefs();
+}
+updFavUI(); grid();
+});
 $("favToggle").addEventListener("click", function () {
 state.favOnly = !state.favOnly;
 updFavUI();
