@@ -553,6 +553,23 @@ $("sourceLink").textContent = state.source;
 $("sourceLink").href = state.sourceUrl || "https://www.coingecko.com";
 }
 var cryptoStarted = false;
+var SNAP_KEY = "nabd.cryptosnap.v1";
+function snapSave(coins, src, at) {
+try {
+var slim = coins.map(function (c) {
+return { id: c.id, rank: c.rank, name: c.name, symbol: c.symbol, price: c.price, chg24: c.chg24, chg7: c.chg7, chg30: c.chg30, mcap: c.mcap, vol: c.vol, spark: (c.spark || []).slice(-28) };
+});
+localStorage.setItem(SNAP_KEY, JSON.stringify({ at: at, src: src, coins: slim }));
+} catch (e) {}
+}
+function snapLoad() {
+try {
+var o = JSON.parse(localStorage.getItem(SNAP_KEY) || "null");
+if (!o || !o.at || !o.coins || !o.coins.length) return null;
+if (Date.now() - o.at > 24 * 3600 * 1000) return null;
+return o;
+} catch (e) { return null; }
+}
 function load(opts){
 if (state.busy) return;
 state.busy = true;
@@ -572,6 +589,7 @@ markSource();
 render();
 var t = new Date().toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false});
 setFreshness("live", "مباشر • آخر تحديث " + t);
+snapSave(state.coins, state.source, state.lastAt);
 }).catch(function(){
 /* both sources failed */
 if (state.lastAt){
@@ -790,7 +808,20 @@ cryptoStarted = true;
 var tb = $("tableBody"), cl = $("cardList");
 if (tb && !tb.querySelector("tr")) tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted)">جارٍ تحميل أسعار العملات…</td></tr>';
 if (cl && !cl.querySelector("[data-id]")) cl.innerHTML = '<p class="note">جارٍ تحميل أسعار العملات…</p>';
+var snap = snapLoad();
+if (snap) {
+state.coins = snap.coins;
+state.source = snap.src || state.source;
+state.lastAt = snap.at;
+try { applyGlobal(null); } catch (e) {}
+try { markSource(); } catch (e) {}
+try { render(); } catch (e) {}
+var st = new Date(snap.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+setFreshness("stale", "أسعار محفوظة من " + st + " — بحدّثها دلوقتي");
+load({ silent: true });
+} else {
 load();
+}
 }
 window.__cryptoStart = cryptoStart;
 window.__coinMeta = function () {
