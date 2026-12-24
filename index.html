@@ -961,6 +961,8 @@ details.panel[open]{padding-bottom:6px}
 <button class="chip" id="chipLosers" type="button" aria-pressed="false">أدنى 24س</button>
 <button class="chip" id="chipW7" type="button" aria-pressed="false">أعلى 7 أيام</button>
 <button class="chip" id="chipFavs" type="button" aria-pressed="false">متابعتي (0)</button>
+<button class="chip" id="autoToggle" type="button" aria-pressed="true" title="التحديث التلقائي كل 60 ثانية — دوس للإيقاف">تحديث تلقائي: شغال</button>
+<button class="chip" id="autoNow" type="button" style="display:none">حدّث الآن</button>
 </div>
 </div>
 <div class="movers" id="cryptoMovers" aria-label="حالة السوق النهاردة"></div>
@@ -988,7 +990,7 @@ details.panel[open]{padding-bottom:6px}
 </section>
 <footer>
 <div class="rows">
-<div>المصادر: <a id="sourceLink" href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> للعملات الرقمية (تحديث تلقائي كل 60 ثانية)، وويدجت TradingView للأسهم، وopen.er-api.com للعملات، وRSS للأخبار. كلها مصادر عامة، وكل رقم في الصفحة جنبه مصدره.</div>
+<div>المصادر: <a id="sourceLink" href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> للعملات الرقمية (تحديث تلقائي كل 60 ثانية، وينفع توقفه من تبويب العملات)، وويدجت TradingView للأسهم، وopen.er-api.com للعملات، وRSS للأخبار. كلها مصادر عامة، وكل رقم في الصفحة جنبه مصدره.</div>
 <div>تطوير: محمود أشرف</div>
 </div>
 <div class="notice">
@@ -1379,7 +1381,7 @@ details.panel[open]{padding-bottom:6px}
 </div>
 </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app-1.js?v=20261223f"></script>
+<script src="app-1.js?v=20261224c"></script>
 
 <script src="app-2.js?v=20261224b"></script>
 <button id="toTop" type="button" aria-label="رجوع لأعلى الصفحة" title="رجوع لأعلى">
