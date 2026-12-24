@@ -1405,6 +1405,12 @@ s.async = true;
 s.onload = function () { try { (window.__fcStartReal || window.__fcStart)(); } catch (e) {} try { window.__healthCheck && window.__healthCheck(); } catch (e) {} };
 s.onerror = function () { window.__fcLoadFailed = true; try { window.__healthCheck && window.__healthCheck(); } catch (e) {} };
 document.head.appendChild(s);
+/* مساعد التنبؤ (app-4) بيتحمّل مع التوقعات بس — مالوش لازمة في أول فتحة */
+var a = document.createElement("script");
+a.src = "app-4.js?v=20261224a";
+a.async = true;
+a.onerror = function () { window.__askFailed = true; try { window.__healthCheck && window.__healthCheck(); } catch (e) {} };
+document.head.appendChild(a);
 }
 window.__fcLoad = loadFc;
 if (typeof window.__fcStart !== "function") {
@@ -1416,7 +1422,6 @@ window.addEventListener("hashchange", function () { if (wantFc()) loadFc(); });
 })();
 </script>
 
-<script src="app-4.js?v=20261224a"></script>
 <script>
 (function () {
 function show(msg) {
@@ -1436,6 +1441,7 @@ window.__healthCheck = function () {
 var missing = [];
 if (typeof window.__cryptoStart !== "function") missing.push("جدول العملات الرقمية");
 if (typeof window.__fcAll !== "function" && (window.__fcLoadFailed === true || typeof window.__fcLoad !== "function")) missing.push("تبويب التوقعات");
+if (typeof window.__fcAsk !== "function" && window.__askFailed === true) missing.push("مساعد التنبؤ");
 if (typeof window.__newsLoad !== "function") missing.push("الأخبار");
 if (missing.length) {
 show("جزء من الصفحة ما اشتغلش: " + missing.join("، ") + " — جرّب تحديث الصفحة، ولو فضل كده يبقى فيه ملف مش بيتحمّل من الشبكة.");
