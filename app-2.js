@@ -1230,6 +1230,15 @@ if (Date.now() - o.at > 24 * 3600 * 1000) return null;
 return o;
 } catch (e) { return null; }
 }
+/* وقت اللقطة المحفوظة — الساعة لو نفس اليوم، وإلا امبارح أو التاريخ */
+function fxSnapWhen(at) {
+var d = new Date(at), now = new Date();
+var hm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+if (d.toDateString() === now.toDateString()) return hm;
+var y = new Date(now.getTime() - 86400000);
+if (d.toDateString() === y.toDateString()) return "امبارح " + hm;
+return d.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" }) + " " + hm;
+}
 function fxHit(name, codes) {
 var raw = String(FX_Q || "").toLowerCase().trim();
 if (!raw) return true;
@@ -1325,7 +1334,7 @@ box.innerHTML = '<div class="qwrap"><table class="qtab"><thead><tr><th>العم�
 var qcnt = $("fxQCount");
 if (qcnt) qcnt.textContent = FX_Q ? (ordered.length ? (ordered.length + " من " + FX_MAIN.length + " عملة") : "مفيش نتيجة") : "";
 $("fxStamp").textContent = FX_SAVED_AT
-? ("المصدر: " + FX_SRC + " • أسعار محفوظة من " + new Date(FX_SAVED_AT).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " — بحدّثها دلوقتي")
+? ("المصدر: " + FX_SRC + " • أسعار محفوظة من " + fxSnapWhen(FX_SAVED_AT) + " — بحدّثها دلوقتي")
 : ("المصدر: " + FX_SRC + " • آخر تحديث للسعر عند المصدر: " + fxWhenLabel(FX_WHEN));
 fxSelects(); fxConvert();
 $("fxNote").textContent = "الجدول مبني على مصدر واحد أساسه الدولار، فالأزواج المتقاطعة زي يورو/دولار محسوبة من نفس الجدول مش من سوق تداول. الدولار = " + fxNum(FX.EGP) + " جنيه حسب هذا المصدر، والرقم مرجعي يومي مش سعر بنك.";
@@ -1449,10 +1458,18 @@ FX_BUSY = false; FX_SAVED_AT = null; fxRender(); fxSnapSave(FX, FX_SRC, FX_WHEN)
 });
 })
 .catch(function () {
-FX_BUSY = false; FX = null;
+FX_BUSY = false;
+/* لو عندنا أسعار محفوظة، بنسيبها معروضة ومكتوب وقتها — بدل ما نقول "غير متاح" بعد ما كنا عرضناها */
+if (FX && FX_SAVED_AT) { fxRender(); return; }
+var sn = fxSnapLoad();
+if (sn) {
+FX = sn.rates; FX_SRC = sn.src || "open.er-api.com"; FX_WHEN = sn.when || "غير معلن"; FX_SAVED_AT = sn.at;
+fxRender(); return;
+}
+FX = null;
 $("fxStamp").textContent = "غير متاح الآن";
 $("fxNote").textContent = "";
-box.innerHTML = '<p class="note">تعذّر تحميل أسعار العملات من المصدر الأساسي والاحتياطي. مش بنعرض رقم قديم مكانه — جرّب زرار التحديث بعد شوية.</p>';
+box.innerHTML = '<p class="note">تعذّر تحميل أسعار العملات من المصدر الأساسي والاحتياطي، ومفيش نسخة محفوظة على الجهاز. جرّب زرار التحديث بعد شوية.</p>';
 });
 }
 var rb = $("refreshQuotes");
