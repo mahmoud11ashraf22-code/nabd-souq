@@ -1019,8 +1019,9 @@ var EXCH = [
 { n: "بورصة لندن", city: "لندن", tz: "Europe/London", o: [8, 0], c: [16, 30], d: [1, 2, 3, 4, 5] },
 { n: "بورصة فرانكفورت", city: "فرانكفورت", tz: "Europe/Berlin", o: [9, 0], c: [17, 30], d: [1, 2, 3, 4, 5] },
 { n: "يورونكست باريس", city: "باريس", tz: "Europe/Paris", o: [9, 0], c: [17, 30], d: [1, 2, 3, 4, 5] },
-{ n: "بورصة طوكيو", city: "طوكيو", tz: "Asia/Tokyo", o: [9, 0], c: [15, 0], d: [1, 2, 3, 4, 5] },
-{ n: "بورصة هونج كونج", city: "هونج كونج", tz: "Asia/Hong_Kong", o: [9, 30], c: [16, 0], d: [1, 2, 3, 4, 5] },
+{ n: "بورصة طوكيو", city: "طوكيو", tz: "Asia/Tokyo", o: [9, 0], c: [15, 30], s: [[[9, 0], [11, 30]], [[12, 30], [15, 30]]], d: [1, 2, 3, 4, 5] },
+{ n: "بورصة هونج كونج", city: "هونج كونج", tz: "Asia/Hong_Kong", o: [9, 30], c: [16, 0], s: [[[9, 30], [12, 0]], [[13, 0], [16, 0]]], d: [1, 2, 3, 4, 5] },
+{ n: "بورصة سنغافورة", city: "سنغافورة", tz: "Asia/Singapore", o: [9, 0], c: [17, 0], s: [[[9, 0], [12, 0]], [[13, 0], [17, 0]]], d: [1, 2, 3, 4, 5] },
 { n: "البورصة الأسترالية", city: "سيدني", tz: "Australia/Sydney", o: [10, 0], c: [16, 0], d: [1, 2, 3, 4, 5] },
 { n: "بورصة الهند الوطنية", city: "مومباي", tz: "Asia/Kolkata", o: [9, 15], c: [15, 30], d: [1, 2, 3, 4, 5] },
 { n: "بورصة ساو باولو", city: "ساو باولو", tz: "America/Sao_Paulo", o: [10, 0], c: [17, 0], d: [1, 2, 3, 4, 5] },
@@ -1043,23 +1044,34 @@ if (!m) return 0;
 return (m[1] === "-" ? -1 : 1) * (parseInt(m[2], 10) * 60 + parseInt(m[3] || "0", 10));
 } catch (e) { return 0; }
 }
+/* جلسة التداول ممكن تبقى جلسة واحدة أو اتنين (بعض البورصات بتقفل ساعة في النص) */
+function sessOf(e) {
+if (e.s && e.s.length) return e.s.map(function (x) { return [x[0][0] * 60 + x[0][1], x[1][0] * 60 + x[1][1]]; });
+return [[e.o[0] * 60 + e.o[1], e.c[0] * 60 + e.c[1]]];
+}
 function exState(e, now) {
 var p = tzParts(e.tz, now);
 var mins = p.h * 60 + p.m;
-var o = e.o[0] * 60 + e.o[1], c = e.c[0] * 60 + e.c[1];
+var ss = sessOf(e);
 var dayOk = e.d.indexOf(p.d) >= 0;
-var open = dayOk && mins >= o && mins < c;
+var cur = null, i;
+for (i = 0; i < ss.length; i++) { if (mins >= ss[i][0] && mins < ss[i][1]) cur = ss[i]; }
+var open = dayOk && !!cur;
 var diff = tzOff("Africa/Cairo", now) - tzOff(e.tz, now);
 function toCairo(mm) { var t = (mm + diff + 1440) % 1440; return pad2(Math.floor(t / 60)) + ":" + pad2(t % 60); }
-return { open: open, dayOk: dayOk, local: pad2(p.h) + ":" + pad2(p.m), oC: toCairo(o), cC: toCairo(c) };
+var ranges = ss.map(function (x) { return toCairo(x[0]) + "–" + toCairo(x[1]); }).join(" و ");
+return { open: open, dayOk: dayOk, local: pad2(p.h) + ":" + pad2(p.m), oC: toCairo(ss[0][0]), cC: toCairo(ss[ss.length - 1][1]), ranges: ranges, cur: cur, mins: mins, multi: ss.length > 1 };
 }
 function exMinsToOpen(e, now) {
-var p = tzParts(e.tz, now), mins = p.h * 60 + p.m, o = e.o[0] * 60 + e.o[1];
+var p = tzParts(e.tz, now), mins = p.h * 60 + p.m, ss = sessOf(e);
 for (var k = 0; k < 8; k++) {
 var day = (p.d + k) % 7;
 if (e.d.indexOf(day) < 0) continue;
-if (k === 0) { if (mins < o) return o - mins; continue; }
-return k * 1440 - mins + o;
+for (var i = 0; i < ss.length; i++) {
+var o = ss[i][0];
+if (k === 0) { if (mins < o) return o - mins; }
+else return k * 1440 - mins + o;
+}
 }
 return null;
 }
@@ -1078,7 +1090,7 @@ var st = exState(e, now);
 var mins = tzParts(e.tz, now).h * 60 + tzParts(e.tz, now).m;
 return {
 e: e, st: st,
-closeIn: st.open ? (e.c[0] * 60 + e.c[1]) - mins : null,
+closeIn: st.open && st.cur ? st.cur[1] - st.mins : null,
 openIn: st.open ? null : exMinsToOpen(e, now)
 };
 });
@@ -1098,11 +1110,13 @@ var e = r.e, st = r.st, openIn = r.openIn, closeIn = r.closeIn;
 return '<div class="excard"><div class="exh"><span>' + esc(e.n) + "</span>" +
 '<span class="exst ' + (st.open ? "open" : "shut") + '"><span class="exdot ' + (st.open ? "open" : "shut") + '"></span>' + (st.open ? "مفتوح الآن" : "مقفول") + "</span></div>" +
 '<div class="exm">' + esc(e.city) + " — الساعة عندهم " + st.local +
-"<br>التداول بتوقيت مصر: " + st.oC + " – " + st.cC +
+"<br>التداول بتوقيت مصر: " + st.ranges +
 (st.dayOk ? "" : "<br>النهارده مش يوم تداول عندهم") +
 (st.open ? "<br>يقفل بعد " + exDur(closeIn) : (openIn != null ? "<br>يفتح بعد " + exDur(openIn) : "")) +
 "</div></div>";
 }).join("");
+var ec = $("exCount");
+if (ec) ec.textContent = EXCH.length;
 var s2 = $("exStamp");
 if (s2) s2.textContent = openCount + " من " + EXCH.length + " مفتوح دلوقتي — " + now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " بتوقيت مصر";
 var nx = $("exNext");
