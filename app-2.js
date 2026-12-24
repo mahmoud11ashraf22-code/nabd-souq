@@ -1159,6 +1159,23 @@ return get("day") + " " + AR_MONTHS[Number(get("month")) - 1] + " " + get("year"
 }
 var FX_MAIN = [["USD","دولار أمريكي"],["EUR","يورو"],["GBP","جنيه إسترليني"],["SAR","ريال سعودي"],["AED","درهم إماراتي"],["KWD","دينار كويتي"],["QAR","ريال قطري"],["OMR","ريال عماني"],["JOD","دينار أردني"],["TRY","ليرة تركية"],["CNY","يوان صيني"],["JPY","ين ياباني"]];
 var FX_Q = "";
+var FX_SAVED_AT = null;
+var FX_SNAP_KEY = "nabd.fxsnap.v1";
+function fxSnapSave(rates, src, when) {
+try {
+var slim = {};
+Object.keys(rates).forEach(function (k) { if (typeof rates[k] === "number") slim[k] = rates[k]; });
+localStorage.setItem(FX_SNAP_KEY, JSON.stringify({ at: Date.now(), src: src, when: when, rates: slim }));
+} catch (e) {}
+}
+function fxSnapLoad() {
+try {
+var o = JSON.parse(localStorage.getItem(FX_SNAP_KEY) || "null");
+if (!o || !o.at || !o.rates || !o.rates.EGP) return null;
+if (Date.now() - o.at > 24 * 3600 * 1000) return null;
+return o;
+} catch (e) { return null; }
+}
 function fxHit(name, codes) {
 var raw = String(FX_Q || "").toLowerCase().trim();
 if (!raw) return true;
@@ -1253,7 +1270,9 @@ box.innerHTML = '<div class="qwrap"><table class="qtab"><thead><tr><th>العم�
 '<div class="qwrap"><table class="qtab"><thead><tr><th>الزوج</th><th>السعر</th></tr></thead><tbody>' + t2 + "</tbody></table></div>" : "");
 var qcnt = $("fxQCount");
 if (qcnt) qcnt.textContent = FX_Q ? (ordered.length ? (ordered.length + " من " + FX_MAIN.length + " عملة") : "مفيش نتيجة") : "";
-$("fxStamp").textContent = "المصدر: " + FX_SRC + " • آخر تحديث للسعر عند المصدر: " + fxWhenLabel(FX_WHEN);
+$("fxStamp").textContent = FX_SAVED_AT
+? ("المصدر: " + FX_SRC + " • أسعار محفوظة من " + new Date(FX_SAVED_AT).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " — بحدّثها دلوقتي")
+: ("المصدر: " + FX_SRC + " • آخر تحديث للسعر عند المصدر: " + fxWhenLabel(FX_WHEN));
 fxSelects(); fxConvert();
 $("fxNote").textContent = "الجدول مبني على مصدر واحد أساسه الدولار، فالأزواج المتقاطعة زي يورو/دولار محسوبة من نفس الجدول مش من سوق تداول. الدولار = " + fxNum(FX.EGP) + " جنيه حسب هذا المصدر، والرقم مرجعي يومي مش سعر بنك.";
 }
@@ -1346,14 +1365,23 @@ var box = $("fxBox"); if (!box) return;
 if (FX && !force) { fxRender(); return; }
 if (FX_BUSY) return;
 FX_BUSY = true;
+if (!FX && !force) {
+var snap = fxSnapLoad();
+if (snap) {
+FX = snap.rates; FX_SRC = snap.src || "open.er-api.com"; FX_WHEN = snap.when || "غير معلن"; FX_SAVED_AT = snap.at;
+fxRender();
+}
+}
+if (!FX) {
 box.innerHTML = '<p class="note">جارٍ تحميل أسعار العملات…</p>';
 $("fxStamp").textContent = "جارٍ التحميل…";
+}
 fetch("https://open.er-api.com/v6/latest/USD")
 .then(function (r) { return r.json(); })
 .then(function (j) {
 if (!j || j.result !== "success" || !j.rates || !j.rates.EGP) throw new Error("bad payload");
 FX = j.rates; FX_SRC = "open.er-api.com"; FX_WHEN = j.time_last_update_utc || "غير معلن";
-FX_BUSY = false; fxRender();
+FX_BUSY = false; FX_SAVED_AT = null; fxRender(); fxSnapSave(FX, FX_SRC, FX_WHEN);
 })
 .catch(function () {
 return fetch("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json")
@@ -1363,7 +1391,7 @@ var raw = j.usd || {}, up = {};
 Object.keys(raw).forEach(function (k) { up[k.toUpperCase()] = raw[k]; });
 if (!up.EGP) throw new Error("no egp");
 FX = up; FX_SRC = "currency-api (jsDelivr)"; FX_WHEN = j.date || "غير معلن";
-FX_BUSY = false; fxRender();
+FX_BUSY = false; FX_SAVED_AT = null; fxRender(); fxSnapSave(FX, FX_SRC, FX_WHEN);
 });
 })
 .catch(function () {
