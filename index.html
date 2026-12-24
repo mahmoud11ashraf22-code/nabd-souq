@@ -1388,7 +1388,28 @@ details.panel[open]{padding-bottom:6px}
 <button id="toTop" type="button" aria-label="رجوع لأعلى الصفحة" title="رجوع لأعلى">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
 </button>
-<script src="app-3.js?v=20261223j"></script>
+<script>
+/* محرك التوقع (app-3) بيتحمّل أول ما تحتاجه بس — بيوفر ~137 كيلوبايت من أول تحميل */
+(function () {
+var started = false;
+function loadFc() {
+if (started) return;
+started = true;
+var s = document.createElement("script");
+s.src = "app-3.js?v=20261224d";
+s.async = true;
+s.onload = function () { try { (window.__fcStartReal || window.__fcStart)(); } catch (e) {} };
+document.head.appendChild(s);
+}
+window.__fcLoad = loadFc;
+if (typeof window.__fcStart !== "function") {
+window.__fcStart = function () { loadFc(); };
+}
+function wantFc() { return /^#(forecast|c\/)/.test(location.hash || ""); }
+if (wantFc()) loadFc();
+window.addEventListener("hashchange", function () { if (wantFc()) loadFc(); });
+})();
+</script>
 
 <script src="app-4.js?v=20261221b"></script>
 <script>
