@@ -777,15 +777,15 @@ var accTop = a.rate != null
 ? "نجاح تاريخي " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (a.rate < 0.45 ? " ⚠" : "")
 : "حالات قليلة — مفيش نسبة موثوقة";
 var chips = [
-"RSI " + a.rsi.toFixed(0),
-a.trend != null ? "توافق المؤشرات " + a.trend + "/100" : null,
-(a.price > a.ma20 ? "فوق" : "تحت") + " متوسط 20",
-(a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50",
-a.macd ? "MACD " + (a.macd.hist >= 0 ? "+" : "") + fcNum(a.macd.hist) : null,
-a.boll ? "بولينجر " + Math.round(a.boll.pctB * 100) + "%" : null,
-a.vol7 != null ? "تقلب 7 أيام ±" + a.vol7.toFixed(1) + "%" : null,
-a.mom == null ? null : "زخم 30 يوم " + (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%"
-].filter(Boolean).map(function (t) { return '<span class="fc-chip">' + t + "</span>"; }).join("");
+{ t: "RSI " + a.rsi.toFixed(0), h: "RSI(14) من 0 لـ100: فوق 70 تشبّع شراء، وتحت 30 تشبّع بيع — مؤشر، مش توصية." },
+a.trend != null ? { t: "توافق المؤشرات " + a.trend + "/100", h: "مقياس اتفاق المؤشرات من 100 (متوسطات + RSI + زخم + MACD) — اتفاق مش نسبة نجاح ولا احتمال." } : null,
+{ t: (a.price > a.ma20 ? "فوق" : "تحت") + " متوسط 20", h: "السعر " + (a.price > a.ma20 ? "فوق" : "تحت") + " متوسط آخر 20 شمعة يومية." },
+{ t: (a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50", h: "متوسط 20 يوم " + (a.ma20 > a.ma50 ? "فوق" : "تحت") + " متوسط 50 يوم — اتجاه المدى المتوسط." },
+a.macd ? { t: "MACD " + (a.macd.hist >= 0 ? "+" : "") + fcNum(a.macd.hist), h: "MACD: الفرق بين متوسطين متحركين (12 و26). القيمة الموجبة ميل صاعد في المؤشر نفسه." } : null,
+a.boll ? { t: "بولينجر " + Math.round(a.boll.pctB * 100) + "%", h: "موقع السعر جوه نطاق بولينجر: 0% عند الحد الأدنى و100% عند الأعلى." } : null,
+a.vol7 != null ? { t: "تقلب 7 أيام ±" + a.vol7.toFixed(1) + "%", h: "انحراف معياري واحد للحركة على 7 أيام، محسوب من تقلّب آخر 30 يوم — رقم إحصائي، مش مدى مضمون." } : null,
+a.mom == null ? null : { t: "زخم 30 يوم " + (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%", h: "تغيّر السعر في آخر 30 يوم بالنسبة المئوية." }
+].filter(Boolean).map(function (x) { return '<span class="fc-chip" title="' + esc(x.h) + '">' + x.t + "</span>"; }).join("");
 var staleNote = stale && at
 ? '<div class="fc-stale">بيانات محفوظة من ' + new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " — المصدر مش متاح دلوقتي</div>"
 : "";
