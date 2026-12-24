@@ -156,7 +156,7 @@ border:1px solid var(--line-strong);border-radius:12px;padding:8px 12px;min-widt
 }
 .search input{
 border:0;background:transparent;color:var(--text);font-family:inherit;font-size:13.5px;
-outline:none;width:100%;
+outline:none;width:100%;min-width:0;
 }
 .search input::placeholder{color:#7b8fae}
 .chip{
@@ -722,6 +722,7 @@ details.panel[open]{padding-bottom:6px}
 #cryptoChips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-items:center}
 #cryptoChips label.search{grid-column:1/-1}
 #cryptoChips .chip{padding:8px 3px;font-size:11.5px;text-align:center;white-space:nowrap}
+#autoToggle,#autoNow{grid-column:1/-1}
 }
 .card-chg{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .card-chg .lbl{font-size:10.5px;font-style:normal;color:#8fa6c4;font-weight:600}
