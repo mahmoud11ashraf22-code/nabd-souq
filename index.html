@@ -1400,7 +1400,8 @@ started = true;
 var s = document.createElement("script");
 s.src = "app-3.js?v=20261224g";
 s.async = true;
-s.onload = function () { try { (window.__fcStartReal || window.__fcStart)(); } catch (e) {} };
+s.onload = function () { try { (window.__fcStartReal || window.__fcStart)(); } catch (e) {} try { window.__healthCheck && window.__healthCheck(); } catch (e) {} };
+s.onerror = function () { window.__fcLoadFailed = true; try { window.__healthCheck && window.__healthCheck(); } catch (e) {} };
 document.head.appendChild(s);
 }
 window.__fcLoad = loadFc;
@@ -1432,12 +1433,16 @@ b.textContent = msg;
 window.__healthCheck = function () {
 var missing = [];
 if (typeof window.__cryptoStart !== "function") missing.push("جدول العملات الرقمية");
-if (typeof window.__fcAll !== "function") missing.push("تبويب التوقعات");
+if (typeof window.__fcAll !== "function" && (window.__fcLoadFailed === true || typeof window.__fcLoad !== "function")) missing.push("تبويب التوقعات");
 if (typeof window.__newsLoad !== "function") missing.push("الأخبار");
 if (missing.length) {
 show("جزء من الصفحة ما اشتغلش: " + missing.join("، ") + " — جرّب تحديث الصفحة، ولو فضل كده يبقى فيه ملف مش بيتحمّل من الشبكة.");
 return missing;
 }
+try {
+var wb = document.getElementById("scriptWarn");
+if (wb && wb.parentNode) wb.parentNode.removeChild(wb);
+} catch (e) {}
 return [];
 };
 window.addEventListener("error", function () { setTimeout(window.__healthCheck, 1500); });
