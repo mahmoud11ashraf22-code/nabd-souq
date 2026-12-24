@@ -1552,24 +1552,26 @@ if (["crypto", "fx", "news", "about", "forecast"].indexOf(h) !== -1) { lastDetai
 })();
 
 /* ============ نبض النهاردة على الرئيسية — من غير ما نحمّل محرك التوقعات ============ */
-/* المحرك (app-3) هو اللي بيحسب وبيحفظ اللقطة في nabd.pulse.v1. هنا بنعرض اللقطة بس،
-   عشان الزائر الراجع يشوف النبض من أول ما يفتح الصفحة، من غير 137 كيلوبايت زيادة. */
+/* المحرك (app-3) هو اللي بيحسب ويرسم اللقطة. هنا بنحفظ اللي رسمه (نفس النص بالحرف)
+   ونعرضه تاني أول ما الصفحة تفتح، عشان الزائر الراجع يشوف النبض من غير 137 كيلوبايت. */
 (function () {
 "use strict";
 var KEY = "nabd.pulse.v1", MAXAGE = 36 * 60 * 60 * 1000;
 var $ = function (id) { return document.getElementById(id); };
-function strip(s) { return String(s == null ? "" : s).replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim(); }
+var lastInner = null;
+function strip(s) { return String(s == null ? "" : s).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(); }
 function hhmm(d) { return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }); }
 function read() {
 try {
 var raw = localStorage.getItem(KEY);
 if (!raw) return null;
 var o = JSON.parse(raw);
-if (!o || !o.at || !o.head) return null;
+if (!o || !o.at || !o.html) return null;
 if (!isFinite(Number(o.at)) || Date.now() - Number(o.at) > MAXAGE) return null;
 return o;
 } catch (e) { return null; }
 }
+function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
 function stampText(at) {
 var d = new Date(Number(at));
 var same = new Date().toDateString() === d.toDateString();
@@ -1581,11 +1583,8 @@ function paint(snap) {
 var box = $("hpBody"), wrap = $("homePulse"), st = $("hpStamp");
 if (!box || !wrap) return false;
 var s = snap || read();
-if (!s) { wrap.hidden = true; return false; }
-var subs = "";
-if (s.sub1) subs += '<div class="hp-sub">' + s.sub1 + "</div>";
-if (s.sub2) subs += '<div class="hp-sub">' + s.sub2 + "</div>";
-box.innerHTML = '<div class="hp-text"><div class="hp-row">' + s.head + "</div>" + subs + "</div>" +
+if (!s || !s.html) { wrap.hidden = true; return false; }
+box.innerHTML = '<div class="hp-text">' + s.html + "</div>" +
 '<div class="hp-go"><button type="button" class="fc-help primary" id="hpGo">افتح تبويب التوقعات ›</button>' +
 '<button type="button" class="fc-help" id="hpCopy" style="margin-inline-start:6px">انسخ نبض النهاردة</button></div>';
 wrap.hidden = false;
@@ -1595,9 +1594,7 @@ if (go) go.addEventListener("click", function () { location.hash = "forecast"; }
 var cp = $("hpCopy");
 if (cp) cp.addEventListener("click", function () {
 var lines = ["نبض السوق — نبض النهاردة (بتوقيت مصر " + hhmm(new Date()) + ")"];
-lines.push(strip(s.head));
-if (s.sub1) lines.push(strip(s.sub1));
-if (s.sub2) lines.push(strip(s.sub2));
+lines.push(strip(s.html));
 lines.push("دي نسب نجاح تاريخية على عينة، مش توصية شراء أو بيع.");
 lines.push("https://mahmoud11ashraf22-code.github.io/nabd-souq/#forecast");
 var txt = lines.join("\n");
@@ -1607,9 +1604,27 @@ else { cp.textContent = "المتصفح مش بيسمح بالنسخ"; setTimeou
 });
 return true;
 }
+/* لما المحرك يرسم النبض، بناخد نفس النص ونحفظه — مفيش حسابات متكررة ولا أرقام من مصدر تاني */
+function capture() {
+var box = $("hpBody");
+if (!box || !box.firstChild) return;
+var txt = box.querySelector(".hp-text");
+if (!txt || !txt.querySelector(".hp-row")) return;
+var inner = txt.innerHTML || "";
+if (!inner || inner === lastInner) return;
+lastInner = inner;
+save({ at: Date.now(), html: inner });
+}
 window.__homePulsePaint = function (snap) { return paint(snap); };
-window.__homePulseSave = function (o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
-function boot() { try { paint(); } catch (e) {} }
+function boot() {
+var s = read();
+if (s) lastInner = s.html;
+try { paint(s); } catch (e) {}
+var box = $("hpBody");
+if (box && window.MutationObserver) {
+try { new MutationObserver(function () { try { capture(); } catch (e) {} }).observe(box, { childList: true, subtree: true }); } catch (e) {}
+}
+}
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 window.addEventListener("hashchange", function () {
 setTimeout(function () { var h = (location.hash || "").replace("#", ""); if (!h || h === "markets") { try { paint(); } catch (e) {} } }, 80);
