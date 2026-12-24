@@ -1999,7 +1999,10 @@ return '<svg class="cd-chart" viewBox="0 0 ' + W + " " + H + '" preserveAspectRa
 (ma.length > 2 ? '<polyline points="' + ma.join(" ") + '" fill="none" stroke="#7fb3ff" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.85"></polyline>' : "") +
 "</svg>";
 }
-function cdCell(k, v) { return '<div class="cd-cell"><div class="cd-k">' + k + '</div><div class="cd-v">' + v + "</div></div>"; }
+function cdCell(k, v, hint) {
+var t = hint ? ' title="' + String(hint).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;") + '"' : "";
+return '<div class="cd-cell"' + t + '><div class="cd-k">' + k + '</div><div class="cd-v">' + v + "</div></div>";
+}
 function shWin(x) {
 if (!x || !x.fromDate || !x.toDate) return "";
 function f(d) { var dt = (d instanceof Date) ? d : new Date(d); if (!dt || isNaN(dt.getTime())) return ""; try { return dt.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }); } catch (e) { return dt.getDate() + "/" + (dt.getMonth() + 1); } }
@@ -2370,22 +2373,22 @@ CD_RANGES.map(function (d) { return '<button type="button" data-cdr="' + d + '" 
 })() +
 '<div class="cd-h">الأرقام</div>' +
 '<div class="cd-grid">' +
-cdCell("أعلى 7 أيام", w7[0] != null ? fmtUsd(w7[0]) : "—") +
-cdCell("أدنى 7 أيام", w7[1] != null ? fmtUsd(w7[1]) : "—") +
-cdCell("أعلى 30 يوم", w30[0] != null ? fmtUsd(w30[0]) : "—") +
-cdCell("أدنى 30 يوم", w30[1] != null ? fmtUsd(w30[1]) : "—") +
-cdCell("أعلى سنة", w365[0] != null ? fmtUsd(w365[0]) : "—") +
-cdCell("أدنى سنة", w365[1] != null ? fmtUsd(w365[1]) : "—") +
-cdCell("RSI (14)", a.rsi.toFixed(0)) +
-cdCell("توافق المؤشرات", a.trend != null ? a.trend + "/100 (" + (a.trend >= 65 ? "قوي" : (a.trend >= 45 ? "متوسط" : "ضعيف")) + ")" : "—") +
-cdCell("متوسط 20 يوم", fmtUsd(a.ma20)) +
-cdCell("متوسط 50 يوم", fmtUsd(a.ma50)) +
-cdCell("دعم 20 يوم", a.sup != null ? fmtUsd(a.sup) + " (" + (a.supPct >= 0 ? "+" : "") + a.supPct.toFixed(1) + "%)" : "—") +
-cdCell("مقاومة 20 يوم", a.res != null ? fmtUsd(a.res) + " (+" + a.resPct.toFixed(1) + "%)" : "—") +
-cdCell("تقلب 7 أيام", a.vol7 != null ? "±" + a.vol7.toFixed(1) + "%" : "—") +
-cdCell("زخم 30 يوم", a.mom != null ? (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%" : "—") +
-cdCell("بولينجر", a.boll ? Math.round(a.boll.pctB * 100) + "% من النطاق" : "—") +
-cdCell("متوسط الحركة اليومية", a.atr != null ? fmtUsd(a.atr) : "—") +
+cdCell("أعلى 7 أيام", w7[0] != null ? fmtUsd(w7[0]) : "—", "أعلى إغلاق يومي في آخر 7 أيام — من إغلاقات الشموع، مش أعلى سعر لحظي.") +
+cdCell("أدنى 7 أيام", w7[1] != null ? fmtUsd(w7[1]) : "—", "أدنى إغلاق يومي في آخر 7 أيام — من الإغلاقات، مش أدنى سعر لحظي.") +
+cdCell("أعلى 30 يوم", w30[0] != null ? fmtUsd(w30[0]) : "—", "أعلى إغلاق يومي في آخر 30 يوم.") +
+cdCell("أدنى 30 يوم", w30[1] != null ? fmtUsd(w30[1]) : "—", "أدنى إغلاق يومي في آخر 30 يوم.") +
+cdCell("أعلى سنة", w365[0] != null ? fmtUsd(w365[0]) : "—", "أعلى إغلاق يومي في آخر سنة (حسب الشموع المتاحة).") +
+cdCell("أدنى سنة", w365[1] != null ? fmtUsd(w365[1]) : "—", "أدنى إغلاق يومي في آخر سنة (حسب الشموع المتاحة).") +
+cdCell("RSI (14)", a.rsi.toFixed(0), "RSI(14) من 0 لـ100: فوق 70 تشبّع شراء، وتحت 30 تشبّع بيع — مؤشر، مش توصية.") +
+cdCell("توافق المؤشرات", a.trend != null ? a.trend + "/100 (" + (a.trend >= 65 ? "قوي" : (a.trend >= 45 ? "متوسط" : "ضعيف")) + ")" : "—", "مقياس اتفاق المؤشرات من 100 (متوسطات + RSI + زخم + MACD) — اتفاق مش نسبة نجاح ولا احتمال.") +
+cdCell("متوسط 20 يوم", fmtUsd(a.ma20), "متوسط إغلاقات آخر 20 يوم — مقياس اتجاه قصير.") +
+cdCell("متوسط 50 يوم", fmtUsd(a.ma50), "متوسط إغلاقات آخر 50 يوم — مقياس اتجاه متوسط المدى.") +
+cdCell("دعم 20 يوم", a.sup != null ? fmtUsd(a.sup) + " (" + (a.supPct >= 0 ? "+" : "") + a.supPct.toFixed(1) + "%)" : "—", "أدنى إغلاق في آخر 20 يوم، والنسبة بينه وبين السعر الحالي. مستوى مشاهدة، مش ضمان إن السعر يرتد منه.") +
+cdCell("مقاومة 20 يوم", a.res != null ? fmtUsd(a.res) + " (+" + a.resPct.toFixed(1) + "%)" : "—", "أعلى إغلاق في آخر 20 يوم، والنسبة بينه وبين السعر الحالي. مستوى مشاهدة، مش ضمان إن السعر يقف عنده.") +
+cdCell("تقلب 7 أيام", a.vol7 != null ? "±" + a.vol7.toFixed(1) + "%" : "—", "انحراف معياري واحد للحركة على 7 أيام، محسوب من تقلّب آخر 30 يوم — رقم إحصائي، مش مدى مضمون.") +
+cdCell("زخم 30 يوم", a.mom != null ? (a.mom >= 0 ? "+" : "") + a.mom.toFixed(1) + "%" : "—", "تغيّر السعر في آخر 30 يوم بالنسبة المئوية.") +
+cdCell("بولينجر", a.boll ? Math.round(a.boll.pctB * 100) + "% من النطاق" : "—", "موقع السعر جوه نطاق بولينجر: 0% عند الحد الأدنى و100% عند الأعلى.") +
+cdCell("متوسط الحركة اليومية", a.atr != null ? fmtUsd(a.atr) : "—", "ATR(14): متوسط مدى الحركة اليومية (من أعلى لأدنى سعر) في آخر 14 يوم — بيتغير مع تقلّب السوق.") +
 "</div>" +
 '<div class="cd-h">التوقع (' + lb + ' خلال 7 أيام)' + (a.sigSince ? ' <span style="font-weight:600;font-size:11.5px;color:#8ba0bd">— الإشارة من ' + fcDateShort(a.sigSince) + (a.sigDays ? ' (' + a.sigDays + ' يوم)' : '') + '</span>' : '') + '</div>' +
 hzRows(a) +
