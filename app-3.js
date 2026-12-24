@@ -362,7 +362,7 @@ var rng = (x.lo != null && x.hi != null) ? fmtUsd(x.lo) + " – " + fmtUsd(x.hi)
 return '<div class="fc-hrow"><span class="hl">' + hzLabel(x.h) + '</span>' +
 '<span class="hc ' + cls + '">' + lb + '</span>' +
 '<span class="ha">' + acc + '</span>' +
-'<span class="hr">' + rng + '</span></div>';
+'<span class="hr" title="مدى تقلّب محسوب من تقلّب آخر 30 يوم — مش توقع سعر">' + rng + '</span></div>';
 }).join("");
 }
 var WATCH_KEY = "nabd.watch.v1", ALERT_KEY = "nabd.alerts.v1", onlyWatched = false, lastList = [];
@@ -826,14 +826,14 @@ return '<span class="fc-new">اتغيّرت · ' + was + (ago ? " · " + ago : "
 hzRows(a) +
 sparkHTML +
 '<div class="fc-bar"><i style="left:' + pct.toFixed(1) + '%"></i></div>' +
-'<div class="fc-ends"><span>' + fmtUsd(a.lo) + "</span><span>" + fmtUsd(a.hi) + "</span></div>" +
+'<div class="fc-ends"><span title="أقل مدى تقلّب محسوب">' + fmtUsd(a.lo) + '</span><span title="أعلى مدى تقلّب محسوب">' + fmtUsd(a.hi) + "</span></div>" +
 srHTML +
 '<div class="fc-chips">' + chips + "</div>" +
 '<button class="fc-why" type="button" data-why="1" aria-expanded="false">ليه؟ الأسباب</button>' +
 '<div class="fc-basis" hidden>على أي أساس: ' + basisText(a) + "</div>" +
 '<span class="fc-det">التفاصيل والشارت ›</span>' +
 staleNote +
-'<div class="fc-note">نسبة النجاح = نجاح نفس القاعدة على أسعار آخر سنة (' + (a.bars || "—") + ' شمعة يومية من OKX)، محسوبة بتقييم كل يوم (حالات متداخلة)' + (fcWin(a.hs[1]) ? " · فترة العينة: " + fcWin(a.hs[1]) : "") + '. نسبة نجاح تاريخية، مش ضمان ومش توصية بشراء أو بيع.</div>' +
+'<div class="fc-note">نسبة النجاح = نجاح نفس القاعدة على أسعار آخر سنة (' + (a.bars || "—") + ' شمعة يومية من OKX)، محسوبة بتقييم كل يوم (حالات متداخلة)' + (fcWin(a.hs[1]) ? " · فترة العينة: " + fcWin(a.hs[1]) : "") + '. والمدى فوق = السعر ± انحراف معياري واحد (تقلّب 30 يوم × جذر المدة) — مدى تقلّب محسوب، مش توقع سعر. نسبة نجاح تاريخية، مش ضمان ومش توصية بشراء أو بيع.</div>' +
 "</article>";
 }
 var tableSort = (function () { try { var v = JSON.parse(localStorage.getItem("nabd.fctsort") || "null"); return (v && v.key) ? v : null; } catch (e) { return null; } })();
@@ -943,8 +943,8 @@ try { fcFilterApply(); } catch (e) {}
 function fcCsvText() {
 var rows = window.__fcRows || [];
 var egp = (fcCur === "egp" && fcEgp) ? fcEgp : null;
-var head = ["العملة", "الرمز", "التوقع (7 أيام)", "نسبة النجاح التاريخية %", "عدد الحالات", "فترة العينة", "توافق المؤشرات (0-100)", "السعر (USD)", "أقل مدى متوقع (USD)", "أعلى مدى متوقع (USD)"];
-if (egp) head = head.concat(["سعر الدولار بالجنيه", "أقل مدى متوقع (ج.م)", "أعلى مدى متوقع (ج.م)"]);
+var head = ["العملة", "الرمز", "التوقع (7 أيام)", "نسبة النجاح التاريخية %", "عدد الحالات", "فترة العينة", "توافق المؤشرات (0-100)", "السعر (USD)", "أقل مدى تقلّب (USD)", "أعلى مدى تقلّب (USD)"];
+if (egp) head = head.concat(["سعر الدولار بالجنيه", "أقل مدى تقلّب (ج.م)", "أعلى مدى تقلّب (ج.م)"]);
 function esc(v) {
 v = (v == null) ? "" : String(v);
 return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
