@@ -570,6 +570,15 @@ if (Date.now() - o.at > 24 * 3600 * 1000) return null;
 return o;
 } catch (e) { return null; }
 }
+/* وقت اللقطة المحفوظة: الساعة لو نفس اليوم، وإلا بنقول امبارح أو التاريخ — عشان مفيش رقم قديم يبان كأنه النهاردة */
+function snapWhen(at) {
+var d = new Date(at), now = new Date();
+var hm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+if (d.toDateString() === now.toDateString()) return hm;
+var y = new Date(now.getTime() - 86400000);
+if (d.toDateString() === y.toDateString()) return "امبارح " + hm;
+return d.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" }) + " " + hm;
+}
 function load(opts){
 if (state.busy) return;
 state.busy = true;
@@ -593,7 +602,7 @@ snapSave(state.coins, state.source, state.lastAt);
 }).catch(function(){
 /* both sources failed */
 if (state.lastAt){
-setFreshness("stale", "تعذّر التحديث • آخر بيانات " + new Date(state.lastAt).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", hour12:false}));
+setFreshness("stale", "تعذّر التحديث • آخر بيانات " + snapWhen(state.lastAt));
 toast("تعذّر تحديث الأسعار الآن. المعروض آخر بيانات ناجحة.");
 } else {
 state.demo = true;
@@ -816,8 +825,7 @@ state.lastAt = snap.at;
 try { applyGlobal(null); } catch (e) {}
 try { markSource(); } catch (e) {}
 try { render(); } catch (e) {}
-var st = new Date(snap.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
-setFreshness("stale", "أسعار محفوظة من " + st + " — بحدّثها دلوقتي");
+setFreshness("stale", "أسعار محفوظة من " + snapWhen(snap.at) + " — بحدّثها دلوقتي");
 load({ silent: true });
 } else {
 load();
