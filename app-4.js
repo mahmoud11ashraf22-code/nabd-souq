@@ -348,7 +348,7 @@ function hzLine(x, fmt) {
 var lb = x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي");
 var acc = x.rate != null ? ("نجاح تاريخي " + Math.round(x.rate * 100) + "% (" + x.n + " حالة" + (fcWin(x) ? " · " + fcWin(x) : "") + ")" + (x.rate < 0.45 ? " — إشارة ضعيفة على السوق ده" : "")) : "حالات قليلة (" + x.n + ") — مفيش نسبة موثوقة";
 var rng = (x.lo != null && x.hi != null) ? (fmt(x.lo) + " – " + fmt(x.hi)) : "غير متاح";
-return "• " + hzWord(x.h) + ": <b>" + lb + "</b> — " + acc + " — المدى " + rng;
+return "• " + hzWord(x.h) + ": <b>" + lb + "</b> — " + acc + " — مدى التقلّب " + rng;
 }
 function replyForCoin(id, a) {
 var c = COINS[id];
@@ -375,7 +375,7 @@ function coinName(id) { return COINS[id] ? COINS[id][0] : id; }
 function shortReply(id, a) {
 var label = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
 var acc = a.rate != null ? "نجاح تاريخي " + Math.round(a.rate * 100) + "% (" + a.hs[1].n + " حالة" + (fcWin(a.hs[1]) ? " · " + fcWin(a.hs[1]) : "") + ")" : "حالات قليلة (" + a.hs[1].n + ") — مفيش نسبة موثوقة";
-return coinName(id) + ": " + label + " — " + acc + " خلال 7 أيام (المدى " + fmtUsd(a.lo) + " – " + fmtUsd(a.hi) + ")";
+return coinName(id) + ": " + label + " — " + acc + " خلال 7 أيام (مدى التقلّب " + fmtUsd(a.lo) + " – " + fmtUsd(a.hi) + ")";
 }
 function rankReply(kind) {
 var all = window.__fcAll ? window.__fcAll() : {};
