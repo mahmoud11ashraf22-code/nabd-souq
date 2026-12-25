@@ -480,7 +480,7 @@ function applyOpenUI() {
 if (!openToggle) return;
 openToggle.setAttribute("aria-pressed", state.openOnly ? "true" : "false");
 openToggle.classList.toggle("on", !!state.openOnly);
-openToggle.textContent = (state.openOnly ? "مفتوح الآن ✓ (" : "مفتوح الآن (") + openNowCount() + ")";
+openToggle.textContent = (state.openOnly ? "مفتوح الآن ✓ (" : "مفتوح الآن (") + openNowCount() + " من " + ((typeof EXCH !== "undefined" && EXCH) ? EXCH.length : 19) + ")";
 }
 if (openToggle) {
 applyOpenUI();
