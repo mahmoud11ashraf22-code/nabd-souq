@@ -1012,25 +1012,25 @@ return '<div class="mrow"><span class="k">' + flag(m.c) + " " + esc(m.n) + " —
 var _nr = $("newsRefresh");
 if (_nr) _nr.addEventListener("click", newsRefreshClick);
 var EXCH = [
-{ n: "البورصة المصرية", city: "القاهرة", tz: "Africa/Cairo", o: [10, 0], c: [14, 30], d: [0, 1, 2, 3, 4] },
-{ n: "تداول السعودية", city: "الرياض", tz: "Asia/Riyadh", o: [10, 0], c: [15, 0], d: [0, 1, 2, 3, 4] },
-{ n: "سوق دبي المالي", city: "دبي", tz: "Asia/Dubai", o: [10, 0], c: [15, 0], d: [1, 2, 3, 4, 5] },
-{ n: "بورصة نيويورك / ناسداك", city: "نيويورك", tz: "America/New_York", o: [9, 30], c: [16, 0], d: [1, 2, 3, 4, 5] },
-{ n: "بورصة لندن", city: "لندن", tz: "Europe/London", o: [8, 0], c: [16, 30], d: [1, 2, 3, 4, 5] },
-{ n: "بورصة فرانكفورت", city: "فرانكفورت", tz: "Europe/Berlin", o: [9, 0], c: [17, 30], d: [1, 2, 3, 4, 5] },
-{ n: "يورونكست باريس", city: "باريس", tz: "Europe/Paris", o: [9, 0], c: [17, 30], d: [1, 2, 3, 4, 5] },
-{ n: "بورصة طوكيو", city: "طوكيو", tz: "Asia/Tokyo", o: [9, 0], c: [15, 30], s: [[[9, 0], [11, 30]], [[12, 30], [15, 30]]], d: [1, 2, 3, 4, 5] },
-{ n: "بورصة هونج كونج", city: "هونج كونج", tz: "Asia/Hong_Kong", o: [9, 30], c: [16, 0], s: [[[9, 30], [12, 0]], [[13, 0], [16, 0]]], d: [1, 2, 3, 4, 5] },
-{ n: "بورصة سنغافورة", city: "سنغافورة", tz: "Asia/Singapore", o: [9, 0], c: [17, 0], s: [[[9, 0], [12, 0]], [[13, 0], [17, 0]]], d: [1, 2, 3, 4, 5] },
-{ n: "البورصة الأسترالية", city: "سيدني", tz: "Australia/Sydney", o: [10, 0], c: [16, 0], d: [1, 2, 3, 4, 5] },
-{ n: "بورصة الهند الوطنية", city: "مومباي", tz: "Asia/Kolkata", o: [9, 15], c: [15, 30], d: [1, 2, 3, 4, 5] },
-{ n: "بورصة ساو باولو", city: "ساو باولو", tz: "America/Sao_Paulo", o: [10, 0], c: [17, 0], d: [1, 2, 3, 4, 5] },
-{ n: "بورصة جوهانسبرج", city: "جوهانسبرج", tz: "Africa/Johannesburg", o: [9, 0], c: [17, 0], d: [1, 2, 3, 4, 5] },
-{ n: "بورصة كوريا", city: "سيول", tz: "Asia/Seoul", o: [9, 0], c: [15, 30], d: [1, 2, 3, 4, 5] },
-{ n: "بورصة تايوان", city: "تايبيه", tz: "Asia/Taipei", o: [9, 0], c: [13, 30], d: [1, 2, 3, 4, 5] },
-{ n: "بورصة قطر", city: "الدوحة", tz: "Asia/Qatar", o: [9, 30], c: [13, 15], d: [0, 1, 2, 3, 4] },
-{ n: "بورصة تورونتو", city: "تورونتو", tz: "America/Toronto", o: [9, 30], c: [16, 0], d: [1, 2, 3, 4, 5] },
-{ n: "بورصة تايلاند", city: "بانكوك", tz: "Asia/Bangkok", o: [10, 0], c: [16, 30], s: [[[10, 0], [12, 30]], [[14, 30], [16, 30]]], d: [1, 2, 3, 4, 5] }
+{ n: "البورصة المصرية", city: "القاهرة", tz: "Africa/Cairo", o: [10, 0], c: [14, 30], d: [0, 1, 2, 3, 4], m: "EG" },
+{ n: "تداول السعودية", city: "الرياض", tz: "Asia/Riyadh", o: [10, 0], c: [15, 0], d: [0, 1, 2, 3, 4], m: "SA" },
+{ n: "سوق دبي المالي", city: "دبي", tz: "Asia/Dubai", o: [10, 0], c: [15, 0], d: [1, 2, 3, 4, 5], m: "AE" },
+{ n: "بورصة نيويورك / ناسداك", city: "نيويورك", tz: "America/New_York", o: [9, 30], c: [16, 0], d: [1, 2, 3, 4, 5], m: "US" },
+{ n: "بورصة لندن", city: "لندن", tz: "Europe/London", o: [8, 0], c: [16, 30], d: [1, 2, 3, 4, 5], m: "GB" },
+{ n: "بورصة فرانكفورت", city: "فرانكفورت", tz: "Europe/Berlin", o: [9, 0], c: [17, 30], d: [1, 2, 3, 4, 5], m: "DE" },
+{ n: "يورونكست باريس", city: "باريس", tz: "Europe/Paris", o: [9, 0], c: [17, 30], d: [1, 2, 3, 4, 5], m: "FR" },
+{ n: "بورصة طوكيو", city: "طوكيو", tz: "Asia/Tokyo", o: [9, 0], c: [15, 30], s: [[[9, 0], [11, 30]], [[12, 30], [15, 30]]], d: [1, 2, 3, 4, 5], m: "JP" },
+{ n: "بورصة هونج كونج", city: "هونج كونج", tz: "Asia/Hong_Kong", o: [9, 30], c: [16, 0], s: [[[9, 30], [12, 0]], [[13, 0], [16, 0]]], d: [1, 2, 3, 4, 5], m: "HK" },
+{ n: "بورصة سنغافورة", city: "سنغافورة", tz: "Asia/Singapore", o: [9, 0], c: [17, 0], s: [[[9, 0], [12, 0]], [[13, 0], [17, 0]]], d: [1, 2, 3, 4, 5], m: "AU" },
+{ n: "البورصة الأسترالية", city: "سيدني", tz: "Australia/Sydney", o: [10, 0], c: [16, 0], d: [1, 2, 3, 4, 5], m: "IN" },
+{ n: "بورصة الهند الوطنية", city: "مومباي", tz: "Asia/Kolkata", o: [9, 15], c: [15, 30], d: [1, 2, 3, 4, 5], m: "BR" },
+{ n: "بورصة ساو باولو", city: "ساو باولو", tz: "America/Sao_Paulo", o: [10, 0], c: [17, 0], d: [1, 2, 3, 4, 5], m: "ZA" },
+{ n: "بورصة جوهانسبرج", city: "جوهانسبرج", tz: "Africa/Johannesburg", o: [9, 0], c: [17, 0], d: [1, 2, 3, 4, 5], m: "KR" },
+{ n: "بورصة كوريا", city: "سيول", tz: "Asia/Seoul", o: [9, 0], c: [15, 30], d: [1, 2, 3, 4, 5], m: "TW" },
+{ n: "بورصة تايوان", city: "تايبيه", tz: "Asia/Taipei", o: [9, 0], c: [13, 30], d: [1, 2, 3, 4, 5], m: "QA" },
+{ n: "بورصة قطر", city: "الدوحة", tz: "Asia/Qatar", o: [9, 30], c: [13, 15], d: [0, 1, 2, 3, 4], m: "CA" },
+{ n: "بورصة تورونتو", city: "تورونتو", tz: "America/Toronto", o: [9, 30], c: [16, 0], d: [1, 2, 3, 4, 5], m: "TH" },
+{ n: "بورصة تايلاند", city: "بانكوك", tz: "Asia/Bangkok", o: [10, 0], c: [16, 30], s: [[[10, 0], [12, 30]], [[14, 30], [16, 30]]], d: [1, 2, 3, 4, 5], m: "SG" }
 ];
 function pad2(n) { return (n < 10 ? "0" : "") + n; }
 function tzParts(tz, d) {
@@ -1112,12 +1112,14 @@ return (a.openIn == null ? 1e9 : a.openIn) - (b.openIn == null ? 1e9 : b.openIn)
 });
 box.innerHTML = rows.map(function (r) {
 var e = r.e, st = r.st, openIn = r.openIn, closeIn = r.closeIn;
-return '<div class="excard"><div class="exh"><span>' + esc(e.n) + "</span>" +
+var go = (e.m && mkByCode(e.m)) ? (' data-ex="' + esc(e.m) + '" role="button" tabindex="0" style="cursor:pointer"') : "";
+return '<div class="excard"' + go + '><div class="exh"><span>' + esc(e.n) + "</span>" +
 '<span class="exst ' + (st.open ? "open" : "shut") + '"><span class="exdot ' + (st.open ? "open" : "shut") + '"></span>' + (st.open ? "مفتوح الآن" : "مقفول") + "</span></div>" +
 '<div class="exm">' + esc(e.city) + " — الساعة عندهم " + st.local +
 "<br>التداول بتوقيت مصر: " + st.ranges +
 (st.dayOk ? "" : "<br>النهارده مش يوم تداول عندهم") +
 (st.open ? "<br>يقفل بعد " + exDur(closeIn) : (openIn != null ? "<br>يفتح بعد " + exDur(openIn) : "")) +
+(go ? '<br><span style="color:#7fe3f0;font-size:12px">افتح صفحة السوق \u203a</span>' : "") +
 "</div></div>";
 }).join("");
 var ec = $("exCount");
@@ -1130,6 +1132,23 @@ if (nx) nx.innerHTML = (nextOpen ? "أقرب سوق يفتح: <b>" + esc(nextOpe
 }
 window.__exMap = renderExMap;
 renderExMap();
+(function () {
+var map = $("exMap");
+if (!map) return;
+function openFrom(e) {
+var c = e.target && e.target.closest ? e.target.closest("[data-ex]") : null;
+if (!c) return false;
+var code = c.getAttribute("data-ex");
+if (!code) return false;
+try { detail(code); } catch (er) {}
+return true;
+}
+map.addEventListener("click", function (e) { openFrom(e); });
+map.addEventListener("keydown", function (e) {
+if (e.key !== "Enter" && e.key !== " ") return;
+if (openFrom(e)) e.preventDefault();
+});
+})();
 setInterval(renderExMap, 60000);
 var SRC_NAMES = [
 ["api.coingecko.com", "أسعار وتاريخ العملات الرقمية (CoinGecko)", "بيتخدم تبويب العملات الرقمية وكروت التنبؤ"],
