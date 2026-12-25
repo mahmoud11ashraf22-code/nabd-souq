@@ -367,6 +367,14 @@ return '<div class="mcard" role="button" tabindex="0" data-c="' + m.c + '">' +
 '<button class="fav" type="button" data-fav="' + esc(m.c) + '" aria-pressed="' + (isFav(m.c) ? "true" : "false") + '" aria-label="' + (isFav(m.c) ? "شيل من متابعتك" : "ضيف لمتابعتك") + '"><span class="favic">' + (isFav(m.c) ? "\u2605" : "\u2606") + "</span></button></div>" +
 '<div class="ex">' + esc(m.ex) + (idx ? " • " + esc(idx[1]) : "") + "</div>" +
 '<div class="meta"><span class="tag cur">' + esc(m.cur) + "</span>" +
+(function () {
+var ex = null;
+if (typeof EXCH === "undefined" || !EXCH) return "";
+for (var i = 0; i < EXCH.length; i++) { if (EXCH[i].m === m.c) { ex = EXCH[i]; break; } }
+if (!ex) return "";
+var stt = exState(ex, new Date());
+return '<span class="tag" style="background:' + (stt.open ? "rgba(75,227,164,.18);color:#4be3a4" : "rgba(255,255,255,.06);color:#9fb3cc") + '">' + (stt.open ? "مفتوح الآن" : "مقفول") + "</span>";
+})() +
 '<span class="tag idx">' + ((m.s || []).length ? (m.s.length + " سهم مسجّل") : "بدون أسهم مسجّلة") + "</span>" +
 '<span class="tag ' + (m.qw === 0 ? "lnk" : "px") + '">' + (m.qw === 0 ? "لينكات فقط" : "الأسعار متاحة") + "</span></div>" +
 (m.o ? '<a class="exlink" href="' + esc(m.o) + '" target="_blank" rel="noopener" style="font-size:12px;color:#7fe3f0">الموقع الرسمي ↗</a>' : "") +
@@ -1021,16 +1029,16 @@ var EXCH = [
 { n: "يورونكست باريس", city: "باريس", tz: "Europe/Paris", o: [9, 0], c: [17, 30], d: [1, 2, 3, 4, 5], m: "FR" },
 { n: "بورصة طوكيو", city: "طوكيو", tz: "Asia/Tokyo", o: [9, 0], c: [15, 30], s: [[[9, 0], [11, 30]], [[12, 30], [15, 30]]], d: [1, 2, 3, 4, 5], m: "JP" },
 { n: "بورصة هونج كونج", city: "هونج كونج", tz: "Asia/Hong_Kong", o: [9, 30], c: [16, 0], s: [[[9, 30], [12, 0]], [[13, 0], [16, 0]]], d: [1, 2, 3, 4, 5], m: "HK" },
-{ n: "بورصة سنغافورة", city: "سنغافورة", tz: "Asia/Singapore", o: [9, 0], c: [17, 0], s: [[[9, 0], [12, 0]], [[13, 0], [17, 0]]], d: [1, 2, 3, 4, 5], m: "AU" },
-{ n: "البورصة الأسترالية", city: "سيدني", tz: "Australia/Sydney", o: [10, 0], c: [16, 0], d: [1, 2, 3, 4, 5], m: "IN" },
-{ n: "بورصة الهند الوطنية", city: "مومباي", tz: "Asia/Kolkata", o: [9, 15], c: [15, 30], d: [1, 2, 3, 4, 5], m: "BR" },
-{ n: "بورصة ساو باولو", city: "ساو باولو", tz: "America/Sao_Paulo", o: [10, 0], c: [17, 0], d: [1, 2, 3, 4, 5], m: "ZA" },
-{ n: "بورصة جوهانسبرج", city: "جوهانسبرج", tz: "Africa/Johannesburg", o: [9, 0], c: [17, 0], d: [1, 2, 3, 4, 5], m: "KR" },
-{ n: "بورصة كوريا", city: "سيول", tz: "Asia/Seoul", o: [9, 0], c: [15, 30], d: [1, 2, 3, 4, 5], m: "TW" },
-{ n: "بورصة تايوان", city: "تايبيه", tz: "Asia/Taipei", o: [9, 0], c: [13, 30], d: [1, 2, 3, 4, 5], m: "QA" },
-{ n: "بورصة قطر", city: "الدوحة", tz: "Asia/Qatar", o: [9, 30], c: [13, 15], d: [0, 1, 2, 3, 4], m: "CA" },
-{ n: "بورصة تورونتو", city: "تورونتو", tz: "America/Toronto", o: [9, 30], c: [16, 0], d: [1, 2, 3, 4, 5], m: "TH" },
-{ n: "بورصة تايلاند", city: "بانكوك", tz: "Asia/Bangkok", o: [10, 0], c: [16, 30], s: [[[10, 0], [12, 30]], [[14, 30], [16, 30]]], d: [1, 2, 3, 4, 5], m: "SG" }
+{ n: "بورصة سنغافورة", city: "سنغافورة", tz: "Asia/Singapore", o: [9, 0], c: [17, 0], s: [[[9, 0], [12, 0]], [[13, 0], [17, 0]]], d: [1, 2, 3, 4, 5], m: "SG" },
+{ n: "البورصة الأسترالية", city: "سيدني", tz: "Australia/Sydney", o: [10, 0], c: [16, 0], d: [1, 2, 3, 4, 5], m: "AU" },
+{ n: "بورصة الهند الوطنية", city: "مومباي", tz: "Asia/Kolkata", o: [9, 15], c: [15, 30], d: [1, 2, 3, 4, 5], m: "IN" },
+{ n: "بورصة ساو باولو", city: "ساو باولو", tz: "America/Sao_Paulo", o: [10, 0], c: [17, 0], d: [1, 2, 3, 4, 5], m: "BR" },
+{ n: "بورصة جوهانسبرج", city: "جوهانسبرج", tz: "Africa/Johannesburg", o: [9, 0], c: [17, 0], d: [1, 2, 3, 4, 5], m: "ZA" },
+{ n: "بورصة كوريا", city: "سيول", tz: "Asia/Seoul", o: [9, 0], c: [15, 30], d: [1, 2, 3, 4, 5], m: "KR" },
+{ n: "بورصة تايوان", city: "تايبيه", tz: "Asia/Taipei", o: [9, 0], c: [13, 30], d: [1, 2, 3, 4, 5], m: "TW" },
+{ n: "بورصة قطر", city: "الدوحة", tz: "Asia/Qatar", o: [9, 30], c: [13, 15], d: [0, 1, 2, 3, 4], m: "QA" },
+{ n: "بورصة تورونتو", city: "تورونتو", tz: "America/Toronto", o: [9, 30], c: [16, 0], d: [1, 2, 3, 4, 5], m: "CA" },
+{ n: "بورصة تايلاند", city: "بانكوك", tz: "Asia/Bangkok", o: [10, 0], c: [16, 30], s: [[[10, 0], [12, 30]], [[14, 30], [16, 30]]], d: [1, 2, 3, 4, 5], m: "TH" }
 ];
 function pad2(n) { return (n < 10 ? "0" : "") + n; }
 function tzParts(tz, d) {
