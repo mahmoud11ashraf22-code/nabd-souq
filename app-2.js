@@ -323,9 +323,29 @@ Array.prototype.forEach.call($("regionChips").querySelectorAll("button"), functi
 b.addEventListener("click", function () { state.region = b.getAttribute("data-region"); savePrefs(); chips(); grid(); });
 });
 }
+/* البورصات اللي بنعرف مواعيدها بس — الباقي مالوش حالة، فمش بيدخل في فلتر «مفتوح الآن» */
+function exFor(code) {
+try {
+if (typeof EXCH === "undefined" || !EXCH) return null;
+for (var i = 0; i < EXCH.length; i++) { if (EXCH[i].m === code) return EXCH[i]; }
+} catch (e) {}
+return null;
+}
+function openNowCount() {
+var n = 0, now = new Date();
+try {
+EXCH.forEach(function (e) { if (exState(e, now).open) n++; });
+} catch (er) {}
+return n;
+}
 function matches(m) {
 if (state.favOnly && !isFav(m.c)) return false;
 if (state.px && m.qw === 0) return false;
+if (state.openOnly) {
+var ex = exFor(m.c);
+if (!ex || !exState(ex, new Date()).open) return false;
+}
+
 if (state.region !== "all" && m.r !== state.region) return false;
 var qq = state.q.trim().toLowerCase();
 if (!qq) return true;
@@ -338,7 +358,7 @@ var list = MK.filter(matches);
 try {
 var cn = $("mktCount");
 if (cn) {
-var filtering = state.favOnly || state.px || state.region !== "all" || (state.q || "").trim() !== "";
+var filtering = state.favOnly || state.px || state.openOnly || state.region !== "all" || (state.q || "").trim() !== "";
 cn.textContent = filtering
 ? "بيظهر " + list.length + " سوق من " + MK.length + " — الفلتر أو البحث شغال"
 : "بيظهر كل الأسواق (" + MK.length + " سوق) — مفيش فلتر شغال";
@@ -354,6 +374,7 @@ if (!list.length) {
 var mq = (state.q || "").trim();
 var mmsg;
 if (state.favOnly && !state.fav.length) mmsg = 'مفيش أسواق في متابعتك لسه — دوّر على السوق اللي يهمك ودوس النجمة \u2606 جنبه. <button type="button" class="newsclear" data-mktclear="all">اعرض كل الأسواق</button>';
+else if (state.openOnly) mmsg = 'مفيش سوق مفتوح دلوقتي من الـ' + EXCH.length + ' بورصة اللي بنعرف مواعيدها — الأسواق التانية مالهاش حالة عندنا. <button type="button" class="newsclear" data-mktclear="filters">شيل الفلاتر</button>';
 else if (mq) mmsg = 'مفيش سوق مطابق للبحث «' + esc(mq) + '» — جرّب اسم الدولة أو الكود (EG). <button type="button" class="newsclear" data-mktclear="q">امسح البحث</button>';
 else mmsg = 'مفيش سوق مطابق للفلاتر الحالية. <button type="button" class="newsclear" data-mktclear="filters">شيل الفلاتر</button>';
 $("mktGrid").innerHTML = '<p class="note">' + mmsg + '</p>';
@@ -403,7 +424,7 @@ var si = $("mktSearch");
 if (what === "all") { state.favOnly = false; }
 else if (what === "q") { state.q = ""; if (si) { si.value = ""; try { si.focus(); } catch (x) {} } }
 else {
-state.favOnly = false; state.px = false; state.region = "all"; state.q = "";
+state.favOnly = false; state.px = false; state.openOnly = false; state.region = "all"; state.q = "";
 if (si) si.value = "";
 applyPxUI(); chips(); savePrefs();
 }
@@ -414,6 +435,21 @@ state.favOnly = !state.favOnly;
 updFavUI();
 grid();
 });
+var openToggle = $("openToggle");
+function applyOpenUI() {
+if (!openToggle) return;
+openToggle.setAttribute("aria-pressed", state.openOnly ? "true" : "false");
+openToggle.classList.toggle("on", !!state.openOnly);
+openToggle.textContent = (state.openOnly ? "مفتوح الآن ✓ (" : "مفتوح الآن (") + openNowCount() + ")";
+}
+if (openToggle) {
+applyOpenUI();
+openToggle.addEventListener("click", function () {
+state.openOnly = !state.openOnly;
+applyOpenUI();
+grid();
+});
+}
 $("pxToggle").addEventListener("click", function () {
 state.px = !state.px;
 applyPxUI();
@@ -1159,6 +1195,7 @@ if (nx) nx.innerHTML = (nextOpen ? "أقرب سوق يفتح: <b>" + esc(nextOpe
 }
 window.__exMap = renderExMap;
 renderExMap();
+try { applyOpenUI(); } catch (e) {}
 (function () {
 var map = $("exMap");
 if (!map) return;
