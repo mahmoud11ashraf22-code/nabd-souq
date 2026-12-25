@@ -508,6 +508,17 @@ var hm = d.toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-d
 return wd + " " + hm;
 } catch (e) { return ""; }
 }
+/* صيغة قصيرة للكروت: «يفتح الأحد 10:00» أو «يقفل النهاردة 16:30» بتوقيت الزائر */
+function exWhenShort(mins) {
+try {
+var d = new Date(Date.now() + mins * 60000);
+var same = d.toDateString() === new Date().toDateString();
+var hm = d.toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit", hour12: false });
+if (same) return "النهاردة " + hm;
+var wd = d.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long" });
+return wd + " " + hm;
+} catch (e) { return ""; }
+}
 function exBadge(code) {
 try {
 var ex = null, k;
@@ -1230,7 +1241,7 @@ return '<div class="excard"' + go + '><div class="exh"><span>' + esc(e.n) + "</s
 '<div class="exm">' + esc(e.city) + " — الساعة عندهم " + st.local +
 "<br>التداول بتوقيت مصر: " + st.ranges +
 (st.dayOk ? "" : "<br>النهارده مش يوم تداول عندهم") +
-(st.open ? "<br>يقفل بعد " + exDur(closeIn) : (openIn != null ? "<br>يفتح بعد " + exDur(openIn) : "")) +
+(st.open ? "<br>يقفل " + exWhenShort(closeIn) + " عندك" : (openIn != null ? "<br>يفتح " + exWhenShort(openIn) + " عندك" : "")) +
 (go ? '<br><span style="color:#7fe3f0;font-size:12px">افتح صفحة السوق \u203a</span>' : "") +
 "</div></div>";
 }).join("");
