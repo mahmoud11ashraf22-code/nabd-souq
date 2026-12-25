@@ -152,6 +152,26 @@ return '<div class="tvfail"><strong>' + esc(f.title || "الأسعار مش مت
 }
 window.__tvFailHTML = tvFailHTML;
 window.__tvWidget = function (h, w, c, ht, f) { return tvWidget(h, w, c, ht, f); };
+/* ويدجت بيبدأ التحميل بس لما يقرب من الشاشة — يوفّر تحميل TradingView من أول فتحة */
+function tvWidgetLazy(host, widget, cfg, height, fallback) {
+if (!host) return;
+if (host.__tvLazyStarted) { tvWidget(host, widget, cfg, height, fallback); return; }
+host.style.minHeight = (height || 460) + "px";
+var start = function () {
+if (host.__tvLazyStarted) return;
+host.__tvLazyStarted = true;
+tvWidget(host, widget, cfg, height, fallback);
+};
+if (!("IntersectionObserver" in window)) { start(); return; }
+if (!host.__tvLazyIO) {
+host.__tvLazyIO = new IntersectionObserver(function (es) {
+for (var i = 0; i < es.length; i++) {
+if (es[i].isIntersecting) { host.__tvLazyIO.disconnect(); start(); return; }
+}
+}, { rootMargin: "300px 0px" });
+}
+host.__tvLazyIO.observe(host);
+}
 function tvWidget(host, widget, cfg, height, fallback) {
 if (!host) return;
 host.__tvArgs = [host, widget, cfg, height, fallback];
@@ -252,7 +272,7 @@ tabs = mm ? [{ title: mm.n, originalTitle: mm.n, symbols: symsOf(boardState.mkt,
 }
 if (!tabs.length) return;
 var hgt = window.innerWidth < 560 ? 420 : 430;
-tvWidget($("boardWrap"), "market-overview", {
+tvWidgetLazy($("boardWrap"), "market-overview", {
 colorTheme: "dark", dateRange: "1D", showChart: false, locale: "ar_AE",
 width: "100%", height: "100%", isTransparent: true, showSymbolLogo: true,
 showFloatingTooltip: true, tabs: tabs
