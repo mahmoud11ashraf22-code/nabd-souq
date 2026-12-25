@@ -499,6 +499,15 @@ grid();
 /* ---------- detail ---------- */
 var lastDetail = null;
 /* حالة التداول على صفحة السوق — نفس الحساب اللي في الخريطة والدليل، عشان الأرقام تتفق */
+/* وقت الفتح/القفل بالساعة والتاريخ بتوقيت جهاز الزائر — عشان الرقم «بعد كام ساعة» يبقى له معنى */
+function exWhen(mins) {
+try {
+var d = new Date(Date.now() + mins * 60000);
+var wd = d.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long" });
+var hm = d.toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit", hour12: false });
+return wd + " " + hm;
+} catch (e) { return ""; }
+}
 function exBadge(code) {
 try {
 var ex = null, k;
@@ -511,8 +520,8 @@ var left = (st.open && st.cur) ? st.cur[1] - st.mins : null;
 var nxt = st.open ? null : exMinsToOpen(ex, now);
 return ' <span class="tag" style="background:' + (st.open ? "rgba(75,227,164,.18);color:#4be3a4" : "rgba(255,255,255,.06);color:#9fb3cc") + '">' +
 (st.open ? "مفتوح الآن" : "مقفول") + "</span>" +
-(st.open && left != null ? ' <small style="color:#7f93b0;font-size:11.5px">يقفل بعد ' + exDur(left) + "</small>" :
-(nxt != null ? ' <small style="color:#7f93b0;font-size:11.5px">يفتح بعد ' + exDur(nxt) + "</small>" : "")) +
+(st.open && left != null ? ' <small style="color:#7f93b0;font-size:11.5px">يقفل بعد ' + exDur(left) + " — " + exWhen(left) + " بتوقيتك</small>" :
+(nxt != null ? ' <small style="color:#7f93b0;font-size:11.5px">يفتح بعد ' + exDur(nxt) + " — " + exWhen(nxt) + " بتوقيتك</small>" : "")) +
 ' <small style="color:#7f93b0;font-size:11.5px">بتوقيت مصر: ' + st.ranges + "</small>";
 } catch (e) { return ""; }
 }
