@@ -522,9 +522,10 @@ return wd + " " + hm;
 function exBadge(code) {
 try {
 var ex = null, k;
-if (typeof EXCH === "undefined" || !EXCH) return "";
+var noHours = ' <small style="color:#7f93b0;font-size:11.5px">مواعيد التداول الرسمية للبورصة دي مش متأكدة عندنا، فمش بنعرض حالة «مفتوح/مقفول» — المواعيد على موقع البورصة الرسمي.</small>';
+if (typeof EXCH === "undefined" || !EXCH) return noHours;
 for (k = 0; k < EXCH.length; k++) { if (EXCH[k].m === code) { ex = EXCH[k]; break; } }
-if (!ex) return "";
+if (!ex) return noHours;
 var now = new Date();
 var st = exState(ex, now);
 var left = (st.open && st.cur) ? st.cur[1] - st.mins : null;
