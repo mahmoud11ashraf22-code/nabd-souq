@@ -208,7 +208,7 @@ c.appendChild(s);
 host.appendChild(c);
 var ld = document.createElement("div");
 ld.className = "tvload"; ld.setAttribute("role", "status"); ld.setAttribute("aria-live", "polite");
-ld.innerHTML = '<span class="sp" aria-hidden="true"></span><span>جارٍ تحميل الأسعار من TradingView…</span><small>لو ما ظهرتش في 8 ثواني، هيظهر بلوك يقول إن الأسعار مش متاحة مع السبب وبديل.</small>';
+ld.innerHTML = '<span class="sp" aria-hidden="true"></span><span>جارٍ تحميل الأسعار من TradingView…</span><small>لو الشبكة بطيئة ممكن تاخد شوية — ولو ما ظهرتش خالص، هيظهر بلوك يقول إن الأسعار مش متاحة مع السبب وبديل.</small>';
 host.appendChild(ld);
 var t0 = Date.now();
 var iv = setInterval(function () {
@@ -217,9 +217,20 @@ clearInterval(iv);
 if (ld.parentNode) ld.parentNode.removeChild(ld);
 return;
 }
-if (Date.now() - t0 >= 8000) {
+if (Date.now() - t0 >= 20000) {
 clearInterval(iv);
-host.innerHTML = tvFailHTML(fallback);
+if (host.querySelector("iframe")) return;
+var fb = document.createElement("div");
+fb.className = "tvfailwrap";
+fb.innerHTML = tvFailHTML(fallback);
+host.appendChild(fb);
+var iv2 = setInterval(function () {
+if (host.querySelector("iframe")) {
+clearInterval(iv2);
+if (fb.parentNode) fb.parentNode.removeChild(fb);
+}
+}, 500);
+setTimeout(function () { clearInterval(iv2); }, 90000);
 }
 }, 300);
 }
