@@ -162,7 +162,15 @@ if (host.__tvLazyStarted) return;
 host.__tvLazyStarted = true;
 tvWidget(host, widget, cfg, height, fallback);
 };
-if (!("IntersectionObserver" in window)) { start(); return; }
+var idle = function () {
+if (window.requestIdleCallback) { try { window.requestIdleCallback(start, { timeout: 1500 }); return; } catch (e) {} }
+setTimeout(start, 600);
+};
+var startLater = function () {
+if (document.readyState === "complete") { idle(); return; }
+window.addEventListener("load", function () { idle(); });
+};
+if (!("IntersectionObserver" in window)) { startLater(); return; }
 if (!host.__tvLazyIO) {
 host.__tvLazyIO = new IntersectionObserver(function (es) {
 for (var i = 0; i < es.length; i++) {
@@ -171,6 +179,7 @@ if (es[i].isIntersecting) { host.__tvLazyIO.disconnect(); start(); return; }
 }, { rootMargin: "300px 0px" });
 }
 host.__tvLazyIO.observe(host);
+setTimeout(function () { if (!host.__tvLazyStarted) startLater(); }, 1200);
 }
 function tvWidget(host, widget, cfg, height, fallback) {
 if (!host) return;
