@@ -520,8 +520,8 @@ var left = (st.open && st.cur) ? st.cur[1] - st.mins : null;
 var nxt = st.open ? null : exMinsToOpen(ex, now);
 return ' <span class="tag" style="background:' + (st.open ? "rgba(75,227,164,.18);color:#4be3a4" : "rgba(255,255,255,.06);color:#9fb3cc") + '">' +
 (st.open ? "مفتوح الآن" : "مقفول") + "</span>" +
-(st.open && left != null ? ' <small style="color:#7f93b0;font-size:11.5px">يقفل بعد ' + exDur(left) + " — " + exWhen(left) + " بتوقيتك</small>" :
-(nxt != null ? ' <small style="color:#7f93b0;font-size:11.5px">يفتح بعد ' + exDur(nxt) + " — " + exWhen(nxt) + " بتوقيتك</small>" : "")) +
+(st.open && left != null ? ' <small style="color:#7f93b0;font-size:11.5px">يقفل بعد ' + exDur(left) + " — " + exWhen(left) + " عندك</small>" :
+(nxt != null ? ' <small style="color:#7f93b0;font-size:11.5px">يفتح بعد ' + exDur(nxt) + " — " + exWhen(nxt) + " عندك</small>" : "")) +
 ' <small style="color:#7f93b0;font-size:11.5px">بتوقيت مصر: ' + st.ranges + "</small>";
 } catch (e) { return ""; }
 }
