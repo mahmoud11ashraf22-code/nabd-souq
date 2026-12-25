@@ -422,6 +422,24 @@ grid();
 });
 /* ---------- detail ---------- */
 var lastDetail = null;
+/* حالة التداول على صفحة السوق — نفس الحساب اللي في الخريطة والدليل، عشان الأرقام تتفق */
+function exBadge(code) {
+try {
+var ex = null, k;
+if (typeof EXCH === "undefined" || !EXCH) return "";
+for (k = 0; k < EXCH.length; k++) { if (EXCH[k].m === code) { ex = EXCH[k]; break; } }
+if (!ex) return "";
+var now = new Date();
+var st = exState(ex, now);
+var left = (st.open && st.cur) ? st.cur[1] - st.mins : null;
+var nxt = st.open ? null : exMinsToOpen(ex, now);
+return ' <span class="tag" style="background:' + (st.open ? "rgba(75,227,164,.18);color:#4be3a4" : "rgba(255,255,255,.06);color:#9fb3cc") + '">' +
+(st.open ? "مفتوح الآن" : "مقفول") + "</span>" +
+(st.open && left != null ? ' <small style="color:#7f93b0;font-size:11.5px">يقفل بعد ' + exDur(left) + "</small>" :
+(nxt != null ? ' <small style="color:#7f93b0;font-size:11.5px">يفتح بعد ' + exDur(nxt) + "</small>" : "")) +
+' <small style="color:#7f93b0;font-size:11.5px">بتوقيت مصر: ' + st.ranges + "</small>";
+} catch (e) { return ""; }
+}
 function detail(code) {
 var m = MK.filter(function (x) { return x.c === code; })[0];
 if (!m) return;
@@ -432,7 +450,8 @@ var prevM = MK[(ci - 1 + MK.length) % MK.length], nextM = MK[(ci + 1) % MK.lengt
 $("dHead").innerHTML =
 '<div><h2><span aria-hidden="true">' + flag(m.c) + "</span> " + esc(m.n) + "</h2>" +
 '<div class="sub">' + esc(m.ex) + " • العملة: " + esc(m.cur) + " (" + esc(CURNAME[m.cur] || m.cur) + ")" +
-(idxList.length ? " • المؤشر: " + esc(idxList.map(function (x) { return x[1]; }).join(" / ")) : "") + "</div></div>" +
+(idxList.length ? " • المؤشر: " + esc(idxList.map(function (x) { return x[1]; }).join(" / ")) : "") +
+exBadge(m.c) + "</div></div>" +
 '<div class="dnav">' +
 '<button class="back" type="button" data-goto="' + esc(prevM.c) + '" aria-label="السوق السابق: ' + esc(prevM.n) + '">‹ ' + esc(prevM.n) + "</button>" +
 '<button class="back" type="button" data-goto="' + esc(nextM.c) + '" aria-label="السوق التالي: ' + esc(nextM.n) + '">' + esc(nextM.n) + " ›</button>" +
