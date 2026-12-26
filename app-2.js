@@ -1296,6 +1296,15 @@ var ec = $("exCount");
 if (ec) ec.textContent = EXCH.length;
 var s2 = $("exStamp");
 if (s2) s2.textContent = openCount + " من " + EXCH.length + " مفتوح دلوقتي — " + now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " بتوقيت مصر";
+var mp = $("mktPulse");
+if (mp) {
+var bits = "مفتوح الآن <b>" + openCount + "</b> من " + EXCH.length + " بورصة";
+if (nextOpen) bits += " · أقرب سوق يفتح: <b>" + esc(nextOpen.city) + "</b> بعد " + exDur(nextOpen.m);
+else bits += " · مفيش بورصة متتبعة هتفتح في الأيام الجاية";
+if (nextClose) bits += " · أقرب سوق يقفل: <b>" + esc(nextClose.city) + "</b> بعد " + exDur(nextClose.m);
+mp.innerHTML = bits;
+mp.className = "mktpulse show";
+}
 var nx = $("exNext");
 if (nx) nx.innerHTML = (nextOpen ? "أقرب سوق يفتح: <b>" + esc(nextOpen.city) + "</b> بعد " + exDur(nextOpen.m) : "كل الأسواق المتتبعة مقفولة النهاردة") +
 (nextClose ? " · أقرب سوق يقفل: <b>" + esc(nextClose.city) + "</b> بعد " + exDur(nextClose.m) : " · مفيش سوق مفتوح دلوقتي");
