@@ -179,7 +179,17 @@ if (es[i].isIntersecting) { host.__tvLazyIO.disconnect(); start(); return; }
 }, { rootMargin: "300px 0px" });
 }
 host.__tvLazyIO.observe(host);
-setTimeout(function () { if (!host.__tvLazyStarted) startLater(); }, 1200);
+/* لو الحاوية جوّه تبويب مخفي، منبدأش الويدجت: بنستنى لحد ما التبويب يظهر */
+var visible = function () { return !!(host.offsetParent || (host.getClientRects && host.getClientRects().length)); };
+setTimeout(function () { if (!host.__tvLazyStarted && visible()) startLater(); }, 1200);
+if (!host.__tvOnView) {
+host.__tvOnView = true;
+document.addEventListener("nabd:view", function () {
+if (host.__tvLazyStarted || !visible()) return;
+if (host.__tvLazyIO) { try { host.__tvLazyIO.disconnect(); } catch (e) {} }
+start();
+});
+}
 }
 function tvWidget(host, widget, cfg, height, fallback) {
 if (!host) return;
@@ -313,6 +323,7 @@ setTimeout(renderHealth, 3000);
 try { loadNews(); fxLoad(false); if (window.__cryptoStart) window.__cryptoStart(); } catch (e) {}
 }
 ["markets", "country", "crypto", "fx", "news", "forecast", "about"].forEach(function (k) { var el = $("view-" + k); if (el) el.hidden = (k !== v); });
+try { document.dispatchEvent(new CustomEvent("nabd:view", { detail: v })); } catch (e) {}
 if (v !== "country") document.title = "نبض السوق — " + (VIEW_TITLE[v] || "أسعار أسواق العالم");
 var navKey = (v === "country") ? "markets" : v;
 try { if (v !== "country") localStorage.setItem("nabd.lastview.v1", v); } catch (e) {}
