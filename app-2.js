@@ -1164,7 +1164,9 @@ var EXCH = [
 { n: "بورصة قطر", city: "الدوحة", tz: "Asia/Qatar", o: [9, 30], c: [13, 15], d: [0, 1, 2, 3, 4], m: "QA" },
 { n: "بورصة مسقط", city: "مسقط", tz: "Asia/Muscat", o: [10, 0], c: [14, 45], d: [0, 1, 2, 3, 4], m: "OM" },
 { n: "بورصة تورونتو", city: "تورونتو", tz: "America/Toronto", o: [9, 30], c: [16, 0], d: [1, 2, 3, 4, 5], m: "CA" },
-{ n: "بورصة تايلاند", city: "بانكوك", tz: "Asia/Bangkok", o: [10, 0], c: [16, 30], s: [[[10, 0], [12, 30]], [[14, 30], [16, 30]]], d: [1, 2, 3, 4, 5], m: "TH" }
+{ n: "بورصة تايلاند", city: "بانكوك", tz: "Asia/Bangkok", o: [10, 0], c: [16, 30], s: [[[10, 0], [12, 30]], [[14, 30], [16, 30]]], d: [1, 2, 3, 4, 5], m: "TH" },
+{ n: "بورصة إندونيسيا", city: "جاكرتا", tz: "Asia/Jakarta", o: [9, 0], c: [15, 50], s: [[[9, 0], [12, 0]], [[13, 30], [15, 50]]], d: [1, 2, 3, 4, 5], pd: { 5: { o: [9, 0], c: [15, 50], s: [[[9, 0], [11, 30]], [[14, 0], [15, 50]]] } }, m: "ID" },
+{ n: "بورصة باكستان", city: "كراتشي", tz: "Asia/Karachi", o: [9, 32], c: [15, 30], d: [1, 2, 3, 4, 5], pd: { 5: { o: [9, 17], c: [16, 30], s: [[[9, 17], [12, 0]], [[14, 32], [16, 30]]] } }, m: "PK" }
 ];
 function pad2(n) { return (n < 10 ? "0" : "") + n; }
 function tzParts(tz, d) {
@@ -1184,14 +1186,16 @@ return (m[1] === "-" ? -1 : 1) * (parseInt(m[2], 10) * 60 + parseInt(m[3] || "0"
 } catch (e) { return 0; }
 }
 /* جلسة التداول ممكن تبقى جلسة واحدة أو اتنين (بعض البورصات بتقفل ساعة في النص) */
-function sessOf(e) {
-if (e.s && e.s.length) return e.s.map(function (x) { return [x[0][0] * 60 + x[0][1], x[1][0] * 60 + x[1][1]]; });
-return [[e.o[0] * 60 + e.o[1], e.c[0] * 60 + e.c[1]]];
+function sessOf(e, day) {
+var src = e;
+if (e.pd && day != null && e.pd[day]) src = e.pd[day];
+if (src.s && src.s.length) return src.s.map(function (x) { return [x[0][0] * 60 + x[0][1], x[1][0] * 60 + x[1][1]]; });
+return [[src.o[0] * 60 + src.o[1], src.c[0] * 60 + src.c[1]]];
 }
 function exState(e, now) {
 var p = tzParts(e.tz, now);
 var mins = p.h * 60 + p.m;
-var ss = sessOf(e);
+var ss = sessOf(e, p.d);
 var dayOk = e.d.indexOf(p.d) >= 0;
 var cur = null, i;
 for (i = 0; i < ss.length; i++) { if (mins >= ss[i][0] && mins < ss[i][1]) cur = ss[i]; }
@@ -1202,10 +1206,11 @@ var ranges = ss.map(function (x) { return toCairo(x[0]) + "–" + toCairo(x[1]);
 return { open: open, dayOk: dayOk, local: pad2(p.h) + ":" + pad2(p.m), oC: toCairo(ss[0][0]), cC: toCairo(ss[ss.length - 1][1]), ranges: ranges, cur: cur, mins: mins, multi: ss.length > 1 };
 }
 function exMinsToOpen(e, now) {
-var p = tzParts(e.tz, now), mins = p.h * 60 + p.m, ss = sessOf(e);
+var p = tzParts(e.tz, now), mins = p.h * 60 + p.m;
 for (var k = 0; k < 8; k++) {
 var day = (p.d + k) % 7;
 if (e.d.indexOf(day) < 0) continue;
+var ss = sessOf(e, day);
 for (var i = 0; i < ss.length; i++) {
 var o = ss[i][0];
 if (k === 0) { if (mins < o) return o - mins; }
