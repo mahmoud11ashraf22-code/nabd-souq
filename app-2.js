@@ -312,6 +312,9 @@ function buildWidgets() {
 /* شريط التيكر اتشال: كان بيتقص عند الطرفين جوه ويدجت TradingView نفسه، ونفس الأسعار موجودة في الجدول تحته */
 var t = $("tapeWrap");
 if (t) { t.innerHTML = ""; t.hidden = true; t.style.display = "none"; }
+/* الويدجت بيتعمل بس لما تبويب الأسواق يكون ظاهر — غير كده بيتأجل لحد ما يتفتح */
+var mv = $("view-markets");
+if (mv && mv.hidden) return;
 buildBoard();
 }
 var VIEW_TITLE = { markets: "أسعار أسواق العالم", fx: "أسعار العملات", crypto: "العملات الرقمية", news: "الأخبار الاقتصادية", forecast: "تنبؤ 7 أيام", about: "المنهجية والمصادر" };
@@ -324,6 +327,7 @@ try { loadNews(); fxLoad(false); if (window.__cryptoStart) window.__cryptoStart(
 }
 ["markets", "country", "crypto", "fx", "news", "forecast", "about"].forEach(function (k) { var el = $("view-" + k); if (el) el.hidden = (k !== v); });
 try { document.dispatchEvent(new CustomEvent("nabd:view", { detail: v })); } catch (e) {}
+if (v === "markets") { try { buildWidgets(); } catch (e) {} }
 if (v !== "country") document.title = "نبض السوق — " + (VIEW_TITLE[v] || "أسعار أسواق العالم");
 var navKey = (v === "country") ? "markets" : v;
 try { if (v !== "country") localStorage.setItem("nabd.lastview.v1", v); } catch (e) {}
