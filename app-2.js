@@ -404,12 +404,31 @@ cn.textContent = filtering
 : "بيظهر كل الأسواق (" + MK.length + " سوق) — مفيش فلتر شغال";
 }
 } catch (e) {}
-if (!state.favOnly && state.fav.length) {
-list = list.slice().sort(function (a, b) {
-var fa = isFav(a.c) ? 0 : 1, fb = isFav(b.c) ? 0 : 1;
-return fa - fb;
-});
+/* ترتيب الشبكة: المفتوح الأول (الأقرب إغلاقًا)، وبعده اللي هيفتح قريب،
+   وبعدهم الأسواق اللي مواعيدها مش مؤكدة عندنا (بترتيبها الأصلي) */
+var gNow = new Date();
+function gState(m) {
+var ex = null, i;
+if (typeof EXCH === "undefined" || !EXCH) return null;
+for (i = 0; i < EXCH.length; i++) { if (EXCH[i].m === m.c) { ex = EXCH[i]; break; } }
+if (!ex) return null;
+var st = exState(ex, gNow);
+return { open: st.open, closeIn: st.open && st.cur ? st.cur[1] - st.mins : null, openIn: st.open ? null : exMinsToOpen(ex, gNow) };
 }
+var gIdx = {};
+list.forEach(function (m, i) { gIdx[m.c] = i; });
+list = list.slice().sort(function (a, b) {
+var fa = (state.favOnly || !state.fav.length) ? 0 : (isFav(a.c) ? 0 : 1);
+var fb = (state.favOnly || !state.fav.length) ? 0 : (isFav(b.c) ? 0 : 1);
+if (fa !== fb) return fa - fb;
+var sa = gState(a), sb = gState(b);
+if (!sa && !sb) return gIdx[a.c] - gIdx[b.c];
+if (!sa) return 1;
+if (!sb) return -1;
+if (sa.open !== sb.open) return sa.open ? -1 : 1;
+if (sa.open) return (sa.closeIn == null ? 1e9 : sa.closeIn) - (sb.closeIn == null ? 1e9 : sb.closeIn);
+return (sa.openIn == null ? 1e9 : sa.openIn) - (sb.openIn == null ? 1e9 : sb.openIn);
+});
 if (!list.length) {
 var mq = (state.q || "").trim();
 var mmsg;
@@ -434,7 +453,10 @@ if (typeof EXCH === "undefined" || !EXCH) return "";
 for (var i = 0; i < EXCH.length; i++) { if (EXCH[i].m === m.c) { ex = EXCH[i]; break; } }
 if (!ex) return "";
 var stt = exState(ex, new Date());
-return '<span class="tag" style="background:' + (stt.open ? "rgba(75,227,164,.18);color:#4be3a4" : "rgba(255,255,255,.06);color:#9fb3cc") + '">' + (stt.open ? "مفتوح الآن" : "مقفول") + "</span>";
+var lab = stt.open ? "مفتوح الآن" : "مقفول";
+if (stt.open && stt.cur) lab += " · يقفل بعد " + exDur(stt.cur[1] - stt.mins);
+else if (!stt.open) { var mo = exMinsToOpen(ex, new Date()); if (mo != null && mo > 0) lab += " · يفتح بعد " + exDur(mo); }
+return '<span class="tag" style="background:' + (stt.open ? "rgba(75,227,164,.18);color:#4be3a4" : "rgba(255,255,255,.06);color:#9fb3cc") + '">' + lab + "</span>";
 })() +
 '<span class="tag idx">' + ((m.s || []).length ? (m.s.length + " سهم مسجّل") : "بدون أسهم مسجّلة") + "</span>" +
 '<span class="tag ' + (m.qw === 0 ? "lnk" : "px") + '">' + (m.qw === 0 ? "لينكات فقط" : "الأسعار متاحة") + "</span></div>" +
