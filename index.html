@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="script" href="app-1.js?v=20261224f">
-<link rel="preload" as="script" href="app-2.js?v=20261226k">
+<link rel="preload" as="script" href="app-2.js?v=20261226m">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -279,6 +279,9 @@ border:1px solid var(--line);border-radius:12px;padding:9px 14px;cursor:pointer;
 .mkt-hero{padding:6px 0 14px}
 .mkt-hero h1{font-size:clamp(26px,4.4vw,40px);margin:0 0 8px;letter-spacing:-.4px}
 .mkt-hero p{margin:0;color:var(--muted);max-width:70ch}
+.mktpulse{margin:12px 0 0;padding:10px 14px;border:1px solid rgba(127,227,240,.25);background:rgba(127,227,240,.07);border-radius:12px;font-size:13px;line-height:1.7;color:#cfe6f2;display:none}
+.mktpulse.show{display:block}
+.mktpulse b{color:#7fe3f0}
 .mkt-counts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .mkt-counts .b{
 background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;
@@ -1009,6 +1012,7 @@ details.panel[open]{padding-bottom:6px}
 <h1>أسهم</h1>
 <p class="sub">أسعار أسهم 30 سوقًا من ويدجت TradingView الرسمي. الـ22 سوقًا الباقية بصفحة لينكات رسمية، ودليل الـ52 سوقًا تحت — وفيه حالة «مفتوح ولا مقفول» لكل بورصة نعرف مواعيدها، وفلتر تشوف بيه الشغال دلوقتي بس.</p>
 <div class="badges"><span class="badge">للمتابعة فقط — مفيش تداول أو إيداع من الموقع</span><span class="badge">مفيش توصيات شراء أو بيع</span></div>
+<div class="mktpulse" id="mktPulse" aria-live="polite"></div>
 </div>
 <div class="live ok" id="liveChip">ويدجت TradingView</div>
 </div>
@@ -1421,7 +1425,7 @@ details.panel[open]{padding-bottom:6px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app-1.js?v=20261224f"></script>
 
-<script src="app-2.js?v=20261226k"></script>
+<script src="app-2.js?v=20261226m"></script>
 <button id="toTop" type="button" aria-label="رجوع لأعلى الصفحة" title="رجوع لأعلى">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
 </button>
