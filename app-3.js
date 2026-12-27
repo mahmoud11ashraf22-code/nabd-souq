@@ -104,6 +104,19 @@ var COIN_AR = {
 };
 function arOf(id) { var v = (COIN_AR[id] || "").split(" ")[0]; return v || ""; }
 var CACHE_KEY = "nabd.fc.v3", TTL = 30 * 60 * 1000, busy = false, loaded = false;
+/* حدود الفلتر والأحكام — مصدر واحد للأرقام اللي بتظهر في النصوص */
+var FC_MIN_CASES = 15, FC_MIN_RATE = 0.6, FC_WEAK_RATE = 0.45, VOL_LOW = 2, VOL_HIGH = 4;
+var FC_MIN_CASES_TXT = String(FC_MIN_CASES), FC_MIN_RATE_TXT = Math.round(FC_MIN_RATE * 100) + "%";
+function fcSyncFilterText() {
+try {
+var a = document.getElementById("fcMinCases"); if (a) a.textContent = FC_MIN_CASES_TXT;
+var b = document.getElementById("fcWeakPct"); if (b) b.textContent = String(Math.round(FC_WEAK_RATE * 100));
+} catch (e) {}
+}
+try {
+if (document.readyState !== "loading") fcSyncFilterText(); else document.addEventListener("DOMContentLoaded", fcSyncFilterText);
+setTimeout(fcSyncFilterText, 1200);
+} catch (e) {}
 function fmtUsd(v) {
 if (v == null || isNaN(v)) return "—";
 var a = Math.abs(v), d = a >= 1000 ? 0 : (a >= 1 ? 2 : (a >= 0.01 ? 4 : (a >= 0.0001 ? 6 : 8)));
@@ -250,7 +263,7 @@ return {
 h: h, call: call, n: mine.n, w: mine.w,
 fromDate: mine.first != null ? fcBarDate(a.length, mine.first) : null,
 toDate: mine.last != null ? fcBarDate(a.length, mine.last) : null,
-rate: mine.n >= 15 ? mine.w / mine.n : null,
+rate: mine.n >= FC_MIN_CASES ? mine.w / mine.n : null,
 lo: w != null ? price * Math.exp(-w) : null,
 hi: w != null ? price * Math.exp(w) : null
 };
@@ -891,16 +904,16 @@ var n = (hs && hs.n != null) ? hs.n : null;
 var win = "";
 try { win = hs ? fcWin(hs) : ""; } catch (e) { win = ""; }
 var rateTxt, lowMark = "";
-if (a.rate != null && n != null && n >= 15) {
+if (a.rate != null && n != null && n >= FC_MIN_CASES) {
 rateTxt = Math.round(a.rate * 100) + "%";
-if (a.rate < 0.45) lowMark = ' <span class="fct-low">إشارة ضعيفة</span>';
+if (a.rate < FC_WEAK_RATE) lowMark = ' <span class="fct-low">إشارة ضعيفة</span>';
 } else { rateTxt = '<span class="muted" style="font-size:11.5px">حالات قليلة</span>'; }
 return {
 id: c[0], name: c[1], sym: c[2],
 call: a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي"),
 cls: a.call === "up" ? "up" : (a.call === "down" ? "down" : "flat"),
 rateTxt: rateTxt + lowMark,
-rate: (a.rate != null && n != null && n >= 15) ? Math.round(a.rate * 100) : "",
+rate: (a.rate != null && n != null && n >= FC_MIN_CASES) ? Math.round(a.rate * 100) : "",
 since: a.sigSince ? fcDateShort(a.sigSince) : "",
 sinceDays: (a.sigDays != null) ? a.sigDays : "",
 n: n != null ? n : "",
@@ -1554,14 +1567,14 @@ COINS.forEach(function (z) {
 var h7 = fcRated7(coinCacheGet(z[0]));
 if (!h7) return;
 rated++;
-if (h7.rate >= 0.6) above++;
+if (h7.rate >= FC_MIN_RATE) above++;
 if (!best || h7.rate > best.r) best = { r: h7.rate, n: z[1], cases: h7.n, id: z[0] };
 });
 var bestEl = $("fcHeroBest");
 if (bestEl) {
 bestEl.innerHTML = best
-? "أعلى نسبة نجاح تاريخية (7 أيام): <b>" + (arOf(best.id) || best.n) + " <bdi dir=\"ltr\">" + Math.round(best.r * 100) + "%</bdi></b> · " + best.cases + " حالة · <b>" + above + "</b> من " + rated + " عملات فوق 60% (صاعد/هابط، بحالات 15 على الأقل)"
-: "مفيش عملة عندها 15 حالة على الأقل — مفيش نسبة نجاح تاريخية موثوقة";
+? "أعلى نسبة نجاح تاريخية (7 أيام): <b>" + (arOf(best.id) || best.n) + " <bdi dir=\"ltr\">" + Math.round(best.r * 100) + "%</bdi></b> · " + best.cases + " حالة · <b>" + above + "</b> من " + rated + " عملات فوق " + FC_MIN_RATE_TXT + " (صاعد/هابط، بحالات " + FC_MIN_CASES + " على الأقل)"
+: "مفيش عملة عندها " + FC_MIN_CASES + " حالة على الأقل — مفيش نسبة نجاح تاريخية موثوقة";
 }
 hz.innerHTML = a.hs.map(function (x) {
 var l2 = x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي");
@@ -1719,15 +1732,15 @@ var v = coinCacheGet(c[0]);
 if (!v) return;
 n++;
 var h7 = v.hs ? v.hs.filter(function (q) { return q.h === 7; })[0] : null;
-if (!h7 || h7.rate == null || h7.n < 15) return;
-if (h7.rate < 0.6) return;
+if (!h7 || h7.rate == null || h7.n < FC_MIN_CASES) return;
+if (h7.rate < FC_MIN_RATE) return;
 var row = { c: c, a: v, rate: h7.rate, cases: h7.n, lo: h7.lo, hi: h7.hi, fromDate: h7.fromDate, toDate: h7.toDate };
 if (h7.call === "up") up.push(row); else if (h7.call === "down") down.push(row);
 });
 up.sort(function (a, b) { return b.rate - a.rate; });
 down.sort(function (a, b) { return b.rate - a.rate; });
 function block(title, arr, cls) {
-if (!arr.length) return '<p class="note" style="margin:6px 0">مفيش إشارات ' + title + ' فوق 60% دلوقتي.</p>';
+if (!arr.length) return '<p class="note" style="margin:6px 0">مفيش إشارات ' + title + ' فوق ' + FC_MIN_RATE_TXT + ' دلوقتي.</p>';
 return '<div class="cd-h" style="margin:10px 0 6px">' + title + " (" + arr.length + ")</div>" +
 '<div class="cd-alist">' + arr.map(function (r) {
 return '<div class="cd-arow" data-coin="' + r.c[0] + '" role="button" tabindex="0" style="cursor:pointer">' +
@@ -1738,7 +1751,7 @@ return '<div class="cd-arow" data-coin="' + r.c[0] + '" role="button" tabindex="
 }
 if (!n) { box.innerHTML = '<p class="note">بيتحسب لما الكروت تحمّل…</p>'; return; }
 box.innerHTML = block("صاعد", up, "pos") + block("هابط", down, "neg") +
-'<p class="note" style="margin-top:10px">الفلتر: نسبة نجاح تاريخية 7 أيام 60% أو أكتر، وعدد حالات 15 على الأقل — من ' + n + ' سوق محسوبين. ده مش ترشيح ولا توصية: دي أسواق قاعدتها طلعت صح أكتر من غيرها في آخر 300 شمعة يومية، وممكن تفشل بعد كده عادي.</p>';
+'<p class="note" style="margin-top:10px">الفلتر: نسبة نجاح تاريخية 7 أيام ' + FC_MIN_RATE_TXT + ' أو أكتر، وعدد حالات ' + FC_MIN_CASES + ' على الأقل — من ' + n + ' سوق محسوبين. ده مش ترشيح ولا توصية: دي أسواق قاعدتها طلعت صح أكتر من غيرها في آخر 300 شمعة يومية، وممكن تفشل بعد كده عادي.</p>';
 Array.prototype.forEach.call(box.querySelectorAll("[data-coin]"), function (el) {
 el.addEventListener("click", function () { openCoin(el.getAttribute("data-coin")); });
 });
@@ -1761,7 +1774,7 @@ return null;
 }
 function fcRated7(v) {
 var h7 = (v && v.hs) ? v.hs.filter(function (q) { return q.h === 7; })[0] : null;
-if (!h7 || h7.rate == null || h7.n < 15) return null;
+if (!h7 || h7.rate == null || h7.n < FC_MIN_CASES) return null;
 if (h7.call !== "up" && h7.call !== "down") return null;
 return h7;
 }
@@ -1772,7 +1785,7 @@ COINS.forEach(function (c) {
 var h7 = fcRated7(coinCacheGet(c[0]));
 if (!h7) return;
 rated++;
-if (h7.rate >= 0.6) above++;
+if (h7.rate >= FC_MIN_RATE) above++;
 });
 } catch (e) {}
 return { above: above, rated: rated };
@@ -1788,7 +1801,7 @@ cand.sort(function (a, b) { return b.r.rate - a.r.rate; });
 var t = cand[0];
 var br = fcBreadth();
 txt.innerHTML = "أقوى إشارة النهاردة: <b>" + (arOf(t.r.c[0]) || t.r.c[1]) + "</b> " + (arOf(t.r.c[0]) ? '<span style="font-size:11.5px;color:#8ba0bd">' + t.r.c[1] + "</span> " : "") + t.dir + ' · نجاح تاريخي <bdi dir="ltr">' + Math.round(t.r.rate * 100) + "%</bdi> على " + t.r.cases + " حالة" + (fcWin(t.r) ? " (" + fcWin(t.r) + ")" : "") +
-(br.rated >= 3 ? " · <b>" + br.above + "</b> من " + br.rated + " عملات نسبة نجاحها التاريخية فوق 60% (صاعد/هابط، بحالات 15+)" : "");
+(br.rated >= 3 ? " · <b>" + br.above + "</b> من " + br.rated + " عملات نسبة نجاحها التاريخية فوق " + FC_MIN_RATE_TXT + " (صاعد/هابط، بحالات " + FC_MIN_CASES + "+)" : "");
 el.style.display = "flex";
 }
 var __tsAt = 0;
@@ -1804,7 +1817,7 @@ if (!a || !a.hs) return;
 seen++;
 var h7 = null;
 for (var j = 0; j < a.hs.length; j++) if (a.hs[j].h === 7) { h7 = a.hs[j]; break; }
-if (!h7 || h7.rate == null || h7.n < 15 || h7.rate < 0.6) return;
+if (!h7 || h7.rate == null || h7.n < FC_MIN_CASES || h7.rate < FC_MIN_RATE) return;
 var meta = null;
 try {
 if (typeof COINS !== "undefined" && COINS && COINS.length) {
@@ -1850,7 +1863,7 @@ if (r.a.call === "up") up++; else if (r.a.call === "down") down++; else flat++;
 if (r.a.trend != null) { tSum += r.a.trend; tN++; if (!best || r.a.trend > best.a.trend) best = r; if (!worst || r.a.trend < worst.a.trend) worst = r; }
 var h7r = fcRated7(r.a);
 if (h7r) { wSum += h7r.w; wN += h7r.n; }
-if (h7r && h7r.rate >= 0.6) strong++;
+if (h7r && h7r.rate >= FC_MIN_RATE) strong++;
 });
 var n = rows.length;
 var ratedN = 0;
@@ -1872,8 +1885,8 @@ box3("صاعد خلال 7 أيام", up, "#4be3a4") + box3("عرضي", flat, "#f
 '<div style="display:flex;height:9px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.06);margin-bottom:12px">' +
 '<i style="width:' + pctUp + '%;background:#4be3a4"></i><i style="width:' + pctFlat + '%;background:#ffdd85"></i><i style="width:' + Math.max(0, 100 - pctUp - pctFlat) + '%;background:#ff9aa5"></i></div>' +
 '<div class="mrow"><span class="k">متوسط توافق المؤشرات</span><span class="v"><span class="sent ' + (avgT != null && avgT >= 65 ? "pos" : (avgT != null && avgT >= 45 ? "neu" : "neg")) + '">' + (avgT == null ? "—" : avgT + "/100") + "</span> " + tWord + "</span></div>" +
-'<div class="mrow"><span class="k">متوسط نسبة النجاح التاريخية (7 أيام، صاعد/هابط، 15+ حالة)</span><span class="v">' + (avgW == null ? "—" : avgW + "%") + ' <small style="color:#7f93b0">(' + wN + ' حالة من ' + ratedN + ' عملة)</small></span></div>' +
-'<div class="mrow"><span class="k">أسواق بنسبة نجاح تاريخية 60% أو أكتر (صاعد/هابط، بحالات 15+)</span><span class="v">' + strong + " من " + ratedN + "</span></div>" +
+'<div class="mrow"><span class="k">متوسط نسبة النجاح التاريخية (7 أيام، صاعد/هابط، ' + FC_MIN_CASES + '+ حالة)</span><span class="v">' + (avgW == null ? "—" : avgW + "%") + ' <small style="color:#7f93b0">(' + wN + ' حالة من ' + ratedN + ' عملة)</small></span></div>' +
+'<div class="mrow"><span class="k">أسواق بنسبة نجاح تاريخية ' + FC_MIN_RATE_TXT + ' أو أكتر (صاعد/هابط، بحالات ' + FC_MIN_CASES + '+)</span><span class="v">' + strong + " من " + ratedN + "</span></div>" +
 '<div class="mrow"><span class="k">إشارتها اتغيرت من آخر حساب</span><span class="v">' + (function () {
 var chg = window.__changedNow || [];
 if (!window.__prevKnown) return "أول حساب — مفيش مقارنة";
@@ -1897,12 +1910,12 @@ if (!vals.length) {
 vol.innerHTML = '<p class="note">مفيش تقلبات محسوبة لسه — استنى الكروت تحمّل.</p>';
 } else {
 var avg = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
-var state = avg < 2 ? ["هادي", "#4be3a4"] : (avg < 4 ? ["عادي", "#ffdd85"] : ["متقلب", "#ff9aa5"]);
+var state = avg < VOL_LOW ? ["هادي", "#4be3a4"] : (avg < VOL_HIGH ? ["عادي", "#ffdd85"] : ["متقلب", "#ff9aa5"]);
 vol.innerHTML = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
 '<span style="font-size:30px;font-weight:900;color:' + state[1] + '">±' + avg.toFixed(1) + "%</span>" +
 '<span class="fc-pill" style="background:' + state[1] + ';color:#0b1a12;border:0">' + state[0] + "</span>" +
 '<span class="muted" style="font-size:12px">متوسط التقلب المتوقع خلال 7 أيام لـ' + vals.length + " عملة (انحراف معياري يومي × جذر 7)</span></div>" +
-'<p class="note" style="margin-top:8px">الحدود: أقل من 2% هادي، من 2% لـ4% عادي، فوق 4% متقلب. الرقم بيتحسب من نفس السلاسل اليومية بتاعة الكروت، مش من مؤشر خارجي.</p>';
+'<p class="note" style="margin-top:8px">الحدود: أقل من ' + VOL_LOW + '% هادي، من ' + VOL_LOW + '% لـ' + VOL_HIGH + '% عادي، فوق ' + VOL_HIGH + '% متقلب. الرقم بيتحسب من نفس السلاسل اليومية بتاعة الكروت، مش من مؤشر خارجي.</p>';
 var st = $("fcVolStamp");
 if (st) st.textContent = "آخر حساب: " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
 }
@@ -2553,7 +2566,7 @@ try {
 COINS.forEach(function (z) {
 var v = fcVal(z[0]); if (!v || !v.hs) return;
 var h7 = v.hs.filter(function (q) { return q.h === 7; })[0];
-if (!h7 || h7.rate == null || h7.n < 15 || h7.rate < 0.6) return;
+if (!h7 || h7.rate == null || h7.n < FC_MIN_CASES || h7.rate < FC_MIN_RATE) return;
 if (!topSig || h7.rate > topSig.r) topSig = { r: h7.rate, n: z[1], call: h7.call, cases: h7.n, win: (window.__shWin && window.__shWin(h7)) || "" };
 });
 } catch (e) {}
@@ -2562,7 +2575,7 @@ var acc = (btc && btc.rate != null) ? "نجاح تاريخي " + Math.round(btc.
 var head = btc ? ("Bitcoin " + lb + (acc ? " · " + acc : "")) : "";
 box.innerHTML = '<div class="hp-text"><div class="hp-row">' + (head || "افتح التوقعات عشان تشوف نبض النهاردة") + "</div>" +
 (topSig ? '<div class="hp-sub">أعلى نسبة نجاح تاريخية النهاردة: <b>' + topSig.n + " " + (topSig.call === "up" ? "صاعد" : (topSig.call === "down" ? "هابط" : "عرضي")) + " " + Math.round(topSig.r * 100) + "%</b> نجاح تاريخي · " + topSig.cases + " حالة" + (topSig.win ? " (" + topSig.win + ")" : "") + "</div>" : "") +
-(rated ? '<div class="hp-sub"><b>' + above + "</b> من " + rated + " عملات نسبة نجاحها التاريخية فوق 60% (صاعد/هابط، بحالات 15+)</div>" : "") +
+(rated ? '<div class="hp-sub"><b>' + above + "</b> من " + rated + " عملات نسبة نجاحها التاريخية فوق " + FC_MIN_RATE_TXT + " (صاعد/هابط، بحالات " + FC_MIN_CASES + "+)</div>" : "") +
 (btc && window.__shWin && window.__shWin(btc.hs[1]) ? '<div class="hp-sub" style="color:#7f93b0">الفترة اللي بين قوسين هي نافذة العينة: آخر تاريخ فيها هو آخر حالة اتقيّمت بعد ما مدة التوقع كملت — مش تاريخ تحديث السعر، فممكن تكون أقدم من النهاردة.</div>' : "") +
 '</div><div class="hp-go"><button type="button" class="fc-help primary" id="hpGo">افتح تبويب التوقعات ›</button>' +
 '<button type="button" class="fc-help" id="hpCopy" style="margin-inline-start:6px">انسخ نبض النهاردة</button></div>';
@@ -2577,7 +2590,7 @@ if (cp) cp.addEventListener("click", function () {
 var lines = ["نبض السوق — نبض النهاردة (بتوقيت مصر " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + ")"];
 if (head) lines.push(head.replace(/\s+/g, " "));
 if (topSig) lines.push("أقوى إشارة النهاردة: " + topSig.n + " " + (topSig.call === "up" ? "صاعد" : (topSig.call === "down" ? "هابط" : "عرضي")) + " " + Math.round(topSig.r * 100) + "% نجاح تاريخي · " + topSig.cases + " حالة");
-if (rated) lines.push(above + " من " + rated + " عملات نسبة نجاحها التاريخية فوق 60% (صاعد/هابط، بحالات 15+)");
+if (rated) lines.push(above + " من " + rated + " عملات نسبة نجاحها التاريخية فوق " + FC_MIN_RATE_TXT + " (صاعد/هابط، بحالات " + FC_MIN_CASES + "+)");
 lines.push("دي نسب نجاح تاريخية على عينة، مش توصية شراء أو بيع.");
 lines.push("https://mahmoud11ashraf22-code.github.io/nabd-souq/#forecast");
 var txt = lines.join("\n");
