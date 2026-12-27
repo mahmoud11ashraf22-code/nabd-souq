@@ -377,7 +377,7 @@ $("mktCounts").innerHTML =
 '<div class="b"><strong>' + MK.length + '</strong><span>سوق في اللوحة</span></div>' +
 '<div class="b"><strong>' + official + '</strong><span>لينك بورصة رسمي</span></div>' +
 '<div class="b"><strong>' + opened + '</strong><span>لينك اتفتح وقت النشر</span></div>';
-$("mktNote").textContent = "الأسعار في ويدجت TradingView فوق. 30 سوقًا بيرجّع لها الويدجت أسعارًا حقيقية، و22 سوقًا TradingView مش بيسمح بعرض أسعارها في الويدجت المدمج — صفحاتها بتعرض اللينك الرسمي واسم كل سهم بلينكه، بدون أي رقم من عندنا.";
+$("mktNote").textContent = "الأسعار في ويدجت TradingView فوق. " + MK.filter(function (m) { return m.qw !== 0; }).length + " سوقًا بيرجّع لها الويدجت أسعارًا حقيقية، و" + MK.filter(function (m) { return m.qw === 0; }).length + " سوقًا TradingView مش بيسمح بعرض أسعارها في الويدجت المدمج — صفحاتها بتعرض اللينك الرسمي واسم كل سهم بلينكه، بدون أي رقم من عندنا.";
 }
 function renderMovers() {}
 function chips() {
@@ -1711,12 +1711,17 @@ window.__nabdBoot = true;
 try { if (!$("view-markets").hidden) buildWidgets(); } catch (e) {}
 }, 0);
 var dt = $("dirToggle");
+if (dt && dt.getAttribute("aria-expanded") !== "true") dt.textContent = "اعرض دليل الأسواق (" + MK.length + " سوق)";
+(function () {
+var e2 = $("exCount2"); if (e2) e2.textContent = (typeof EXCH !== "undefined" && EXCH) ? EXCH.length : "—";
+var mt = $("mkTotalTxt"); if (mt) mt.textContent = MK.length;
+})();
 if (dt) dt.addEventListener("click", function () {
 dirOpen = !dirOpen;
 var body = $("dirBody");
 if (body) body.hidden = !dirOpen;
 dt.setAttribute("aria-expanded", String(dirOpen));
-dt.textContent = dirOpen ? "اقفل دليل الأسواق" : "اعرض دليل الأسواق (52 سوق)";
+dt.textContent = dirOpen ? "اقفل دليل الأسواق" : ("اعرض دليل الأسواق (" + MK.length + " سوق)");
 if (dirOpen) grid();
 });
 function coinOrigin() {
