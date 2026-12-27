@@ -1573,8 +1573,11 @@ callEl.className = "fchero-call " + (a.call === "up" ? "up" : (a.call === "down"
 callEl.textContent = lb;
 pr.textContent = fmtUsd(a.price);
 var _hw = (typeof window.__shWin === "function") ? window.__shWin(a.hs[1]) : "";
-var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (_hw ? " (" + _hw + ")" : "") : "حالات قليلة — مفيش نسبة موثوقة";
-meta.textContent = "التوقع الأساسي خلال 7 أيام — " + acc + (a.sigSince ? " · الإشارة من " + fcDateShort(a.sigSince) + (a.sigDays ? " (" + a.sigDays + " يوم)" : "") : "");
+var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" : "حالات قليلة — مفيش نسبة موثوقة";
+var _l2 = [];
+if (_hw) _l2.push("العينة: " + _hw);
+if (a.sigSince) _l2.push("الإشارة من " + fcDateShort(a.sigSince) + (a.sigDays ? " (" + a.sigDays + " يوم)" : ""));
+meta.innerHTML = '<div>التوقع الأساسي خلال 7 أيام — ' + acc + "</div>" + (_l2.length ? '<div style="font-size:12px;color:#8ba0bd;margin-top:3px">' + _l2.join(" · ") + "</div>" : "");
 try { window.__homePulse && window.__homePulse(); } catch (e) {}
 var best = null, above = 0, rated = 0;
 COINS.forEach(function (z) {
