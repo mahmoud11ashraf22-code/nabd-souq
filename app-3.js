@@ -116,6 +116,7 @@ var b = document.getElementById("fcWeakPct"); if (b) b.textContent = String(Math
 try {
 if (document.readyState !== "loading") fcSyncFilterText(); else document.addEventListener("DOMContentLoaded", fcSyncFilterText);
 setTimeout(fcSyncFilterText, 1200);
+try { setTimeout(fcWinSync, 1500); } catch (e) {}
 } catch (e) {}
 function fmtUsd(v) {
 if (v == null || isNaN(v)) return "—";
@@ -1154,7 +1155,7 @@ if (sp) sp.textContent = done ? ("بجيب بيانات " + done + " من " + to
 lastList = list || [];
 var map = {};
 list.forEach(function (x) { map[x.c[0]] = x; });
-setTimeout(function () { try { checkAlerts(); } catch (e) {} try { renderAlertsPanel(); } catch (e) {} try { renderHero(); } catch (e) {} try { renderBreadth(); } catch (e) {} try { renderStrong(); } catch (e) {} try { if (cmpInit) renderCompare(); } catch (e) {} try { renderAcc(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} }, 60);
+setTimeout(function () { try { checkAlerts(); } catch (e) {} try { renderAlertsPanel(); } catch (e) {} try { renderHero(); } catch (e) {} try { renderBreadth(); } catch (e) {} try { renderStrong(); } catch (e) {} try { if (cmpInit) renderCompare(); } catch (e) {} try { renderAcc(); } catch (e) {} try { renderStats(); } catch (e) {} try { primeSeries(); } catch (e) {} try { fcWinSync(); } catch (e) {} }, 60);
 var wl = watchGet();
 var order = COINS.slice();
 if (onlyWatched) order = order.filter(function (c) { return wl.indexOf(c[0]) >= 0; });
@@ -1468,6 +1469,18 @@ try {
 var o = JSON.parse(localStorage.getItem(SER_KEY) || "{}");
 o[id] = { at: Date.now(), c: closes.slice(-400) };
 localStorage.setItem(SER_KEY, JSON.stringify(o));
+} catch (e) {}
+}
+function fcWinSync() {
+try {
+var all = serAll(), min = null, max = null, n = 0, k, L;
+for (k in all) { L = all[k].length; n++; if (min == null || L < min) min = L; if (max == null || L > max) max = L; }
+if (!n) return;
+var band = (min === max) ? (max + " شمعة يومية") : ("من " + min + " لـ " + max + " شمعة يومية حسب العملة");
+var badge = document.getElementById("fcWinBadge");
+if (badge) badge.textContent = "نافذة البيانات: " + band + " — محسوبة من السلاسل المحمّلة فعليًا (" + n + " عملة) · أزواج العملات: بنطلب لحد 200 يوم، والمتاح بيظهر في تبويب العملات";
+var acc = document.getElementById("fcAccWin");
+if (acc) acc.textContent = "آخر " + band + " لكل سوق — محسوبة لوحدها";
 } catch (e) {}
 }
 function serAll() {
