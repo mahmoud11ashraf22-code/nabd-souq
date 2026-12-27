@@ -603,6 +603,7 @@ $("demoBanner").classList.remove("show");
 applyGlobal(data.global);
 markSource();
 render();
+try { window.__cdSrcSync && window.__cdSrcSync(); } catch (e) {}
 var t = new Date().toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false});
 setFreshness("live", "مباشر • آخر تحديث " + t);
 snapSave(state.coins, state.source, state.lastAt);
@@ -621,6 +622,7 @@ $("demoBanner").classList.add("show");
 applyGlobal(DEMO.global);
 markSource();
 render();
+try { window.__cdSrcSync && window.__cdSrcSync(); } catch (e) {}
 setFreshness("demo", "بيانات تجريبية — ليست أسعارًا حقيقية");
 }
 }).finally(function(){
@@ -842,9 +844,9 @@ window.__cryptoStart = cryptoStart;
 window.__coinMeta = function () {
 var out = {};
 (state.coins || []).forEach(function (c) {
-out[c.id] = { ar: (COIN_AR[c.id] || "").split(" ")[0], en: c.name || "", sym: (c.symbol || "").toUpperCase() };
+out[c.id] = { ar: (COIN_AR[c.id] || "").split(" ")[0], en: c.name || "", sym: (c.symbol || "").toUpperCase(), src: state.source || "", upd: srcStamp(c.updated), demo: !!state.demo, price: (c.price != null && isFinite(c.price)) ? Number(c.price) : null, chg24: (c.chg24 != null && isFinite(c.chg24)) ? Number(c.chg24) : null };
 });
-for (var k in COIN_AR) if (!out[k]) out[k] = { ar: String(COIN_AR[k] || "").split(" ")[0], en: "", sym: "" };
+for (var k in COIN_AR) if (!out[k]) out[k] = { ar: String(COIN_AR[k] || "").split(" ")[0], en: "", sym: "", src: "", upd: "", demo: false };
 return out;
 };
 })();
