@@ -833,7 +833,7 @@ srHTML +
 '<div class="fc-basis" hidden>على أي أساس: ' + basisText(a) + "</div>" +
 '<span class="fc-det">التفاصيل والشارت ›</span>' +
 staleNote +
-'<div class="fc-note">نسبة النجاح = نجاح نفس القاعدة على أسعار آخر سنة (' + (a.bars || "—") + ' شمعة يومية من OKX)، محسوبة بتقييم كل يوم (حالات متداخلة)' + (fcWin(a.hs[1]) ? " · فترة العينة: " + fcWin(a.hs[1]) : "") + '. والمدى فوق = السعر ± انحراف معياري واحد (تقلّب 30 يوم × جذر المدة) — مدى تقلّب محسوب، مش توقع سعر. نسبة نجاح تاريخية، مش ضمان ومش توصية بشراء أو بيع.</div>' +
+'<div class="fc-note">نسبة النجاح = نجاح نفس القاعدة على أسعار آخر (' + (a.bars || "—") + ' شمعة يومية من OKX) — يعني حوالي آخر 10 شهور، مش سنة كاملة، محسوبة بتقييم كل يوم (حالات متداخلة)' + (fcWin(a.hs[1]) ? " · فترة العينة: " + fcWin(a.hs[1]) : "") + '. والمدى فوق = السعر ± انحراف معياري واحد (تقلّب 30 يوم × جذر المدة) — مدى تقلّب محسوب، مش توقع سعر. نسبة نجاح تاريخية، مش ضمان ومش توصية بشراء أو بيع.</div>' +
 "</article>";
 }
 var tableSort = (function () { try { var v = JSON.parse(localStorage.getItem("nabd.fctsort") || "null"); return (v && v.key) ? v : null; } catch (e) { return null; } })();
@@ -1610,7 +1610,7 @@ return '<div class="mrow"><span class="k">' + hzLabel(h) +
 '<span class="v" style="text-align:start"><span class="sent ' + cls + '">نجاح تاريخي ' + Math.round(a.rate * 100) + "%</span>" +
 '<br><small style="color:#7f93b0">أقوى: ' + a.best.n + " " + Math.round(a.best.r * 100) + "% · أضعف: " + a.worst.n + " " + Math.round(a.worst.r * 100) + "%</small></span></div>";
 }).join("");
-box.innerHTML = rows + '<p class="note" style="margin-top:10px">دي نسبة نجاح القاعدة نفسها على كل الأسواق اللي عندنا بياناتها، محسوبة بتقييم كل يوم على آخر سنة. مش مؤشر أداء استثماري، ومش وعد بنفس النتيجة في المستقبل.</p>';
+box.innerHTML = rows + '<p class="note" style="margin-top:10px">دي نسبة نجاح القاعدة نفسها على كل الأسواق اللي عندنا بياناتها، محسوبة بتقييم كل يوم على آخر 300 شمعة يومية (حوالي 10 شهور). مش مؤشر أداء استثماري، ومش وعد بنفس النتيجة في المستقبل.</p>';
 }
 var cmpInit = false;
 function cmpFill() {
@@ -1738,7 +1738,7 @@ return '<div class="cd-arow" data-coin="' + r.c[0] + '" role="button" tabindex="
 }
 if (!n) { box.innerHTML = '<p class="note">بيتحسب لما الكروت تحمّل…</p>'; return; }
 box.innerHTML = block("صاعد", up, "pos") + block("هابط", down, "neg") +
-'<p class="note" style="margin-top:10px">الفلتر: نسبة نجاح تاريخية 7 أيام 60% أو أكتر، وعدد حالات 15 على الأقل — من ' + n + ' سوق محسوبين. ده مش ترشيح ولا توصية: دي أسواق قاعدتها طلعت صح أكتر من غيرها في آخر سنة، وممكن تفشل بعد كده عادي.</p>';
+'<p class="note" style="margin-top:10px">الفلتر: نسبة نجاح تاريخية 7 أيام 60% أو أكتر، وعدد حالات 15 على الأقل — من ' + n + ' سوق محسوبين. ده مش ترشيح ولا توصية: دي أسواق قاعدتها طلعت صح أكتر من غيرها في آخر 300 شمعة يومية، وممكن تفشل بعد كده عادي.</p>';
 Array.prototype.forEach.call(box.querySelectorAll("[data-coin]"), function (el) {
 el.addEventListener("click", function () { openCoin(el.getAttribute("data-coin")); });
 });
@@ -1872,7 +1872,7 @@ box3("صاعد خلال 7 أيام", up, "#4be3a4") + box3("عرضي", flat, "#f
 '<div style="display:flex;height:9px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.06);margin-bottom:12px">' +
 '<i style="width:' + pctUp + '%;background:#4be3a4"></i><i style="width:' + pctFlat + '%;background:#ffdd85"></i><i style="width:' + Math.max(0, 100 - pctUp - pctFlat) + '%;background:#ff9aa5"></i></div>' +
 '<div class="mrow"><span class="k">متوسط توافق المؤشرات</span><span class="v"><span class="sent ' + (avgT != null && avgT >= 65 ? "pos" : (avgT != null && avgT >= 45 ? "neu" : "neg")) + '">' + (avgT == null ? "—" : avgT + "/100") + "</span> " + tWord + "</span></div>" +
-'<div class="mrow"><span class="k">متوسط نسبة النجاح التاريخية (7 أيام، صاعد/هابط، 15+ حالة)</span><span class="v">' + (avgW == null ? "—" : avgW + "%") + ' <small style="color:#7f93b0">(' + wN + ' حالة)</small></span></div>' +
+'<div class="mrow"><span class="k">متوسط نسبة النجاح التاريخية (7 أيام، صاعد/هابط، 15+ حالة)</span><span class="v">' + (avgW == null ? "—" : avgW + "%") + ' <small style="color:#7f93b0">(' + wN + ' حالة من ' + ratedN + ' عملة)</small></span></div>' +
 '<div class="mrow"><span class="k">أسواق بنسبة نجاح تاريخية 60% أو أكتر (صاعد/هابط، بحالات 15+)</span><span class="v">' + strong + " من " + ratedN + "</span></div>" +
 '<div class="mrow"><span class="k">إشارتها اتغيرت من آخر حساب</span><span class="v">' + (function () {
 var chg = window.__changedNow || [];
@@ -2377,8 +2377,8 @@ cdCell("أعلى 7 أيام", w7[0] != null ? fmtUsd(w7[0]) : "—", "أعلى �
 cdCell("أدنى 7 أيام", w7[1] != null ? fmtUsd(w7[1]) : "—", "أدنى إغلاق يومي في آخر 7 أيام — من الإغلاقات، مش أدنى سعر لحظي.") +
 cdCell("أعلى 30 يوم", w30[0] != null ? fmtUsd(w30[0]) : "—", "أعلى إغلاق يومي في آخر 30 يوم.") +
 cdCell("أدنى 30 يوم", w30[1] != null ? fmtUsd(w30[1]) : "—", "أدنى إغلاق يومي في آخر 30 يوم.") +
-cdCell("أعلى سنة", w365[0] != null ? fmtUsd(w365[0]) : "—", "أعلى إغلاق يومي في آخر سنة (حسب الشموع المتاحة).") +
-cdCell("أدنى سنة", w365[1] != null ? fmtUsd(w365[1]) : "—", "أدنى إغلاق يومي في آخر سنة (حسب الشموع المتاحة).") +
+cdCell("أعلى 300 يوم", w365[0] != null ? fmtUsd(w365[0]) : "—", "أعلى إغلاق يومي في آخر 300 شمعة متاحة (حوالي 10 شهور).") +
+cdCell("أدنى 300 يوم", w365[1] != null ? fmtUsd(w365[1]) : "—", "أدنى إغلاق يومي في آخر 300 شمعة متاحة (حوالي 10 شهور).") +
 cdCell("RSI (14)", a.rsi.toFixed(0), "RSI(14) من 0 لـ100: فوق 70 تشبّع شراء، وتحت 30 تشبّع بيع — مؤشر، مش توصية.") +
 cdCell("توافق المؤشرات", a.trend != null ? a.trend + "/100 (" + (a.trend >= 65 ? "قوي" : (a.trend >= 45 ? "متوسط" : "ضعيف")) + ")" : "—", "مقياس اتفاق المؤشرات من 100 (متوسطات + RSI + زخم + MACD) — اتفاق مش نسبة نجاح ولا احتمال.") +
 cdCell("متوسط 20 يوم", fmtUsd(a.ma20), "متوسط إغلاقات آخر 20 يوم — مقياس اتجاه قصير.") +
@@ -2554,15 +2554,16 @@ COINS.forEach(function (z) {
 var v = fcVal(z[0]); if (!v || !v.hs) return;
 var h7 = v.hs.filter(function (q) { return q.h === 7; })[0];
 if (!h7 || h7.rate == null || h7.n < 15 || h7.rate < 0.6) return;
-if (!topSig || h7.rate > topSig.r) topSig = { r: h7.rate, n: z[1], call: h7.call, cases: h7.n };
+if (!topSig || h7.rate > topSig.r) topSig = { r: h7.rate, n: z[1], call: h7.call, cases: h7.n, win: (window.__shWin && window.__shWin(h7)) || "" };
 });
 } catch (e) {}
 var lb = btc ? (btc.call === "up" ? "صاعد" : (btc.call === "down" ? "هابط" : "عرضي")) : "";
 var acc = (btc && btc.rate != null) ? "نجاح تاريخي " + Math.round(btc.rate * 100) + "% · " + btc.hs[1].n + " حالة" + (window.__shWin && window.__shWin(btc.hs[1]) ? " (" + window.__shWin(btc.hs[1]) + ")" : "") : "";
 var head = btc ? ("Bitcoin " + lb + (acc ? " · " + acc : "")) : "";
 box.innerHTML = '<div class="hp-text"><div class="hp-row">' + (head || "افتح التوقعات عشان تشوف نبض النهاردة") + "</div>" +
-(topSig ? '<div class="hp-sub">أقوى إشارة النهاردة: <b>' + topSig.n + " " + (topSig.call === "up" ? "صاعد" : (topSig.call === "down" ? "هابط" : "عرضي")) + " " + Math.round(topSig.r * 100) + "%</b> نجاح تاريخي · " + topSig.cases + " حالة</div>" : "") +
+(topSig ? '<div class="hp-sub">أعلى نسبة نجاح تاريخية النهاردة: <b>' + topSig.n + " " + (topSig.call === "up" ? "صاعد" : (topSig.call === "down" ? "هابط" : "عرضي")) + " " + Math.round(topSig.r * 100) + "%</b> نجاح تاريخي · " + topSig.cases + " حالة" + (topSig.win ? " (" + topSig.win + ")" : "") + "</div>" : "") +
 (rated ? '<div class="hp-sub"><b>' + above + "</b> من " + rated + " عملات نسبة نجاحها التاريخية فوق 60% (صاعد/هابط، بحالات 15+)</div>" : "") +
+(btc && window.__shWin && window.__shWin(btc.hs[1]) ? '<div class="hp-sub" style="color:#7f93b0">الفترة اللي بين قوسين هي نافذة العينة: آخر تاريخ فيها هو آخر حالة اتقيّمت بعد ما مدة التوقع كملت — مش تاريخ تحديث السعر، فممكن تكون أقدم من النهاردة.</div>' : "") +
 '</div><div class="hp-go"><button type="button" class="fc-help primary" id="hpGo">افتح تبويب التوقعات ›</button>' +
 '<button type="button" class="fc-help" id="hpCopy" style="margin-inline-start:6px">انسخ نبض النهاردة</button></div>';
 wrap.hidden = false;
