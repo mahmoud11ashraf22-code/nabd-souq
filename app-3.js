@@ -2152,7 +2152,7 @@ ctx.fillStyle = "#9fb3cc"; ctx.font = "400 26px " + F;
 ctx.fillText("دعم 20 يوم " + fmtUsd(a.sup) + " · مقاومة " + fmtUsd(a.res) + " · توافق المؤشرات " + a.trend + "/100", x, 918);
 ctx.fillStyle = "#7f93b0"; ctx.font = "400 24px " + F;
 ctx.fillText("من تطوير محمود أشرف · نبض السوق", x, 976);
-ctx.fillText("استقراء لقاعدة تاريخية مش ضمان ومش توصية بشراء أو بيع", x, 1012);
+ctx.fillText("المصدر: OKX لشموع الأيام · CoinGecko لسعر اللحظة — استقراء لقاعدة تاريخية مش ضمان ومش توصية", x, 1012);
 ctx.fillStyle = "#2fd8ea"; ctx.font = "400 22px " + F;
 ctx.direction = "ltr"; ctx.textAlign = "right";
 ctx.fillText("mahmoud11ashraf22-code.github.io/nabd-souq", x, 1048);
@@ -2215,8 +2215,10 @@ var id = window.__cdCurId; if (!id) return;
 var all = window.__coinMeta ? window.__coinMeta() : null, m = all ? all[id] : null;
 if (!m) return;
 var tx = cdSrcText(m);
-if (!tx) { el.textContent = ""; return; }
-el.innerHTML = tx;
+if (!tx) { el.textContent = ""; } else { el.innerHTML = tx; }
+var hv = document.getElementById("cdHi24"), lv = document.getElementById("cdLo24");
+if (hv && m.high != null) { try { hv.textContent = fmtUsd(m.high); } catch (e2) {} }
+if (lv && m.low != null) { try { lv.textContent = fmtUsd(m.low); } catch (e3) {} }
 } catch (e) {}
 }
 try { window.__cdSrcSync = cdSrcSync; } catch (e) {}
@@ -2455,6 +2457,12 @@ CD_RANGES.map(function (d) { return '<button type="button" data-cdr="' + d + '" 
 })() +
 '<div class="cd-h">الأرقام</div>' +
 '<div class="cd-grid">' +
+(function () {
+var m3 = window.__cdMeta || {};
+var hv = (m3.high != null) ? fmtUsd(m3.high) : "—", lv = (m3.low != null) ? fmtUsd(m3.low) : "—";
+return '<div class="cd-cell" title="أعلى سعر في آخر 24 ساعة زي ما مصدر السعر بيقول — مش من إغلاقات الشموع، فممكن يختلف عن أرقام الأيام تحت."><div class="cd-k">أعلى 24س (من المصدر)</div><div class="cd-v" id="cdHi24">' + hv + '</div></div>' +
+'<div class="cd-cell" title="أدنى سعر في آخر 24 ساعة من مصدر السعر نفسه — مش من إغلاقات الشموع."><div class="cd-k">أدنى 24س (من المصدر)</div><div class="cd-v" id="cdLo24">' + lv + '</div></div>';
+})() +
 cdCell("أعلى 7 أيام", w7[0] != null ? fmtUsd(w7[0]) : "—", "أعلى إغلاق يومي في آخر 7 أيام — من إغلاقات الشموع، مش أعلى سعر لحظي.") +
 cdCell("أدنى 7 أيام", w7[1] != null ? fmtUsd(w7[1]) : "—", "أدنى إغلاق يومي في آخر 7 أيام — من الإغلاقات، مش أدنى سعر لحظي.") +
 cdCell("أعلى 30 يوم", w30[0] != null ? fmtUsd(w30[0]) : "—", "أعلى إغلاق يومي في آخر 30 يوم.") +
