@@ -1478,7 +1478,7 @@ for (k in all) { L = all[k].length; n++; if (min == null || L < min) min = L; if
 if (!n) return;
 var band = (min === max) ? (max + " شمعة يومية") : ("من " + min + " لـ " + max + " شمعة يومية حسب العملة");
 var badge = document.getElementById("fcWinBadge");
-if (badge) badge.textContent = "نافذة البيانات: " + band + " — محسوبة من السلاسل المحمّلة فعليًا (" + n + " عملة) · أزواج العملات: بنطلب لحد 200 يوم، والمتاح بيظهر في تبويب العملات";
+if (badge) badge.textContent = "نافذة البيانات: " + band + " — محسوبة من السلاسل المحمّلة (" + n + " عملة)";
 var accBand = (min === max) ? (max + " شمعة يومية") : ("من " + min + " لـ " + max + " شمعة يومية");
 var acc = document.getElementById("fcAccWin");
 if (acc) acc.textContent = "آخر " + accBand + " لكل سوق — محسوبة لوحده";
