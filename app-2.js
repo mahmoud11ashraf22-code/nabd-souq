@@ -38,11 +38,22 @@ if (o.px === true) state.px = true;
 } catch (e) {}
 }
 loadPrefs();
+function pxMarketsCount() {
+try { return MK.filter(function (m) { return m.qw !== 0; }).length; } catch (e) { return null; }
+}
 function applyPxUI() {
-var b = $("pxToggle"); if (!b) return;
+var b = $("pxToggle");
+var n = pxMarketsCount();
+if (b) {
 b.setAttribute("aria-pressed", state.px ? "true" : "false");
 b.classList.toggle("on", state.px);
-b.textContent = state.px ? "بأسعار فقط ✓ (30)" : "بأسعار فقط (30)";
+b.textContent = (state.px ? "بأسعار فقط ✓ (" : "بأسعار فقط (") + (n == null ? "—" : n) + ")";
+}
+var pc = $("pxCountTxt"), lc = $("linkCountTxt");
+if (pc) pc.textContent = (n == null ? "—" : n);
+if (lc) lc.textContent = (n == null ? "—" : (MK.length - n));
+var mc = $("mkCountTxt");
+if (mc) mc.textContent = MK.length;
 }
 function isFav(c) { return state.fav.indexOf(c) !== -1; }
 function updFavUI() {
@@ -327,7 +338,7 @@ try { loadNews(); fxLoad(false); if (window.__cryptoStart) window.__cryptoStart(
 }
 ["markets", "country", "crypto", "fx", "news", "forecast", "about"].forEach(function (k) { var el = $("view-" + k); if (el) el.hidden = (k !== v); });
 try { document.dispatchEvent(new CustomEvent("nabd:view", { detail: v })); } catch (e) {}
-if (v === "markets") { try { buildWidgets(); } catch (e) {} }
+if (v === "markets" && window.__nabdBoot) { try { buildWidgets(); } catch (e) {} }
 if (v !== "country") document.title = "نبض السوق — " + (VIEW_TITLE[v] || "أسعار أسواق العالم");
 var navKey = (v === "country") ? "markets" : v;
 try { if (v !== "country") localStorage.setItem("nabd.lastview.v1", v); } catch (e) {}
@@ -1693,7 +1704,12 @@ buildWidgets(); renderCounts(); if (dirOpen) grid();
 setTimeout(function () { rb.disabled = false; rb.textContent = "تحديث"; }, 800);
 });
 var LAST_VIEW = (function () { try { return localStorage.getItem("nabd.lastview.v1") || ""; } catch (e) { return ""; } })();
-renderCounts(); chips(); applyPxUI(); buildWidgets(); show("markets");
+renderCounts(); chips(); applyPxUI(); show("markets");
+/* الويدجت بيتبنى بعد ما الراوتر يحدد التبويب الفعلي، عشان مايتحمّلش على تبويب مش ظاهر */
+setTimeout(function () {
+window.__nabdBoot = true;
+try { if (!$("view-markets").hidden) buildWidgets(); } catch (e) {}
+}, 0);
 var dt = $("dirToggle");
 if (dt) dt.addEventListener("click", function () {
 dirOpen = !dirOpen;
