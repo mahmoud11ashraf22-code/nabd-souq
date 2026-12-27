@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="script" href="app-1.js?v=20261224f">
-<link rel="preload" as="script" href="app-2.js?v=20261226p">
+<link rel="preload" as="script" href="app-2.js?v=20261226r">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -1010,7 +1010,7 @@ details.panel[open]{padding-bottom:6px}
 <div class="sec-head">
 <div>
 <h1>أسهم</h1>
-<p class="sub">أسعار أسهم 30 سوقًا من ويدجت TradingView الرسمي. الـ22 سوقًا الباقية بصفحة لينكات رسمية، ودليل الـ52 سوقًا تحت — وفيه حالة «مفتوح ولا مقفول» لكل بورصة نعرف مواعيدها، وفلتر تشوف بيه الشغال دلوقتي بس.</p>
+<p class="sub">أسعار أسهم <b id="pxCountTxt">—</b> سوق من ويدجت TradingView الرسمي، و<b id="linkCountTxt">—</b> سوق بصفحة لينكات رسمية، ودليل الـ<b id="mkCountTxt">—</b> سوق تحت — وفيه حالة «مفتوح ولا مقفول» لكل بورصة نعرف مواعيدها، وفلتر تشوف بيه الشغال دلوقتي بس.</p>
 <div class="badges"><span class="badge">للمتابعة فقط — مفيش تداول أو إيداع من الموقع</span><span class="badge">مفيش توصيات شراء أو بيع</span></div>
 <div class="mktpulse" id="mktPulse" aria-live="polite"></div>
 </div>
@@ -1188,7 +1188,7 @@ details.panel[open]{padding-bottom:6px}
 <div class="fchero-top"><span id="fcHeroName">بيتكوين</span><span id="fcHeroPrice" class="fchero-price">—</span></div>
 <div class="fchero-call" id="fcHeroCall">جارٍ الحساب…</div>
 <div class="fchero-meta" id="fcHeroMeta">التوقع الأساسي خلال 7 أيام</div>
-<div class="fchero-helpwrap"><button class="fc-help primary" id="fcHeroOpen" type="button">افتح صفحة العملة ›</button> <button class="fc-help" id="fcRateHelp" type="button" aria-expanded="false" aria-controls="fcRateHelpBox">؟ إيه معنى الرقم ده</button><div class="fc-helpbox" id="fcRateHelpBox" hidden>نسبة النجاح التاريخية = نسبة المرات اللي السعر اتحرك فيها في نفس اتجاه الإشارة بعد المدة المذكورة، على كل الحالات اللي ظهرت فيها نفس الإشارة في آخر سنة. العدد والفترة اللي جنب النسبة هما العينة اللي اتحسبت عليها. الحالة بتتقيّم بعد ما مدة التوقع تعدّي كاملة، والحالات بتبان بس في الأيام اللي الإشارة فيها زي الإشارة الحالية — فآخر تاريخ في الفترة ممكن يكون أقدم من النهاردة بأيام أو بشهور لو الإشارة ما تكررتش. الرقم ده مش معايرة على بيانات مستقبلية، ومش تنبؤ مضمون.</div></div>
+<div class="fchero-helpwrap"><button class="fc-help primary" id="fcHeroOpen" type="button">افتح صفحة العملة ›</button> <button class="fc-help" id="fcRateHelp" type="button" aria-expanded="false" aria-controls="fcRateHelpBox">؟ إيه معنى الرقم ده</button><div class="fc-helpbox" id="fcRateHelpBox" hidden>نسبة النجاح التاريخية = نسبة المرات اللي السعر اتحرك فيها في نفس اتجاه الإشارة بعد المدة المذكورة، على كل الحالات اللي ظهرت فيها نفس الإشارة في آخر 300 شمعة يومية (حوالي 10 شهور). العدد والفترة اللي جنب النسبة هما العينة اللي اتحسبت عليها. الحالة بتتقيّم بعد ما مدة التوقع تعدّي كاملة، والحالات بتبان بس في الأيام اللي الإشارة فيها زي الإشارة الحالية — فآخر تاريخ في الفترة ممكن يكون أقدم من النهاردة بأيام أو بشهور لو الإشارة ما تكررتش. الرقم ده مش معايرة على بيانات مستقبلية، ومش تنبؤ مضمون.</div></div>
 <div class="fchero-best" id="fcHeroBest"></div>
 <div class="fchero-hz" id="fcHeroHz"></div>
 <div class="fchero-chips" id="fcHeroChips"></div>
@@ -1253,7 +1253,7 @@ details.panel[open]{padding-bottom:6px}
 <tbody id="fcTableBody"><tr><td colspan="7" class="muted">جارٍ الحساب…</td></tr></tbody>
 </table>
 </div>
-<p class="note" id="fcTableNote" hidden style="margin:10px 0 0">«نسبة النجاح التاريخية» = نفس القاعدة على أسعار آخر سنة، ومعاها عدد الحالات وفترتها. سطر «الإشارة قائمة من» = أول يوم اتغيّرت فيه إشارة التوقع لآخر مرة، وكام يوم عدّوا عليها. «توافق المؤشرات» مقياس اتفاق مؤشرات النهاردة (من 0 لـ100)، ومش نسبة نجاح ولا احتمال. اضغط أي صف تفتح صفحة العملة.</p>
+<p class="note" id="fcTableNote" hidden style="margin:10px 0 0">«نسبة النجاح التاريخية» = نفس القاعدة على أسعار آخر 300 شمعة يومية (حوالي 10 شهور)، ومعاها عدد الحالات وفترتها. سطر «الإشارة قائمة من» = أول يوم اتغيّرت فيه إشارة التوقع لآخر مرة، وكام يوم عدّوا عليها. «توافق المؤشرات» مقياس اتفاق مؤشرات النهاردة (من 0 لـ100)، ومش نسبة نجاح ولا احتمال. اضغط أي صف تفتح صفحة العملة.</p>
 <button class="back" id="fcRefresh" type="button" style="font-size:13px;margin-top:12px">حدّث التوقعات</button>
 <p class="note" style="margin-top:12px">في رقمين مختلفين ومتخلطوش: <b>نسبة النجاح التاريخية</b> = قد إيه نفس القاعدة (نفس إشارة المؤشرات) طلعت صح على أسعار فعلية في الفترة المكتوبة جنبها، ومعاها عدد الحالات. و<b>توافق المؤشرات (0–100)</b> = مقياس اتفاق مؤشرات النهاردة مع بعض، مش نسبة نجاح ولا احتمال. المدى السعري اللي جنب كل رقم هو مدى تقلّب: السعر ± انحراف معياري واحد، محسوب من تقلب السعر اليومي في آخر 30 يوم مضروب في جذر المدة — مش توقع سعر ولا هدف، وبيتغير لما التقلّب يتغير. السوق بيتحرك بأخبار وأحداث مفيش مؤشر بيشوفها.</p>
 </div>
@@ -1285,7 +1285,7 @@ details.panel[open]{padding-bottom:6px}
 <div id="fcVol"></div>
 </div>
 <div class="panel" id="fcAccPanel">
-<h3><span>نسبة النجاح التاريخية على كل الأسواق</span><small>آخر سنة — محسوبة لكل سوق لوحده</small></h3>
+<h3><span>نسبة النجاح التاريخية على كل الأسواق</span><small>آخر 300 شمعة يومية — محسوبة لكل سوق لوحده</small></h3>
 <div id="fcAcc"></div>
 </div>
 <div class="panel" id="fcCorrPanel">
@@ -1425,7 +1425,7 @@ details.panel[open]{padding-bottom:6px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app-1.js?v=20261224f"></script>
 
-<script src="app-2.js?v=20261226p"></script>
+<script src="app-2.js?v=20261226r"></script>
 <button id="toTop" type="button" aria-label="رجوع لأعلى الصفحة" title="رجوع لأعلى">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
 </button>
@@ -1437,7 +1437,7 @@ function loadFc() {
 if (started) return;
 started = true;
 var s = document.createElement("script");
-s.src = "app-3.js?v=20261224h";
+s.src = "app-3.js?v=20261224i";
 s.async = true;
 s.onload = function () { try { (window.__fcStartReal || window.__fcStart)(); } catch (e) {} try { window.__healthCheck && window.__healthCheck(); } catch (e) {} };
 s.onerror = function () { window.__fcLoadFailed = true; try { window.__healthCheck && window.__healthCheck(); } catch (e) {} };
