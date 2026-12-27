@@ -440,7 +440,14 @@ var avg = sum / arr.length;
 var sorted = arr.slice().sort(function(a, b){ return b.chg24 - a.chg24; });
 var ups = sorted.filter(function(c){ return c.chg24 > 0; });
 var downs = sorted.filter(function(c){ return c.chg24 < 0; }).reverse();
-var top = ups.slice(0, 3), bot = downs.slice(0, 3);
+var MV_TOP = 3;
+var top = ups.slice(0, MV_TOP), bot = downs.slice(0, MV_TOP);
+function mvLbl(n, kind) {
+if (!n) return kind === "up" ? "صاعدين" : "نازلين";
+if (n === 1) return kind === "up" ? "أعلى صاعد" : "أدنى نازل";
+if (n === 2) return kind === "up" ? "أعلى صاعدين" : "أدنى نازلين";
+return (kind === "up" ? "أعلى " : "أدنى ") + n + (kind === "up" ? " صاعدين" : " نازلين");
+}
 function chip(c){
 var arn = (COIN_AR[c.id] || "").split(" ")[0];
 return '<button type="button" class="mv" data-mv="' + esc(c.id) + '" title="' + esc((arn ? arn + " — " : "") + c.name) + '" aria-label="' + esc((arn ? arn + " " : "") + c.name) + ' ' + pct(c.chg24) + ' في 24 ساعة — افتح صفحة العملة">' +
@@ -454,8 +461,8 @@ host.innerHTML =
 (flat ? '<span class="mv"><span class="mvn">ثابتين</span><b class="mvp" dir="ltr">' + flat + '</b></span>' : '') +
 '<span class="mv"><span class="mvn">متوسط التغيّر</span><b class="mvp ' + cls(avg) + '" dir="ltr">' + pct(avg) + '</b></span>' +
 '</div>' +
-'<div class="mvrow"><span class="mvlbl">أعلى 3 صاعدين</span>' + (top.length ? top.map(chip).join("") : '<span class="mvn" style="font-size:12px;color:#8ba0bd">مفيش عملة صاعدة في القائمة دلوقتي</span>') + '</div>' +
-'<div class="mvrow"><span class="mvlbl">أدنى 3 نازلين</span>' + (bot.length ? bot.map(chip).join("") : '<span class="mvn" style="font-size:12px;color:#8ba0bd">مفيش عملة نازلة في القائمة دلوقتي</span>') + '</div>' +
+'<div class="mvrow"><span class="mvlbl">' + mvLbl(top.length, "up") + '</span>' + (top.length ? top.map(chip).join("") : '<span class="mvn" style="font-size:12px;color:#8ba0bd">مفيش عملة صاعدة في القائمة دلوقتي</span>') + '</div>' +
+'<div class="mvrow"><span class="mvlbl">' + mvLbl(bot.length, "down") + '</span>' + (bot.length ? bot.map(chip).join("") : '<span class="mvn" style="font-size:12px;color:#8ba0bd">مفيش عملة نازلة في القائمة دلوقتي</span>') + '</div>' +
 '<p class="note" style="margin:2px 0 0;font-size:11.5px">محسوب من الـ' + arr.length + ' عملة اللي الصفحة محمّلة دلوقتي وتغيّرها في 24 ساعة — مش من السوق كله، وبيتحدّث مع كل تحديث سعر.</p>';
 }
 (function(){
