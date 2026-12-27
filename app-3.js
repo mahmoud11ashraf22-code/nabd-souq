@@ -1479,8 +1479,9 @@ if (!n) return;
 var band = (min === max) ? (max + " شمعة يومية") : ("من " + min + " لـ " + max + " شمعة يومية حسب العملة");
 var badge = document.getElementById("fcWinBadge");
 if (badge) badge.textContent = "نافذة البيانات: " + band + " — محسوبة من السلاسل المحمّلة فعليًا (" + n + " عملة) · أزواج العملات: بنطلب لحد 200 يوم، والمتاح بيظهر في تبويب العملات";
+var accBand = (min === max) ? (max + " شمعة يومية") : ("من " + min + " لـ " + max + " شمعة يومية");
 var acc = document.getElementById("fcAccWin");
-if (acc) acc.textContent = "آخر " + band + " لكل سوق — محسوبة لوحدها";
+if (acc) acc.textContent = "آخر " + accBand + " لكل سوق — محسوبة لوحده";
 } catch (e) {}
 }
 function serAll() {
