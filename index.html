@@ -1182,7 +1182,7 @@ details.panel[open]{padding-bottom:6px}
 <h1>تنبؤ 7 أيام</h1>
 <p>لكل عملة رقمية كبيرة: التوقّع (صاعد / هابط / عرضي) لمدة 7 أيام، ومدى تقلّب محسوب — مش توقع سعر.</p>
 <p class="sub">كل رقم جنبه معناه ومصدره: نسبة النجاح تاريخية للقاعدة ومعاها عدد الحالات والفترة، محسوبة من شموع يومية حقيقية (OKX، وCoinGecko احتياطي). وتحت كل توقّع سطر «على أي أساس» فيه الأرقام اللي اتبنى عليها: الاتجاه، متوسط 20 و50 يوم، RSI، والزخم.</p>
-<div class="badges"><span class="badge">نسبة نجاح تاريخية — مش ضمان ومش توصية بشراء أو بيع</span><span class="badge">المصدر: OKX — أسعار تاريخية يومية (CoinGecko احتياطي)</span><span class="badge">نافذة البيانات: 300 شمعة يومية للعملات · أزواج العملات حتى 200 يوم حسب المتاح</span></div>
+<div class="badges"><span class="badge">نسبة نجاح تاريخية — مش ضمان ومش توصية بشراء أو بيع</span><span class="badge">المصدر: OKX — أسعار تاريخية يومية (CoinGecko احتياطي)</span><span class="badge" id="fcWinBadge">نافذة البيانات: 300 شمعة يومية للعملات · أزواج العملات حتى 200 يوم حسب المتاح</span></div>
 </div>
 <div class="fchero" id="fcHero">
 <div class="fchero-top"><span id="fcHeroName">بيتكوين</span><span id="fcHeroPrice" class="fchero-price">—</span></div>
@@ -1285,7 +1285,7 @@ details.panel[open]{padding-bottom:6px}
 <div id="fcVol"></div>
 </div>
 <div class="panel" id="fcAccPanel">
-<h3><span>نسبة النجاح التاريخية على كل الأسواق</span><small>آخر 300 شمعة يومية — محسوبة لكل سوق لوحده</small></h3>
+<h3><span>نسبة النجاح التاريخية على كل الأسواق</span><small id="fcAccWin">آخر 300 شمعة يومية — محسوبة لكل سوق لوحده</small></h3>
 <div id="fcAcc"></div>
 </div>
 <div class="panel" id="fcCorrPanel">
@@ -1437,7 +1437,7 @@ function loadFc() {
 if (started) return;
 started = true;
 var s = document.createElement("script");
-s.src = "app-3.js?v=20261227a";
+s.src = "app-3.js?v=20261227b";
 s.async = true;
 s.onload = function () { try { (window.__fcStartReal || window.__fcStart)(); } catch (e) {} try { window.__healthCheck && window.__healthCheck(); } catch (e) {} };
 s.onerror = function () { window.__fcLoadFailed = true; try { window.__healthCheck && window.__healthCheck(); } catch (e) {} };
