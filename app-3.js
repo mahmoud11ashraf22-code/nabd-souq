@@ -2093,6 +2093,13 @@ ctx.fillStyle = "#2fd8ea"; ctx.font = "700 34px " + F;
 ctx.fillText("نبض السوق", x, 96);
 ctx.fillStyle = "#7f93b0"; ctx.font = "400 26px " + F;
 ctx.fillText("نسبة نجاح تاريخية من أسعار يومية حقيقية", x, 140);
+try {
+var __nw = new Date();
+var __ARM = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+var __p2 = function (v) { return (v < 10 ? "0" : "") + v; };
+ctx.fillStyle = "#7f93b0"; ctx.font = "400 24px " + F;
+ctx.fillText("سعر وتوقعات وقت المشاركة: " + __p2(__nw.getHours()) + ":" + __p2(__nw.getMinutes()) + " · " + __nw.getDate() + " " + __ARM[__nw.getMonth()] + " " + __nw.getFullYear(), x, 182);
+} catch (e) {}
 ctx.fillStyle = "#eaf4ff"; ctx.font = "700 56px " + F;
 ctx.fillText(c[1] + " · " + c[2], x, 236);
 ctx.fillStyle = "#eaf4ff"; ctx.font = "700 84px " + F;
