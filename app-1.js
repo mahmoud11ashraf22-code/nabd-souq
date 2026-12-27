@@ -564,7 +564,7 @@ var SNAP_KEY = "nabd.cryptosnap.v1";
 function snapSave(coins, src, at) {
 try {
 var slim = coins.map(function (c) {
-return { id: c.id, rank: c.rank, name: c.name, symbol: c.symbol, price: c.price, chg24: c.chg24, chg7: c.chg7, chg30: c.chg30, mcap: c.mcap, vol: c.vol, updated: c.updated || null, spark: (c.spark || []).slice(-28) };
+return { id: c.id, rank: c.rank, name: c.name, symbol: c.symbol, price: c.price, chg24: c.chg24, chg7: c.chg7, chg30: c.chg30, mcap: c.mcap, vol: c.vol, high: (c.high != null ? c.high : null), low: (c.low != null ? c.low : null), updated: c.updated || null, spark: (c.spark || []).slice(-28) };
 });
 localStorage.setItem(SNAP_KEY, JSON.stringify({ at: at, src: src, coins: slim }));
 } catch (e) {}
