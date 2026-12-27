@@ -2190,15 +2190,26 @@ navigator.share({ files: [file], text: text }).catch(function () {});
 }, "image/png");
 }
 var cdBusy = {};
+function cdSrcText(m) {
+if (!m) return "";
+if (m.demo) return "وضع تجريبي: مصدر الأسعار مش متاح دلوقتي، والسعر اللي فوق مش سعر حقيقي. الشموع والحسابات من OKX.";
+var when = "";
+if (m.upd && m.upd !== "—") when = " — آخر تحديث عند المصدر <bdi dir=\"ltr\">" + m.upd + "</bdi>";
+else if (m.pageAt) {
+var t2 = new Date(m.pageAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+when = " — آخر تحديث للأسعار في الصفحة <bdi dir=\"ltr\">" + t2 + "</bdi> (المصدر مش بيبعت وقت لكل عملة)";
+} else return "";
+return "السعر المرجعي من " + (m.src || "المصدر") + when + " · الشموع والتوقعات من OKX";
+}
 function cdSrcSync() {
 try {
 var el = document.getElementById("cdSrc"); if (!el) return;
 var id = window.__cdCurId; if (!id) return;
 var all = window.__coinMeta ? window.__coinMeta() : null, m = all ? all[id] : null;
 if (!m) return;
-if (m.demo) { el.textContent = "وضع تجريبي: مصدر الأسعار مش متاح دلوقتي، والسعر اللي فوق مش سعر حقيقي. الشموع والحسابات من OKX."; return; }
-if (!m.upd || m.upd === "—") { el.textContent = ""; return; }
-el.innerHTML = "السعر المرجعي من " + m.src + " — آخر تحديث عند المصدر <bdi dir=\"ltr\">" + m.upd + "</bdi> · الشموع والتوقعات من OKX";
+var tx = cdSrcText(m);
+if (!tx) { el.textContent = ""; return; }
+el.innerHTML = tx;
 } catch (e) {}
 }
 try { window.__cdSrcSync = cdSrcSync; } catch (e) {}
@@ -2413,9 +2424,7 @@ var m = null;
 try { var all = window.__coinMeta ? window.__coinMeta() : null; m = all ? all[id] : null; } catch (e) { m = null; }
 if (!m) return "";
 var st = 'id="cdSrc" style="font-size:11.5px;color:#8ba0bd;margin-top:4px"';
-if (m.demo) return '<div ' + st + '>وضع تجريبي: مصدر الأسعار مش متاح دلوقتي، والسعر اللي فوق مش سعر حقيقي. الشموع والحسابات من OKX.</div>';
-if (!m.upd || m.upd === "—") return '<div ' + st + '></div>';
-return '<div ' + st + '>السعر المرجعي من ' + m.src + ' — آخر تحديث عند المصدر <bdi dir="ltr">' + m.upd + '</bdi> · الشموع والتوقعات من OKX</div>';
+return '<div ' + st + '>' + cdSrcText(m) + '</div>';
 })() +
 (function () {
 var pc = prevCall(id), ago = fcAgo(prevAt(id));
