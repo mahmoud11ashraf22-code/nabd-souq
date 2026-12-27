@@ -2413,7 +2413,9 @@ document.title = (arOf(id) ? arOf(id) + " · " : (nmT ? nmT + " · " : "")) + "�
 var chg = a.chg1 != null ? '<bdi dir="ltr">' + (a.chg1 >= 0 ? "+" : "") + a.chg1.toFixed(2) + "%</bdi> آخر يوم" : "—";
 var chgCls = a.chg1 != null && a.chg1 < 0 ? "down" : "up";
 function hiLo(arr) { return arr && arr.length ? [Math.max.apply(null, arr), Math.min.apply(null, arr)] : [null, null]; }
-var w7 = hiLo(coinCacheSeries(id, 7)), w30 = hiLo(coinCacheSeries(id, 30)), w365 = hiLo(coinCacheSeries(id, 365));
+var ser7 = coinCacheSeries(id, 7), ser30 = coinCacheSeries(id, 30), ser365 = coinCacheSeries(id, 365);
+var w7 = hiLo(ser7), w30 = hiLo(ser30), w365 = hiLo(ser365);
+var n365 = ser365.length;
 var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
 var onW2 = watchHas(id);
 box.innerHTML = cdShell(id,
@@ -2450,8 +2452,8 @@ cdCell("أعلى 7 أيام", w7[0] != null ? fmtUsd(w7[0]) : "—", "أعلى �
 cdCell("أدنى 7 أيام", w7[1] != null ? fmtUsd(w7[1]) : "—", "أدنى إغلاق يومي في آخر 7 أيام — من الإغلاقات، مش أدنى سعر لحظي.") +
 cdCell("أعلى 30 يوم", w30[0] != null ? fmtUsd(w30[0]) : "—", "أعلى إغلاق يومي في آخر 30 يوم.") +
 cdCell("أدنى 30 يوم", w30[1] != null ? fmtUsd(w30[1]) : "—", "أدنى إغلاق يومي في آخر 30 يوم.") +
-cdCell("أعلى 300 يوم", w365[0] != null ? fmtUsd(w365[0]) : "—", "أعلى إغلاق يومي في آخر 300 شمعة متاحة (حوالي 10 شهور).") +
-cdCell("أدنى 300 يوم", w365[1] != null ? fmtUsd(w365[1]) : "—", "أدنى إغلاق يومي في آخر 300 شمعة متاحة (حوالي 10 شهور).") +
+cdCell("أعلى " + n365 + " يوم", w365[0] != null ? fmtUsd(w365[0]) : "—", "أعلى إغلاق يومي في آخر " + n365 + " شمعة متاحة عندنا (حوالي 10 شهور).") +
+cdCell("أدنى " + n365 + " يوم", w365[1] != null ? fmtUsd(w365[1]) : "—", "أدنى إغلاق يومي في آخر " + n365 + " شمعة متاحة عندنا (حوالي 10 شهور).") +
 cdCell("RSI (14)", a.rsi.toFixed(0), "RSI(14) من 0 لـ100: فوق 70 تشبّع شراء، وتحت 30 تشبّع بيع — مؤشر، مش توصية.") +
 cdCell("توافق المؤشرات", a.trend != null ? a.trend + "/100 (" + (a.trend >= 65 ? "قوي" : (a.trend >= 45 ? "متوسط" : "ضعيف")) + ")" : "—", "مقياس اتفاق المؤشرات من 100 (متوسطات + RSI + زخم + MACD) — اتفاق مش نسبة نجاح ولا احتمال.") +
 cdCell("متوسط 20 يوم", fmtUsd(a.ma20), "متوسط إغلاقات آخر 20 يوم — مقياس اتجاه قصير.") +
