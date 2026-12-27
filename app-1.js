@@ -844,7 +844,7 @@ window.__cryptoStart = cryptoStart;
 window.__coinMeta = function () {
 var out = {};
 (state.coins || []).forEach(function (c) {
-out[c.id] = { ar: (COIN_AR[c.id] || "").split(" ")[0], en: c.name || "", sym: (c.symbol || "").toUpperCase(), src: state.source || "", upd: srcStamp(c.updated), demo: !!state.demo, price: (c.price != null && isFinite(c.price)) ? Number(c.price) : null, chg24: (c.chg24 != null && isFinite(c.chg24)) ? Number(c.chg24) : null, pageAt: state.lastAt || null };
+out[c.id] = { ar: (COIN_AR[c.id] || "").split(" ")[0], en: c.name || "", sym: (c.symbol || "").toUpperCase(), src: state.source || "", upd: srcStamp(c.updated), demo: !!state.demo, price: (c.price != null && isFinite(c.price)) ? Number(c.price) : null, chg24: (c.chg24 != null && isFinite(c.chg24)) ? Number(c.chg24) : null, pageAt: state.lastAt || null, high: (c.high != null && isFinite(c.high)) ? Number(c.high) : null, low: (c.low != null && isFinite(c.low)) ? Number(c.low) : null };
 });
 for (var k in COIN_AR) if (!out[k]) out[k] = { ar: String(COIN_AR[k] || "").split(" ")[0], en: "", sym: "", src: "", upd: "", demo: false };
 return out;
