@@ -564,7 +564,7 @@ var SNAP_KEY = "nabd.cryptosnap.v1";
 function snapSave(coins, src, at) {
 try {
 var slim = coins.map(function (c) {
-return { id: c.id, rank: c.rank, name: c.name, symbol: c.symbol, price: c.price, chg24: c.chg24, chg7: c.chg7, chg30: c.chg30, mcap: c.mcap, vol: c.vol, spark: (c.spark || []).slice(-28) };
+return { id: c.id, rank: c.rank, name: c.name, symbol: c.symbol, price: c.price, chg24: c.chg24, chg7: c.chg7, chg30: c.chg30, mcap: c.mcap, vol: c.vol, updated: c.updated || null, spark: (c.spark || []).slice(-28) };
 });
 localStorage.setItem(SNAP_KEY, JSON.stringify({ at: at, src: src, coins: slim }));
 } catch (e) {}
@@ -844,7 +844,7 @@ window.__cryptoStart = cryptoStart;
 window.__coinMeta = function () {
 var out = {};
 (state.coins || []).forEach(function (c) {
-out[c.id] = { ar: (COIN_AR[c.id] || "").split(" ")[0], en: c.name || "", sym: (c.symbol || "").toUpperCase(), src: state.source || "", upd: srcStamp(c.updated), demo: !!state.demo, price: (c.price != null && isFinite(c.price)) ? Number(c.price) : null, chg24: (c.chg24 != null && isFinite(c.chg24)) ? Number(c.chg24) : null };
+out[c.id] = { ar: (COIN_AR[c.id] || "").split(" ")[0], en: c.name || "", sym: (c.symbol || "").toUpperCase(), src: state.source || "", upd: srcStamp(c.updated), demo: !!state.demo, price: (c.price != null && isFinite(c.price)) ? Number(c.price) : null, chg24: (c.chg24 != null && isFinite(c.chg24)) ? Number(c.chg24) : null, pageAt: state.lastAt || null };
 });
 for (var k in COIN_AR) if (!out[k]) out[k] = { ar: String(COIN_AR[k] || "").split(" ")[0], en: "", sym: "", src: "", upd: "", demo: false };
 return out;
