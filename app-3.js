@@ -2190,6 +2190,18 @@ navigator.share({ files: [file], text: text }).catch(function () {});
 }, "image/png");
 }
 var cdBusy = {};
+function cdSrcSync() {
+try {
+var el = document.getElementById("cdSrc"); if (!el) return;
+var id = window.__cdCurId; if (!id) return;
+var all = window.__coinMeta ? window.__coinMeta() : null, m = all ? all[id] : null;
+if (!m) return;
+if (m.demo) { el.textContent = "وضع تجريبي: مصدر الأسعار مش متاح دلوقتي، والسعر اللي فوق مش سعر حقيقي. الشموع والحسابات من OKX."; return; }
+if (!m.upd || m.upd === "—") { el.textContent = ""; return; }
+el.innerHTML = "السعر المرجعي من " + m.src + " — آخر تحديث عند المصدر <bdi dir=\"ltr\">" + m.upd + "</bdi> · الشموع والتوقعات من OKX";
+} catch (e) {}
+}
+try { window.__cdSrcSync = cdSrcSync; } catch (e) {}
 function closeCoin() {
 var box = $("coinDet"); if (!box) return;
 box.hidden = true;
@@ -2342,10 +2354,16 @@ try { coinRecentPush(id); } catch (e) {}
 try {
 if (location.hash !== "#c/" + id) history.replaceState(null, "", "#c/" + id);
 } catch (e) {}
+try { window.__cdCurId = id; } catch (e) {}
 var a = coinCacheGet(id), ser = coinCacheSeries(id, 400);
 if (!a && ser && ser.length > 60) {
 try { var an0 = analyze(ser); if (an0) { coinCacheSet(id, an0); a = an0; } } catch (e) {}
 }
+try {
+var __am = window.__coinMeta ? window.__coinMeta() : null;
+window.__cdMeta = __am ? (__am[id] || null) : null;
+if (!window.__cdMeta || window.__cdMeta.price == null) { try { window.__cryptoStart && window.__cryptoStart(); } catch (e0) {} }
+} catch (e) { window.__cdMeta = null; }
 if (!a || !ser.length) {
 box.hidden = false;
 document.body.style.overflow = "hidden";
@@ -2362,6 +2380,16 @@ cdFocusIn();
 });
 return;
 }
+try {
+var __m2 = window.__cdMeta;
+if (__m2 && __m2.price != null && isFinite(__m2.price) && Number(__m2.price) > 0) {
+var __a2 = {}, __kk;
+for (__kk in a) __a2[__kk] = a[__kk];
+__a2.price = Number(__m2.price);
+if (__m2.chg24 != null && isFinite(__m2.chg24)) __a2.chg1 = Number(__m2.chg24);
+a = __a2;
+}
+} catch (e) {}
 box.hidden = false;
 document.body.style.overflow = "hidden";
 box.scrollTop = 0;
@@ -2380,6 +2408,15 @@ var onW2 = watchHas(id);
 box.innerHTML = cdShell(id,
 '<div class="cd-line"><span class="cd-price">' + fmtUsd(a.price) + '</span><span class="cd-chg ' + chgCls + '">' + chg + "</span></div>" +
 cdEgpLine(a.price) +
+(function () {
+var m = null;
+try { var all = window.__coinMeta ? window.__coinMeta() : null; m = all ? all[id] : null; } catch (e) { m = null; }
+if (!m) return "";
+var st = 'id="cdSrc" style="font-size:11.5px;color:#8ba0bd;margin-top:4px"';
+if (m.demo) return '<div ' + st + '>وضع تجريبي: مصدر الأسعار مش متاح دلوقتي، والسعر اللي فوق مش سعر حقيقي. الشموع والحسابات من OKX.</div>';
+if (!m.upd || m.upd === "—") return '<div ' + st + '></div>';
+return '<div ' + st + '>السعر المرجعي من ' + m.src + ' — آخر تحديث عند المصدر <bdi dir="ltr">' + m.upd + '</bdi> · الشموع والتوقعات من OKX</div>';
+})() +
 (function () {
 var pc = prevCall(id), ago = fcAgo(prevAt(id));
 if (!pc || !a.call || pc === a.call) {
@@ -2440,6 +2477,7 @@ fcRecentRows(coinCacheSeries(id, 400)) +
 '<div class="fc-note" style="margin-top:10px">الأعلى والأدنى محسوبين من إغلاقات الشموع اليومية (' + (a.bars || "—") + ' شمعة من OKX)، مش أعلى وأدنى لحظي جوه اليوم. الشارت لآخر <span id="cdRangeNote">' + cdRangeGet() + '</span> يوم، وتقدر تغيّر المدة من فوقه. نسبة نجاح تاريخية، مش ضمان ومش توصية بشراء أو بيع.</div>');
 var cl3 = $("cdClose"); if (cl3) cl3.addEventListener("click", closeCoin);
 cdFocusIn();
+try { setTimeout(cdSrcSync, 300); setTimeout(cdSrcSync, 2000); setTimeout(cdSrcSync, 5000); } catch (e) {}
 var rg3 = $("cdRange");
 if (rg3) rg3.addEventListener("click", function (e) {
 var b3 = e.target && e.target.closest ? e.target.closest("[data-cdr]") : null;
