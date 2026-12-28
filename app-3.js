@@ -826,7 +826,7 @@ var onW = watchHas(c[0]);
 return '<article class="fc" data-coin="' + c[0] + '" role="button" tabindex="0" aria-label="تفاصيل ' + c[1] + '" style="cursor:pointer">' +
 '<div class="fc-top"><span>' + (arOf(c[0]) ? arOf(c[0]) + " " : "") + c[1] + ' <span style="color:#7f93b0;font-size:11.5px">' + c[2] + "</span></span>" +
 '<button class="fc-star" type="button" data-star="' + c[0] + '" aria-pressed="' + (onW ? "true" : "false") + '" aria-label="' + (onW ? "شيل من متابعتي" : "ضيف لمتابعتي") + '">' + (onW ? "★" : "☆") + "</button>" +
-'<span class="fc-price">' + fmtUsd(a.price) + "</span></div>" +
+'<span class="fc-price">' + fmtUsd(dspPrice(c[0], a.price)) + "</span></div>" +
 '<div class="fc-call"><span class="fc-pill ' + cls + '">' + label + " · 7 أيام</span>" +
 '<span class="fc-prob">' + accTop + "</span>" +
 (function () {
@@ -1571,7 +1571,7 @@ return;
 var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
 callEl.className = "fchero-call " + (a.call === "up" ? "up" : (a.call === "down" ? "down" : "flat"));
 callEl.textContent = lb;
-pr.textContent = fmtUsd(a.price);
+pr.textContent = fmtUsd(dspPrice(heroSel, a.price));
 var _hw = (typeof window.__shWin === "function") ? window.__shWin(a.hs[1]) : "";
 var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" : "حالات قليلة — مفيش نسبة موثوقة";
 var _l2 = [];
@@ -2064,7 +2064,7 @@ egpExtra = "\nبالجنيه المصري: " + (egS >= 1000 ? Math.round(egS).to
 }
 } catch (e) {}
 return "نبض السوق — " + c[1] + " (" + c[2] + ")\n" +
-"السعر: " + fmtUsd(a.price) + egpExtra + "\n" +
+"السعر: " + fmtUsd(dspPrice(id, a.price)) + egpExtra + "\n" +
 "التوقع: " + lb + " خلال 7 أيام · " + acc + "\n" +
 row(a.hs[0], f4) + "\n" + row(a.hs[1], f4) + "\n" + row(a.hs[2], f4) + "\n" +
 "دعم 20 يوم: " + fmtUsd(a.sup) + " · مقاومة: " + fmtUsd(a.res) + " · توافق المؤشرات: " + a.trend + "/100\n" +
@@ -2106,7 +2106,7 @@ ctx.fillText("سعر وتوقعات وقت المشاركة: " + __p2(__nw.getHo
 ctx.fillStyle = "#eaf4ff"; ctx.font = "700 56px " + F;
 ctx.fillText(c[1] + " · " + c[2], x, 236);
 ctx.fillStyle = "#eaf4ff"; ctx.font = "700 84px " + F;
-ctx.fillText(fmtUsd(a.price), x, 336);
+ctx.fillText(fmtUsd(dspPrice((c && c[0]) || "", a.price)), x, 336);
 var chgNum = a.chg1 != null ? (a.chg1 >= 0 ? "+" : "") + a.chg1.toFixed(2) + "%" : "";
 ctx.fillStyle = a.chg1 != null && a.chg1 < 0 ? "#ff6b81" : "#31d0a5"; ctx.font = "600 30px " + F;
 if (chgNum) {
@@ -2200,6 +2200,16 @@ navigator.share({ files: [file], text: text }).catch(function () {});
 }, "image/png");
 }
 var cdBusy = {};
+/* سعر العرض الموحّد: نفس الرقم اللي في قائمة العملات ولوحة التوقع وكارت المشاركة.
+   لو العملة موجودة في قائمة الصفحة بنستخدم سعرها (ومصدره ووقته مكتوبين)، وإلا بنرجع لسعر المحرك. */
+function dspPrice(id, fallback) {
+try {
+var all = window.__coinMeta ? window.__coinMeta() : null;
+var m = all && id ? all[id] : null;
+if (m && m.price != null && isFinite(m.price)) return Number(m.price);
+} catch (e) {}
+return fallback;
+}
 function cdSrcText(m) {
 if (!m) return "";
 if (m.demo) return "وضع تجريبي: مصدر الأسعار مش متاح دلوقتي، والسعر اللي فوق مش سعر حقيقي. الشموع والحسابات من OKX.";
