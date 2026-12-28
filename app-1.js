@@ -647,6 +647,7 @@ ch += '<div class="card" data-id="' + esc(c.id) + '" tabindex="0">' +
 '</div>';
 });
 cards.innerHTML = ch;
+try { if (window.__fcHeroRefresh) window.__fcHeroRefresh(); } catch (e) {}
 }
 function toggle(id){
 state.open = (state.open === id) ? null : id;
