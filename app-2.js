@@ -512,18 +512,23 @@ return '<div class="mcard" role="button" tabindex="0" data-c="' + m.c + '">' +
 '<div class="row1"><span class="flag" aria-hidden="true">' + flag(m.c) + '</span><span class="cname">' + esc(m.n) + "</span>" +
 '<button class="fav" type="button" data-fav="' + esc(m.c) + '" aria-pressed="' + (isFav(m.c) ? "true" : "false") + '" aria-label="' + (isFav(m.c) ? "شيل من متابعتك" : "ضيف لمتابعتك") + '"><span class="favic">' + (isFav(m.c) ? "\u2605" : "\u2606") + "</span></button></div>" +
 '<div class="ex">' + esc(m.ex) + (idx ? " • " + esc(idx[1]) : "") + "</div>" +
-'<div class="meta"><span class="tag cur">' + esc(m.cur) + "</span>" +
+/* سطر حالة السوق: مفتوح/مقفول + العدّاد، محسوب من مواعيد البورصة المعلنة عندنا */
 (function () {
 var ex = null;
-if (typeof EXCH === "undefined" || !EXCH) return "";
+if (typeof EXCH === "undefined" || !EXCH) return '<div class="stx unknown"><i class="dot" aria-hidden="true"></i><span>مواعيد السوق مش متأكدة عندنا</span></div>';
 for (var i = 0; i < EXCH.length; i++) { if (EXCH[i].m === m.c) { ex = EXCH[i]; break; } }
-if (!ex) return "";
+if (!ex) return '<div class="stx unknown"><i class="dot" aria-hidden="true"></i><span>مواعيد السوق مش متأكدة عندنا</span></div>';
 var stt = exState(ex, new Date());
-var lab = stt.open ? "مفتوح الآن" : "مقفول";
-if (stt.open && stt.cur) lab += " · يقفل بعد " + exDur(stt.cur[1] - stt.mins);
-else if (!stt.open) { var mo = exMinsToOpen(ex, new Date()); if (mo != null && mo > 0) lab += " · يفتح بعد " + exDur(mo); }
-return '<span class="tag" style="background:' + (stt.open ? "rgba(75,227,164,.18);color:#4be3a4" : "rgba(255,255,255,.06);color:#9fb3cc") + '">' + lab + "</span>";
+var lab;
+if (stt.open) {
+lab = "مفتوح الآن" + (stt.cur ? " · يقفل بعد " + exDur(stt.cur[1] - stt.mins) : "");
+return '<div class="stx open"><i class="dot" aria-hidden="true"></i><span>' + lab + "</span></div>";
+}
+var mo = exMinsToOpen(ex, new Date());
+lab = "مقفول" + (mo != null && mo > 0 ? " · يفتح بعد " + exDur(mo) : "");
+return '<div class="stx closed"><i class="dot" aria-hidden="true"></i><span>' + lab + "</span></div>";
 })() +
+'<div class="meta"><span class="tag cur">' + esc(m.cur) + "</span>" +
 '<span class="tag idx">' + ((m.s || []).length ? (m.s.length + " سهم مسجّل") : "بدون أسهم مسجّلة") + "</span>" +
 '<span class="tag ' + (m.qw === 0 ? "lnk" : "px") + '">' + (m.qw === 0 ? "لينكات فقط" : "الأسعار متاحة") + "</span></div>" +
 (m.o ? '<a class="exlink" href="' + esc(m.o) + '" target="_blank" rel="noopener" style="font-size:12px;color:#7fe3f0">الموقع الرسمي ↗</a>' : "") +
