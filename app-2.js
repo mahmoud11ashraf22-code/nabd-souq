@@ -1318,6 +1318,7 @@ return '<div class="excard"' + go + '><div class="exh"><span>' + esc(e.n) + "</s
 (go ? '<br><span style="color:#7fe3f0;font-size:12px">افتح صفحة السوق \u203a</span>' : "") +
 "</div></div>";
 }).join("");
+try { window.__mkPulse = { open: openCount, total: EXCH.length, nextOpen: nextOpen, nextClose: nextClose }; } catch (e) {}
 var ec = $("exCount");
 if (ec) ec.textContent = EXCH.length;
 var s2 = $("exStamp");
