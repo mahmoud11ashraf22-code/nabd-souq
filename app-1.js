@@ -429,7 +429,7 @@ return '<div class="chart-box"><div><h4>' + esc(c.name) + ' — آخر 7 أيا�
 
 function drawPulseCard() {
 var d = lastMovers; if (!d || !d.arr.length) return null;
-var W = 1080, H = 1080, cv = document.createElement("canvas");
+var W = 1080, H = 1350, cv = document.createElement("canvas");
 cv.width = W; cv.height = H;
 var ctx = cv.getContext("2d");
 var F = "Tahoma, 'Segoe UI', Arial, sans-serif";
@@ -437,34 +437,33 @@ ctx.fillStyle = "#0a1120"; ctx.fillRect(0, 0, W, H);
 ctx.fillStyle = "#2fd8ea"; ctx.fillRect(0, 0, W, 10);
 ctx.direction = "rtl"; ctx.textAlign = "right"; ctx.textBaseline = "alphabetic";
 var x = W - 64;
-ctx.fillStyle = "#2fd8ea"; ctx.font = "700 36px " + F; ctx.fillText("نبض السوق", x, 96);
-ctx.fillStyle = "#7f93b0"; ctx.font = "400 26px " + F; ctx.fillText("حالة العملات الرقمية في آخر 24 ساعة", x, 142);
+ctx.fillStyle = "#2fd8ea"; ctx.font = "700 44px " + F; ctx.fillText("نبض السوق", x, 116);
+ctx.fillStyle = "#7f93b0"; ctx.font = "400 26px " + F; ctx.fillText("حالة العملات الرقمية في آخر 24 ساعة", x, 176);
 var nw = new Date();
 var p2 = function (v) { return (v < 10 ? "0" : "") + v; };
 var ARM = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
-ctx.fillStyle = "#7f93b0"; ctx.font = "400 24px " + F;
-ctx.fillText("وقت الصورة: " + p2(nw.getHours()) + ":" + p2(nw.getMinutes()) + " · " + nw.getDate() + " " + ARM[nw.getMonth()] + " " + nw.getFullYear(), x, 184);
-ctx.fillStyle = "#eaf4ff"; ctx.font = "700 62px " + F;
-ctx.fillText(d.arr.length + " عملة محمّلة", x, 300);
-ctx.font = "700 40px " + F;
-var midY = 380;
-ctx.fillStyle = "#31d0a5"; ctx.textAlign = "right";
+ctx.fillStyle = "#7f93b0"; ctx.font = "400 22px " + F;
+ctx.fillText("وقت الصورة: " + p2(nw.getHours()) + ":" + p2(nw.getMinutes()) + " · " + nw.getDate() + " " + ARM[nw.getMonth()] + " " + nw.getFullYear(), x, 222);
+ctx.fillStyle = "#eaf4ff"; ctx.font = "700 64px " + F;
+ctx.fillText(d.arr.length + " عملة محمّلة", x, 340);
+var midY = 440;
+ctx.font = "700 42px " + F; ctx.fillStyle = "#31d0a5"; ctx.textAlign = "right";
 ctx.fillText("صاعدين " + d.up, x, midY);
 ctx.fillStyle = "#ff6b81";
-ctx.fillText("نازلين " + d.dn, x - 340, midY);
+ctx.fillText("نازلين " + d.dn, x - 360, midY);
 ctx.fillStyle = "#9fb3cc"; ctx.font = "400 30px " + F; ctx.textAlign = "right";
-ctx.fillText("متوسط التغيّر", x, midY + 56);
+ctx.fillText("متوسط التغيّر", x, 512);
 var _aw = ctx.measureText("متوسط التغيّر").width;
 ctx.fillStyle = d.avg >= 0 ? "#31d0a5" : "#ff6b81"; ctx.font = "700 30px " + F;
 ctx.direction = "ltr"; ctx.textAlign = "right";
-ctx.fillText((d.avg >= 0 ? "+" : "") + d.avg.toFixed(2) + "%", x - _aw - 12, midY + 56);
+ctx.fillText((d.avg >= 0 ? "+" : "") + d.avg.toFixed(2) + "%", x - _aw - 16, 512);
 ctx.direction = "rtl"; ctx.textAlign = "right";
 function block(title, rows, y0, col) {
-ctx.fillStyle = "#9fb3cc"; ctx.font = "400 28px " + F; ctx.textAlign = "right";
+ctx.fillStyle = "#9fb3cc"; ctx.font = "400 30px " + F; ctx.textAlign = "right";
 ctx.fillText(title, x, y0);
 rows.forEach(function (r, i) {
-var y = y0 + 56 + i * 62;
-ctx.fillStyle = "rgba(16,28,48,.85)"; ctx.fillRect(64, y - 40, W - 128, 54);
+var y = y0 + 66 + i * 78;
+ctx.fillStyle = "rgba(16,28,48,.85)"; ctx.fillRect(64, y - 46, W - 128, 62);
 ctx.fillStyle = "#eaf4ff"; ctx.font = "700 30px " + F; ctx.textAlign = "right";
 ctx.fillText(r.sym || "—", x - 24, y);
 ctx.fillStyle = col; ctx.font = "700 30px " + F; ctx.textAlign = "left"; ctx.direction = "ltr";
@@ -472,38 +471,26 @@ ctx.fillText((r.chg >= 0 ? "+" : "") + Number(r.chg).toFixed(2) + "%", 88, y);
 ctx.direction = "rtl"; ctx.textAlign = "right";
 });
 }
-block("أعلى صاعدين", d.top, 470, "#31d0a5");
-block("أعلى نازلين", d.bot, 700, "#ff6b81");
-function lv(label, value, y) {
-ctx.direction = "rtl"; ctx.textAlign = "right";
-ctx.fillStyle = "#9fb3cc"; ctx.font = "400 26px " + F;
-ctx.fillText(label, x, y);
-var lw = ctx.measureText(label).width;
-ctx.fillStyle = "#eaf4ff"; ctx.font = "700 26px " + F;
-ctx.direction = "ltr"; ctx.textAlign = "right";
-ctx.fillText(value, x - lw - 14, y);
-ctx.direction = "rtl"; ctx.textAlign = "right";
-}
+block("أعلى صاعدين", d.top, 616, "#31d0a5");
+block("أعلى نازلين", d.bot, 938, "#ff6b81");
 try {
 var mkp = window.__mkPulse;
 if (mkp && mkp.total) {
 ctx.direction = "rtl"; ctx.textAlign = "right";
-ctx.fillStyle = "#9fb3cc"; ctx.font = "400 24px " + F;
+ctx.fillStyle = "#7fe3f0"; ctx.font = "400 24px " + F;
 var mkTxt = "البورصات: مفتوح الآن " + mkp.open + " من " + mkp.total;
 if (mkp.nextOpen && mkp.nextOpen.city) {
 var nm2 = Math.round(mkp.nextOpen.m), hh = Math.floor(nm2 / 60), mm2 = nm2 % 60;
 mkTxt += " · أقرب سوق يفتح: " + mkp.nextOpen.city + " بعد " + (hh ? hh + " س " : "") + mm2 + " د";
 }
-ctx.fillText(mkTxt, x, 912);
+ctx.fillText(mkTxt, x, 1236);
 }
 } catch (e) {}
-if (d.cap != null) lv("القيمة السوقية الإجمالية", fmtMoney(d.cap), 952);
-if (d.dom != null) lv("هيمنة البيتكوين", Number(d.dom).toFixed(1) + "%", 988);
-ctx.fillStyle = "#7f93b0"; ctx.font = "400 24px " + F;
-ctx.fillText("محسوبة من العملات المحمّلة في الصفحة، مش من السوق كله — مش توصية بشراء أو بيع", x, 1022);
+ctx.fillStyle = "#7f93b0"; ctx.font = "400 22px " + F; ctx.textAlign = "right"; ctx.direction = "rtl";
+ctx.fillText("محسوبة من العملات المحمّلة في الصفحة، مش من السوق كله — مش توصية بشراء أو بيع", x, 1280);
 ctx.fillStyle = "#2fd8ea"; ctx.font = "400 22px " + F;
 ctx.direction = "ltr"; ctx.textAlign = "right";
-ctx.fillText("mahmoud11ashraf22-code.github.io/nabd-souq", x, 1054);
+ctx.fillText("mahmoud11ashraf22-code.github.io/nabd-souq", x, 1320);
 ctx.direction = "rtl";
 return cv;
 }
