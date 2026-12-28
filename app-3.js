@@ -2051,7 +2051,17 @@ COINS.forEach(function (z) { if (z[0] === id) c = z; });
 var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
 var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% (" + a.hs[1].n + " حالة" + (shWin(a.hs[1]) ? " · " + shWin(a.hs[1]) : "") + ")" : "حالات قليلة — مفيش نسبة موثوقة";
 function row(x, f) { return (x.h === 1 ? "24 ساعة" : (x.h === 7 ? "7 أيام" : "30 يوم")) + ": " + (x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي")) + " — " + f(x.lo) + " – " + f(x.hi); }
-function f4(v) { return v == null ? "—" : Number(v).toFixed(4); }
+function f4(v) {
+/* تنسيق أرقام النطاقات في نص المشاركة: 4 خانات عشرية لأسعار صغيرة زي 0.7659،
+   وخانتين للأسعار العادية، ومن غير كسور للأرقام الكبيرة زي 48,570 */
+if (v == null) return "—";
+var n = Number(v);
+if (!isFinite(n)) return "—";
+var a = Math.abs(n);
+if (a >= 1000) return n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+if (a >= 1) return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+return n.toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+}
 var egpExtra = "";
 try {
 if (localStorage.getItem("nabd.egpmode.v1") === "1") {
