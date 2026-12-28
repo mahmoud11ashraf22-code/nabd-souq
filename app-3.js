@@ -2219,6 +2219,11 @@ var all = window.__coinMeta ? window.__coinMeta() : null, m = all ? all[id] : nu
 if (!m) return;
 var tx = cdSrcText(m);
 if (!tx) { el.textContent = ""; } else { el.innerHTML = tx; }
+/* لما قائمة العملات تحدّث سعرها، سعر الصفحة المفتوحة يتحدّث معاها — رقم واحد في المكانين */
+try {
+var pEl = document.querySelector("#coinDet .cd-price");
+if (pEl && m.price != null && isFinite(m.price)) pEl.textContent = fmtUsd(Number(m.price));
+} catch (e4) {}
 var hv = document.getElementById("cdHi24"), lv = document.getElementById("cdLo24");
 if (hv && m.high != null) { try { hv.textContent = fmtUsd(m.high); } catch (e2) {} }
 if (lv && m.low != null) { try { lv.textContent = fmtUsd(m.low); } catch (e3) {} }
