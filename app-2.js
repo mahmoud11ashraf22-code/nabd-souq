@@ -538,7 +538,18 @@ var idx = (m.i || [])[0] || null;
 return '<div class="mcard" role="button" tabindex="0" data-c="' + m.c + '">' +
 '<div class="row1"><span class="flag" aria-hidden="true">' + flag(m.c) + '</span><span class="cname">' + esc(m.n) + "</span>" +
 '<button class="fav" type="button" data-fav="' + esc(m.c) + '" aria-pressed="' + (isFav(m.c) ? "true" : "false") + '" aria-label="' + (isFav(m.c) ? "شيل من متابعتك" : "ضيف لمتابعتك") + '"><span class="favic">' + (isFav(m.c) ? "\u2605" : "\u2606") + "</span></button></div>" +
-'<div class="ex">' + esc(m.ex) + (idx ? " • " + esc(idx[1]) : "") + "</div>" +
+'<div class="ex">' + esc(m.ex) + (idx ? " • " + esc(idx[1]) : "") + (function () {
+/* ساعات الجلسة بتوقيت السوق نفسه — عشان الحالة والعدّاد يبقوا مكتوب جنبهم مصدرهم */
+try {
+var ex2 = null;
+if (typeof EXCH !== "undefined" && EXCH) { for (var i2 = 0; i2 < EXCH.length; i2++) { if (EXCH[i2].m === m.c) { ex2 = EXCH[i2]; break; } } }
+if (!ex2) return "";
+var hhmm2 = function (a) { return (a[0] < 10 ? "0" : "") + a[0] + ":" + (a[1] < 10 ? "0" : "") + a[1]; };
+var openT = hhmm2(ex2.o), closeT = hhmm2(ex2.c);
+var txt = " · " + openT + "–" + closeT + " بتوقيت " + ex2.city;
+return '<span style="color:#8ba0bd">' + esc(txt) + "</span>";
+} catch (e) { return ""; }
+})() + "</div>" +
 /* سطر حالة السوق: مفتوح/مقفول + العدّاد، محسوب من مواعيد البورصة المعلنة عندنا */
 (function () {
 var ex = null;
