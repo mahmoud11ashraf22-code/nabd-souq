@@ -2430,9 +2430,15 @@ var w7 = hiLo(ser7), w30 = hiLo(ser30), w365 = hiLo(ser365);
 var n365 = ser365.length;
 var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
 var onW2 = watchHas(id);
+/* سعر صفحة العملة لازم يطابق سعر الكارت في القائمة: الاتنين من نفس الحاجة.
+   لو العملة موجودة في قائمة الصفحة بنستخدم سعرها (ومكتوب جنبه وقت تحديث المصدر)،
+   وبنرجع لسعر المحرك بس لو العملة مش في القائمة. */
+var cdM = null;
+try { var _all = window.__coinMeta ? window.__coinMeta() : null; cdM = _all ? _all[id] : null; } catch (e0) { cdM = null; }
+var cdPrice = (cdM && cdM.price != null && isFinite(cdM.price)) ? Number(cdM.price) : a.price;
 box.innerHTML = cdShell(id,
-'<div class="cd-line"><span class="cd-price">' + fmtUsd(a.price) + '</span><span class="cd-chg ' + chgCls + '">' + chg + "</span></div>" +
-cdEgpLine(a.price) +
+'<div class="cd-line"><span class="cd-price">' + fmtUsd(cdPrice) + '</span><span class="cd-chg ' + chgCls + '">' + chg + "</span></div>" +
+cdEgpLine(cdPrice) +
 (function () {
 var m = null;
 try { var all = window.__coinMeta ? window.__coinMeta() : null; m = all ? all[id] : null; } catch (e) { m = null; }
