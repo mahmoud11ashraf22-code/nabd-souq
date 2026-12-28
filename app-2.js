@@ -1267,6 +1267,12 @@ var EXCH = [
    (borsaistanbul.com/en/announcement/13376: order collection 09:40–09:55, continuous 10:00, closing 18:00–18:10)،
    ومطابق لدليل التداول المنشور (Continuous Trading 10:00–18:00, Time Zone GMT+3). */
 { n: "بورصة إسطنبول", city: "إسطنبول", tz: "Europe/Istanbul", o: [10, 0], c: [18, 0], d: [1, 2, 3, 4, 5], m: "TR" },
+/* أسواق يورونكست النقدية (أوسلو ولشبونة): جلسة التداول المستمر 09:00–17:30 بتوقيت وسط أوروبا (CET)،
+   الاتنين–الجمعة. المصدر: ملحق دليل التداول Euronext 4-01/4-02 الساري من 14 ديسمبر 2026
+   (euronext.com/pt/media/1927/download): «Trading hours in CET … 09:00» و«09:00–17:30 Continuous» لمجموعة
+   Amsterdam, Brussels, Dublin, Lisbon, Milan, Oslo & Paris. لشبونة بتوقيت WET يعني 08:00–16:30 محلي. */
+{ n: "أوسلو بورس", city: "أوسلو", tz: "Europe/Oslo", o: [9, 0], c: [17, 30], d: [1, 2, 3, 4, 5], m: "NO" },
+{ n: "يورونكست لشبونة", city: "لشبونة", tz: "Europe/Lisbon", o: [8, 0], c: [16, 30], d: [1, 2, 3, 4, 5], m: "PT" },
 { n: "سوق دبي المالي", city: "دبي", tz: "Asia/Dubai", o: [10, 0], c: [15, 0], d: [1, 2, 3, 4, 5], m: "AE" },
 { n: "بورصة نيويورك / ناسداك", city: "نيويورك", tz: "America/New_York", o: [9, 30], c: [16, 0], d: [1, 2, 3, 4, 5], m: "US" },
 { n: "بورصة لندن", city: "لندن", tz: "Europe/London", o: [8, 0], c: [16, 30], d: [1, 2, 3, 4, 5], m: "GB" },
