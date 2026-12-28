@@ -277,16 +277,56 @@ return window.innerWidth < 560 ? "EG" : "all";
 })() };
 function boardChips() {
 var box = $("stockChips"); if (!box) return;
-var opts = [{ k: "all", t: "كل الأسواق" }];
-PRI_MK.forEach(function (c) { var m = mkByCode(c); if (m) opts.push({ k: c, t: m.n }); });
+var opts = [{ k: "all", t: "كل الأسواق", tag: "من غير فلتر" }];
+/* ترتيب أزرار الأسواق حسب حالتها دلوقتي: المفتوح الأول (الأقرب إغلاقًا)،
+   وبعده اللي هيفتح قريب، وبعدهم اللي مواعيده مش مؤكدة عندنا. الحالة محسوبة
+   من نفس مواعيد البورصات المعلنة اللي بتستخدمها الخريطة — مفيش رقم ثابت. */
+var cNow = new Date(), cRows = [];
+PRI_MK.forEach(function (c) {
+var m = mkByCode(c); if (!m) return;
+var ex = exFor(c), st = ex ? exState(ex, cNow) : null;
+var rank = 3, gap = null, tag = "مفيش مواعيد مؤكدة عندنا للسوق ده";
+if (st) {
+if (st.open) {
+rank = 0; gap = st.cur ? (st.cur[1] - st.mins) : null;
+tag = "مفتوح الآن" + (gap != null ? " · يقفل بعد " + exDur(gap) : "");
+} else {
+rank = 1; gap = exMinsToOpen(ex, cNow);
+tag = gap != null ? "مقفول · يفتح بعد " + exDur(gap) : "مقفول";
+}
+}
+cRows.push({ k: c, t: m.n, rank: rank, gap: (gap == null ? 1e9 : gap), tag: tag, i: cRows.length });
+});
+cRows.sort(function (a, b) {
+if (a.rank !== b.rank) return a.rank - b.rank;
+if (a.gap !== b.gap) return a.gap - b.gap;
+return a.i - b.i;
+});
+cRows.forEach(function (r) { opts.push({ k: r.k, t: r.t, tag: r.tag }); });
+/* السوق اللي المستخدم واقف عليه بيتثبّت أول واحد بعد «كل الأسواق»،
+   عشان مايختفيش من صف الأزرار على الموبايل لو حالته متأخرة في الترتيب */
+var pin = null;
+for (var pi = 1; pi < opts.length; pi++) { if (opts[pi].k === boardState.mkt) { pin = opts.splice(pi, 1)[0]; break; } }
+if (pin) opts.splice(1, 0, pin);
 if (window.innerWidth < 560 && !boardMore) {
-var rest = opts.length - 6;
-opts = opts.slice(0, 6);
-if (rest > 0) opts.push({ k: "__more", t: "+" + rest + " أسواق" });
+var head = opts.slice(0, 6);
+var rest = opts.length - head.length;
+opts = head;
+if (rest > 0) opts.push({ k: "__more", t: "+" + rest + " أسواق", tag: "اعرض باقي الأسواق" });
 }
 box.innerHTML = opts.map(function (o) {
-return '<button type="button" data-mkt="' + o.k + '" aria-pressed="' + (boardState.mkt === o.k) + '">' + esc(o.t) + "</button>";
+return '<button type="button" data-mkt="' + o.k + '" title="' + esc(o.tag || "") + '" aria-label="' + esc(o.t + (o.tag ? " — " + o.tag : "")) + '" aria-pressed="' + (boardState.mkt === o.k) + '">' + esc(o.t) + "</button>";
 }).join("");
+var cNote = $("stockChipsNote");
+if (cNote) {
+var nOpen = 0, nSoon = null;
+cRows.forEach(function (r) { if (r.rank === 0) nOpen++; });
+cRows.forEach(function (r) { if (r.rank === 1 && (nSoon == null || r.gap < nSoon)) nSoon = r.gap; });
+cNote.textContent = "الترتيب حسب حالة السوق دلوقتي: المفتوح الأول (" + nOpen + " من " + cRows.length + " سوق في الأزرار دي)" +
+(nSoon != null ? "، وبعده الأقرب للافتتاح (بعد " + exDur(nSoon) + ")" : "") +
+(pin ? "، والسوق اللي بتشوفه مثبّت أول واحد" : "") +
+" — الحالة محسوبة من مواعيد البورصات المعلنة بتوقيت كل سوق، مش من أسعار لحظية.";
+}
 Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) {
 b.addEventListener("click", function () {
 var code = b.getAttribute("data-mkt");
