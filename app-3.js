@@ -1529,6 +1529,7 @@ Promise.all(jobs).then(function () { setTimeout(step, 2000); });
 })();
 }
 var heroSel = (function () { try { var v = localStorage.getItem("nabd.herosell.v1"); return v && typeof v === "string" ? v : "bitcoin"; } catch (e) { return "bitcoin"; } })();
+try { window.__fcHeroRefresh = renderHero; } catch (e) {}
 function renderHero() {
 var nameEl = $("fcHeroName"); if (!nameEl) return;
 var a = coinCacheGet(heroSel);
@@ -1571,7 +1572,12 @@ return;
 var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
 callEl.className = "fchero-call " + (a.call === "up" ? "up" : (a.call === "down" ? "down" : "flat"));
 callEl.textContent = lb;
-pr.textContent = fmtUsd(dspPrice(heroSel, a.price));
+var _hp = dspPrice(heroSel, a.price);
+if (_hp == null || !isFinite(_hp)) {
+/* لو قائمة العملات لسه ما وصلتش، نستخدم آخر إغلاق في الشموع المحمّلة — نفس مصدر المدى المكتوب تحت */
+try { var _hs = coinCacheSeries(heroSel, 7); if (_hs && _hs.length) _hp = _hs[_hs.length - 1]; } catch (e5) {}
+}
+pr.textContent = fmtUsd(_hp);
 var _hw = (typeof window.__shWin === "function") ? window.__shWin(a.hs[1]) : "";
 var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" : "حالات قليلة — مفيش نسبة موثوقة";
 var _l2 = [];
