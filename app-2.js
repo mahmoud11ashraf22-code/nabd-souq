@@ -370,7 +370,13 @@ buildBoard();
 }
 var VIEW_TITLE = { markets: "أسعار أسواق العالم", fx: "أسعار العملات", crypto: "العملات الرقمية", news: "الأخبار الاقتصادية", forecast: "تنبؤ 7 أيام", about: "المنهجية والمصادر" };
 function show(v) {
-if (v === "forecast") { try { window.__fcStart && window.__fcStart(); } catch (e) {} try { window.__fcWatchSync && window.__fcWatchSync(); } catch (e) {} }
+if (v === "forecast") {
+try { window.__fcStart && window.__fcStart(); } catch (e) {}
+try { window.__fcWatchSync && window.__fcWatchSync(); } catch (e) {}
+/* توقع الصفحة بيعرض سعر العملة في اللوحة، فلازم قائمة العملات تكون محمّلة
+   وإلا السعر يطلع «—». بنشغّل نفس التحميل اللي تبويب العملات بيستخدمه. */
+try { window.__cryptoStart && window.__cryptoStart(); } catch (e) {}
+}
 if (v === "about") {
 renderHealth();
 setTimeout(renderHealth, 3000);
