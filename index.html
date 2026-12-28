@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="script" href="app-1.js?v=20261228e">
-<link rel="preload" as="script" href="app-2.js?v=20261228b">
+<link rel="preload" as="script" href="app-2.js?v=20261228c">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -317,6 +317,11 @@ border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;trans
 .mcard .flag{font-size:22px;line-height:1}
 .mcard .cname{font-weight:800;font-size:16.5px}
 .mcard .ex{font-size:12.5px;color:var(--muted)}
+.mcard .stx{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;margin-top:4px;line-height:1.4}
+.mcard .stx .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:currentColor;box-shadow:0 0 0 3px rgba(255,255,255,.05)}
+.mcard .stx.open{color:#4be3a4}
+.mcard .stx.closed{color:#9fb3cc}
+.mcard .stx.unknown{color:#7f93b0;font-weight:700;font-size:12px}
 .mcard .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
 .tag{font-size:11.5px;font-weight:700;border-radius:8px;padding:3px 8px;border:1px solid var(--line);color:#cfe0f7}
 .tag.live{color:#8ef0c4;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.10)}
@@ -1426,7 +1431,7 @@ details.panel[open]{padding-bottom:6px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app-1.js?v=20261228e"></script>
 
-<script src="app-2.js?v=20261228b"></script>
+<script src="app-2.js?v=20261228c"></script>
 <button id="toTop" type="button" aria-label="رجوع لأعلى الصفحة" title="رجوع لأعلى">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
 </button>
