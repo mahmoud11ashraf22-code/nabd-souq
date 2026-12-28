@@ -457,6 +457,33 @@ var qq = state.q.trim().toLowerCase();
 if (!qq) return true;
 return [m.n, m.c, m.ex, m.cur].join(" ").toLowerCase().indexOf(qq) !== -1;
 }
+/* تحديث سطر حالة السوق في الكروت من غير ما نعيد رسم الشبكة كلها:
+   العدّاد بيتحسب من مواعيد البورصة، وبيتحدّث كل دقيقة لو الدليل مفتوح */
+function mktStateTick() {
+if (!dirOpen) return;
+var g = $("mktGrid"); if (!g) return;
+if (typeof EXCH === "undefined" || !EXCH) return;
+var now = new Date();
+Array.prototype.forEach.call(g.querySelectorAll(".mcard"), function (card) {
+var code = card.getAttribute("data-c"), ex = null, i;
+for (i = 0; i < EXCH.length; i++) { if (EXCH[i].m === code) { ex = EXCH[i]; break; } }
+if (!ex) return;
+var box = card.querySelector(".stx"); if (!box) return;
+var span = box.querySelector("span"); if (!span) return;
+var st = exState(ex, now), lab, cls;
+if (st.open) {
+cls = "stx open";
+lab = "مفتوح الآن" + (st.cur ? " · يقفل بعد " + exDur(st.cur[1] - st.mins) : "");
+} else {
+cls = "stx closed";
+var mo = exMinsToOpen(ex, now);
+lab = "مقفول" + (mo != null && mo > 0 ? " · يفتح بعد " + exDur(mo) : "");
+}
+if (span.textContent !== lab) span.textContent = lab;
+if (box.className !== cls) box.className = cls;
+});
+}
+setInterval(function () { try { mktStateTick(); } catch (e) {} }, 60000);
 var dirOpen = false;
 function grid() {
 if (!dirOpen) return;
