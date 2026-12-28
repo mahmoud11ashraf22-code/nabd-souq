@@ -1,3 +1,15 @@
+/* سعر العرض الموحّد (top-level): نفس الرقم في القائمة وصفحة العملة ولوحة التوقع وكارت المشاركة */
+/* سعر العرض الموحّد: نفس الرقم اللي في قائمة العملات ولوحة التوقع وكارت المشاركة.
+   لو العملة موجودة في قائمة الصفحة بنستخدم سعرها (ومصدره ووقته مكتوبين)، وإلا بنرجع لسعر المحرك. */
+function dspPrice(id, fallback) {
+try {
+var all = window.__coinMeta ? window.__coinMeta() : null;
+var m = all && id ? all[id] : null;
+if (m && m.price != null && isFinite(m.price)) return Number(m.price);
+} catch (e) {}
+return fallback;
+}
+
 
 /* ================= share: Web Share API + نسخ اللينك ================= */
 (function () {
@@ -2216,16 +2228,6 @@ navigator.share({ files: [file], text: text }).catch(function () {});
 }, "image/png");
 }
 var cdBusy = {};
-/* سعر العرض الموحّد: نفس الرقم اللي في قائمة العملات ولوحة التوقع وكارت المشاركة.
-   لو العملة موجودة في قائمة الصفحة بنستخدم سعرها (ومصدره ووقته مكتوبين)، وإلا بنرجع لسعر المحرك. */
-function dspPrice(id, fallback) {
-try {
-var all = window.__coinMeta ? window.__coinMeta() : null;
-var m = all && id ? all[id] : null;
-if (m && m.price != null && isFinite(m.price)) return Number(m.price);
-} catch (e) {}
-return fallback;
-}
 function cdSrcText(m) {
 if (!m) return "";
 if (m.demo) return "وضع تجريبي: مصدر الأسعار مش متاح دلوقتي، والسعر اللي فوق مش سعر حقيقي. الشموع والحسابات من OKX.";
