@@ -484,13 +484,26 @@ ctx.direction = "ltr"; ctx.textAlign = "right";
 ctx.fillText(value, x - lw - 14, y);
 ctx.direction = "rtl"; ctx.textAlign = "right";
 }
-if (d.cap != null) lv("القيمة السوقية الإجمالية", fmtMoney(d.cap), 936);
-if (d.dom != null) lv("هيمنة البيتكوين", Number(d.dom).toFixed(1) + "%", 976);
+try {
+var mkp = window.__mkPulse;
+if (mkp && mkp.total) {
+ctx.direction = "rtl"; ctx.textAlign = "right";
+ctx.fillStyle = "#9fb3cc"; ctx.font = "400 24px " + F;
+var mkTxt = "البورصات: مفتوح الآن " + mkp.open + " من " + mkp.total;
+if (mkp.nextOpen && mkp.nextOpen.city) {
+var nm2 = Math.round(mkp.nextOpen.m), hh = Math.floor(nm2 / 60), mm2 = nm2 % 60;
+mkTxt += " · أقرب سوق يفتح: " + mkp.nextOpen.city + " بعد " + (hh ? hh + " س " : "") + mm2 + " د";
+}
+ctx.fillText(mkTxt, x, 912);
+}
+} catch (e) {}
+if (d.cap != null) lv("القيمة السوقية الإجمالية", fmtMoney(d.cap), 952);
+if (d.dom != null) lv("هيمنة البيتكوين", Number(d.dom).toFixed(1) + "%", 988);
 ctx.fillStyle = "#7f93b0"; ctx.font = "400 24px " + F;
-ctx.fillText("محسوبة من العملات المحمّلة في الصفحة، مش من السوق كله — مش توصية بشراء أو بيع", x, 1012);
+ctx.fillText("محسوبة من العملات المحمّلة في الصفحة، مش من السوق كله — مش توصية بشراء أو بيع", x, 1022);
 ctx.fillStyle = "#2fd8ea"; ctx.font = "400 22px " + F;
 ctx.direction = "ltr"; ctx.textAlign = "right";
-ctx.fillText("mahmoud11ashraf22-code.github.io/nabd-souq", x, 1050);
+ctx.fillText("mahmoud11ashraf22-code.github.io/nabd-souq", x, 1054);
 ctx.direction = "rtl";
 return cv;
 }
