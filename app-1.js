@@ -395,6 +395,50 @@ var star = '<button class="cfav" type="button" data-coinfav="' + esc(c.id) + '" 
 var arn = (COIN_AR[c.id] || "").split(" ")[0];
 return '<div class="coin">' + star + img + '<div><div class="nm">' + esc(c.name) + '</div><div class="sym">' + esc(c.symbol) + (arn ? " · " + esc(arn) : "") + '</div></div></div>';
 }
+/* سطر توقع 7 أيام جوه الصف المفتوح — بيستخدم نفس حساب صفحة التوقعات بالظبط (app-3) */
+function inlineFcHTML(info){
+var lbl = info.call === "up" ? "صاعد" : (info.call === "down" ? "هابط" : "عرضي");
+var ccls = info.call === "up" ? "up" : (info.call === "down" ? "down" : "flat");
+var head = '<b style="color:#cfe2ff">توقع 7 أيام:</b> <b class="' + ccls + '">' + lbl + "</b>";
+var body;
+if (info.few) {
+body = " · حالات قليلة (" + info.n + ") — مفيش نسبة موثوقة";
+} else {
+body = ' · نجاح تاريخي <bdi dir="ltr">' + Math.round(info.rate * 100) + "%</bdi> · " + info.n + " حالة" + (info.win ? " (" + info.win + ")" : "") + (info.weak ? ' · <span class="fct-low">إشارة ضعيفة</span>' : "");
+}
+return '<div style="margin:8px 0 0;padding:8px 10px;border:1px solid #1d2c46;border-radius:10px;background:#0b1424;font-size:12.5px;line-height:1.6">' + head + body + "</div>" +
+'<p class="note" style="margin:4px 0 0;font-size:11px">نسبة نجاح تاريخية لنفس القاعدة على شموع OKX اليومية — مش ضمان ومش توصية بشراء أو بيع.</p>';
+}
+function fillInlineFc(){
+var slots = document.querySelectorAll("[data-fcinline]");
+if (!slots.length) return;
+Array.prototype.forEach.call(slots, function (el) {
+if (el.__fcDone) return;
+var id = el.getAttribute("data-fcinline");
+var finish = function (html) { el.__fcDone = true; el.innerHTML = html; };
+var paint = function () {
+if (el.__fcDone) return;
+var info = window.__fcInlineInfo ? window.__fcInlineInfo(id) : null;
+if (info) { finish(inlineFcHTML(info)); return; }
+if (window.__fcInlineLoad) {
+window.__fcInlineLoad(id).then(function () {
+if (el.__fcDone) return;
+var i2 = window.__fcInlineInfo ? window.__fcInlineInfo(id) : null;
+if (i2) finish(inlineFcHTML(i2));
+else finish('<p class="note" style="margin:6px 0 0;font-size:11.5px">مقدرناش نحسب توقع العملة دي دلوقتي (المصدر مش راجع) — جرّب من صفحة العملة.</p>');
+}, function () {
+finish('<p class="note" style="margin:6px 0 0;font-size:11.5px">مقدرناش نجيب شموع العملة دي من المصدر دلوقتي — التوقع مش محسوب.</p>');
+});
+return;
+}
+if (window.__fcLoad) window.__fcLoad();
+el.__fcTries = (el.__fcTries || 0) + 1;
+if (el.__fcTries > 40) { finish('<p class="note" style="margin:6px 0 0;font-size:11.5px">محرك التوقع ما حملش — افتح تبويب التوقعات أو صفحة العملة.</p>'); return; }
+setTimeout(paint, 350);
+};
+paint();
+});
+}
 function chartPanel(c){
 var pts = c.spark || [];
 var w = 620, h = 120, d = "";
@@ -411,7 +455,8 @@ var chart = pts.length > 1
 ? '<svg class="bigchart" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.2" stroke-linejoin="round"/></svg>'
 : '<div class="muted" style="font-size:12.5px">لا تتوفر بيانات حركة لهذه العملة من المصدر الحالي.</div>';
 return '<div class="chart-box"><div><h4>' + esc(c.name) + ' — آخر 7 أيام</h4><div class="meta">' +
-(state.demo ? "بيانات تجريبية للعرض فقط" : "المصدر: " + esc(state.source)) + '</div>' + chart +
+(state.demo ? "بيانات تجريبية للعرض فقط" : "المصدر: " + esc(state.source)) + '</div>' +
+'<div data-fcinline="' + esc(c.id) + '"><span class="muted" style="font-size:12px">جارٍ تجهيز توقع 7 أيام…</span></div>' + chart +
 (pts.length > 1 ? '<p class="note" style="margin:6px 0 0;font-size:11.5px">أعلى وأدنى 7 أيام محسوبين من سلسلة الأسعار الأسبوعية اللي المصدر بيبعتها، مش من إغلاق يومي رسمي.</p>' : '') +
 (egpRate ? '<p class="note" style="margin:4px 0 0;font-size:11.5px">سعر الجنيه محسوب من سعر الدولار المرجعي اللي بنستخدمه في تبويب «العملات» — تحويل حسابي، مش سعر بنك ولا صرافة.</p>' : '') + '</div>' +
 '<div class="facts">' +
@@ -648,6 +693,7 @@ ch += '<div class="card" data-id="' + esc(c.id) + '" tabindex="0">' +
 });
 cards.innerHTML = ch;
 try { if (window.__fcHeroRefresh) window.__fcHeroRefresh(); } catch (e) {}
+try { fillInlineFc(); } catch (e) {}
 }
 function toggle(id){
 state.open = (state.open === id) ? null : id;
