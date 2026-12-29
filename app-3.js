@@ -1601,7 +1601,7 @@ try { window.__homePulse && window.__homePulse(); } catch (e) {}
    عشان الصفحتين ما يعرضوش «أعلى عملة» مختلفة ولا «X من Y» مختلفة في نفس اللحظة */
 var best = null, above = 0, rated = 0;
 COINS.forEach(function (z) {
-var h7 = fcRated7(fcVal(z[0]));
+var h7 = fcRated7(fcSavedVal(z[0]));
 if (!h7) return;
 rated++;
 if (h7.rate >= FC_MIN_RATE) above++;
@@ -1817,11 +1817,25 @@ return h7;
 }
 /* نفس حساب fcBreadth بالظبط، بس على نفس أساس fcVal (الكاش الحالي، ولو مفيش يرجع لآخر حساب محفوظ)
    عشان أرقام «نبض النهاردة» كلها تطلع من أساس واحد بدل ما البيتكوين ييجي من حساب محفوظ والتعداد من كاش ناقص */
+/* نفس ترتيب fcVal بس بالعكس: آخر حساب محفوظ الأول، وبعده الكاش الحالي.
+   الأساس ده هو اللي بيستخدمه «نبض النهاردة» وسطر «أعلى نسبة نجاح» في صفحة التوقعات،
+   عشان السطرين يعرضوا نفس الأرقام بالظبط في نفس اللحظة */
+function fcSavedVal(id) {
+try {
+var cache = readCacheAny();
+if (cache && cache.list) {
+for (var k = 0; k < cache.list.length; k++) {
+if (cache.list[k] && cache.list[k].c && cache.list[k].c[0] === id && cache.list[k].a) return cache.list[k].a;
+}
+}
+} catch (e) {}
+return coinCacheGet(id);
+}
 function fcBreadthAny() {
 var above = 0, rated = 0;
 try {
 COINS.forEach(function (c) {
-var h7 = fcRated7(fcVal(c[0]));
+var h7 = fcRated7(fcSavedVal(c[0]));
 if (!h7) return;
 rated++;
 if (h7.rate >= FC_MIN_RATE) above++;
