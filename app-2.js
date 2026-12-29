@@ -663,7 +663,7 @@ return wd + " " + hm;
 } catch (e) { return ""; }
 }
 function exBadge(code) {
-var _wrap = function (html) { return '<span id="exBadgeLive" data-ex="' + code + '">' + html + '</span>'; };
+var _wrap = function (html) { return '<span id="exBadgeLive" data-ex="' + code + '" style="display:block;margin-top:6px;line-height:1.9;overflow-wrap:anywhere">' + html + '</span>'; };
 try {
 var ex = null, k;
 var noHours = ' <small style="color:#7f93b0;font-size:11.5px">مواعيد التداول الرسمية للبورصة دي مش متأكدة عندنا، فمش بنعرض حالة «مفتوح/مقفول» — المواعيد على موقع البورصة الرسمي.</small>';
