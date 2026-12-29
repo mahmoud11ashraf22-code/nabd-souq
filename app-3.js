@@ -2106,7 +2106,7 @@ function shareTextFor(id, a) {
 var c = null;
 COINS.forEach(function (z) { if (z[0] === id) c = z; });
 var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عرضي");
-var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% (" + a.hs[1].n + " حالة" + (shWin(a.hs[1]) ? " · " + shWin(a.hs[1]) : "") + ")" : "حالات قليلة — مفيش نسبة موثوقة";
+var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% (" + a.hs[1].n + " حالة" + (shWin(a.hs[1]) ? " · " + shWin(a.hs[1]) : "") + ")" + (a.rate < FC_WEAK_RATE ? " — إشارة ضعيفة" : "") : "حالات قليلة — مفيش نسبة موثوقة";
 function row(x, f) { return (x.h === 1 ? "24 ساعة" : (x.h === 7 ? "7 أيام" : "30 يوم")) + ": " + (x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي")) + " — " + f(x.lo) + " – " + f(x.hi); }
 function f4(v) {
 /* تنسيق أرقام النطاقات في نص المشاركة: 4 خانات عشرية لأسعار صغيرة زي 0.7659،
@@ -2199,7 +2199,7 @@ var lb = a.call === "up" ? "صاعد" : (a.call === "down" ? "هابط" : "عر�
 var col = a.call === "up" ? "#31d0a5" : (a.call === "down" ? "#ff6b81" : "#ffdd85");
 ctx.fillStyle = col; ctx.font = "700 46px " + F;
 ctx.fillText("التوقع: " + lb + " خلال 7 أيام", x, 470);
-var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (shWin(a.hs[1]) ? " (" + shWin(a.hs[1]) + ")" : "") : "حالات قليلة — مفيش نسبة موثوقة";
+var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (shWin(a.hs[1]) ? " (" + shWin(a.hs[1]) + ")" : "") + (a.rate < FC_WEAK_RATE ? " — إشارة ضعيفة" : "") : "حالات قليلة — مفيش نسبة موثوقة";
 ctx.fillStyle = "#9fb3cc"; ctx.font = "400 30px " + F;
 ctx.fillText(acc, x, 522);
 var rows = a.hs.map(function (z) {
