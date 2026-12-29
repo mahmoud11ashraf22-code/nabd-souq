@@ -39,7 +39,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="script" href="app-1.js?v=20261229b">
 <link rel="preload" as="script" href="app-2.js?v=20261229j">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<!-- الخط بيتحمّل من غير ما يوقف أول رسم: الوسم ده بيبدأ التحميل كأنه للطباعة، وبعد ما يوصل بيتحول لستايل عادي. لو الجافاسكريبت مقفول، النسخة اللي في noscript بتشتغل. -->
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
 --bg:#050a17;
