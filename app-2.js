@@ -1774,6 +1774,15 @@ inp.value = b.getAttribute("data-amt");
 fxConvert();
 });
 }
+/* الحبة اللي فوق (freshness) عنصر عام في الهيدر، وsetFreshness بتكتب كمان فوتر العملات الرقمية —
+   فلو ناديناها من تبويب العملات هنبوّظ سطر المصدر هناك. دي بتحدّث الحبة لوحدها. */
+function fxPill(text, kind) {
+try {
+var t = $("freshText"), d = $("freshDot");
+if (t) t.textContent = text;
+if (d) d.className = "dot" + (kind === "stale" ? " stale" : (kind === "demo" ? " demo" : ""));
+} catch (e) {}
+}
 function fxLoad(force) {
 var box = $("fxBox"); if (!box) return;
 if (FX && !force) { fxRender(); return; }
@@ -1795,7 +1804,7 @@ fetch("https://open.er-api.com/v6/latest/USD")
 .then(function (j) {
 if (!j || j.result !== "success" || !j.rates || !j.rates.EGP) throw new Error("bad payload");
 FX = j.rates; FX_SRC = "open.er-api.com"; FX_WHEN = j.time_last_update_utc || "غير معلن";
-FX_BUSY = false; FX_SAVED_AT = null; fxRender(); fxSnapSave(FX, FX_SRC, FX_WHEN);
+FX_BUSY = false; FX_SAVED_AT = null; fxRender(); fxSnapSave(FX, FX_SRC, FX_WHEN); fxPill("أسعار العملات محدَّثة", "live");
 })
 .catch(function () {
 return fetch("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json")
@@ -1805,19 +1814,20 @@ var raw = j.usd || {}, up = {};
 Object.keys(raw).forEach(function (k) { up[k.toUpperCase()] = raw[k]; });
 if (!up.EGP) throw new Error("no egp");
 FX = up; FX_SRC = "currency-api (jsDelivr)"; FX_WHEN = j.date || "غير معلن";
-FX_BUSY = false; FX_SAVED_AT = null; fxRender(); fxSnapSave(FX, FX_SRC, FX_WHEN);
+FX_BUSY = false; FX_SAVED_AT = null; fxRender(); fxSnapSave(FX, FX_SRC, FX_WHEN); fxPill("أسعار العملات محدَّثة", "live");
 });
 })
 .catch(function () {
 FX_BUSY = false;
 /* لو عندنا أسعار محفوظة، بنسيبها معروضة ومكتوب وقتها — بدل ما نقول "غير متاح" بعد ما كنا عرضناها */
-if (FX && FX_SAVED_AT) { fxRender(); return; }
+if (FX && FX_SAVED_AT) { fxRender(); fxPill("المصدر مش راجع — دي أسعار محفوظة", "stale"); return; }
 var sn = fxSnapLoad();
 if (sn) {
 FX = sn.rates; FX_SRC = sn.src || "open.er-api.com"; FX_WHEN = sn.when || "غير معلن"; FX_SAVED_AT = sn.at;
-fxRender(); return;
+fxRender(); fxPill("المصدر مش راجع — دي أسعار محفوظة", "stale"); return;
 }
 FX = null;
+fxPill("تعذّر تحديث العملات", "stale");
 $("fxStamp").textContent = "غير متاح الآن";
 $("fxNote").textContent = "";
 box.innerHTML = '<p class="note">تعذّر تحميل أسعار العملات من المصدر الأساسي والاحتياطي، ومفيش نسخة محفوظة على الجهاز. جرّب زرار التحديث بعد شوية.</p>';
