@@ -1,3 +1,4 @@
+
 /* ================= مساعد التنبؤ — قواعد واضحة على بيانات حقيقية ================= */
 (function () {
 "use strict";
@@ -12,6 +13,7 @@ return (isFinite(v) && v > 0 && v <= 100) ? v : dflt;
 } catch (e) { return dflt; }
 }
 var FC_MIN_N = fcRuleNum("fcMinCases", 15);
+var FC_FLAT_PCT = 0.02; /* حد «عرضي» الأساسي لليوم الواحد؛ الحد الفعلي = الأساس × جذر المدة */
 var FC_WEAK = fcRuleNum("fcWeakPct", 45) / 100;
 var COINS = {
 bitcoin: ["Bitcoin", "BTC", ["بيتكوين", "بتكوين", "بيتكوين", "بتكيون", "btc", "bitcoin", "بيت كوين"]],
@@ -261,7 +263,7 @@ if (!sig) continue;
 var now = a[t], later = a[t + horizon];
 if (!(now > 0)) continue;
 var ch = later / now - 1;
-var ok = sig === "up" ? ch > 0 : (sig === "down" ? ch < 0 : Math.abs(ch) <= 0.02);
+var ok = sig === "up" ? ch > 0 : (sig === "down" ? ch < 0 : Math.abs(ch) <= FC_FLAT_PCT * Math.sqrt(horizon));
 res[sig].n++;
 if (res[sig].first == null) res[sig].first = t;
 res[sig].last = t;
