@@ -1745,7 +1745,14 @@ return '<div class="mrow"><span class="k">' + label + '</span><span class="v"><b
 var aA = coinCacheGet(idA), aB = coinCacheGet(idB);
 var rows = "";
 if (aA && aB) {
-function hz(a, h) { var x = a.hs.filter(function (q) { return q.h === h; })[0]; return x ? (x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي")) + " " + (x.rate != null ? Math.round(x.rate * 100) + "%" : "—") : "—"; }
+/* نفس قواعد العرض في باقي الصفحة: عدد الحالات جنب النسبة، و«إشارة ضعيفة» تحت 45%، و«حالات قليلة» تحت 15 */
+function hz(a, h) {
+var x = a.hs.filter(function (q) { return q.h === h; })[0];
+if (!x) return "—";
+var lb = x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي");
+if (x.rate == null || x.n == null || x.n < FC_MIN_CASES) return lb + " — حالات قليلة (" + (x.n == null ? "—" : x.n) + ")";
+return lb + " " + Math.round(x.rate * 100) + "% · " + x.n + " حالة" + (x.rate < FC_WEAK_RATE ? ' <span class="fct-low">إشارة ضعيفة</span>' : "");
+}
 rows = cell(aA.price, aB.price, "السعر", fmtUsd) +
 cell(aA.chg1, aB.chg1, "تغيّر آخر يوم %", function (v) { return v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%"; }) +
 cell(aA.trend, aB.trend, "توافق المؤشرات", function (v) { return v == null ? "—" : v + "/100"; }) +
