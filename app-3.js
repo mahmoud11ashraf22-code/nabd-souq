@@ -1591,7 +1591,7 @@ try { var _hs = coinCacheSeries(heroSel, 7); if (_hs && _hs.length) _hp = _hs[_h
 }
 pr.textContent = fmtUsd(_hp);
 var _hw = (typeof window.__shWin === "function") ? window.__shWin(a.hs[1]) : "";
-var acc = a.rate != null ? "نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" : "حالات قليلة — مفيش نسبة موثوقة";
+var acc = a.rate != null ? ("نسبة نجاح تاريخية " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (a.rate < FC_WEAK_RATE ? ' <span class="fct-low">إشارة ضعيفة</span>' : "")) : "حالات قليلة — مفيش نسبة موثوقة";
 var _l2 = [];
 if (_hw) _l2.push("العينة: " + _hw);
 if (a.sigSince) _l2.push("الإشارة من " + fcDateShort(a.sigSince) + (a.sigDays ? " (" + a.sigDays + " يوم)" : ""));
@@ -1614,7 +1614,7 @@ bestEl.innerHTML = best
 hz.innerHTML = a.hs.map(function (x) {
 var l2 = x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي");
 var cls = x.call === "up" ? "up" : (x.call === "down" ? "down" : "flat");
-var acc2 = x.rate != null ? "نجاح تاريخي " + Math.round(x.rate * 100) + "% · " + x.n + " حالة" + (fcWin(x) ? " (" + fcWin(x) + ")" : "") : "حالات قليلة (" + x.n + ")";
+var acc2 = x.rate != null ? ("نجاح تاريخي " + Math.round(x.rate * 100) + "% · " + x.n + " حالة" + (fcWin(x) ? " (" + fcWin(x) + ")" : "") + (x.rate < FC_WEAK_RATE ? ' <span class="fct-low">إشارة ضعيفة</span>' : "")) : "حالات قليلة (" + x.n + ")";
 var rng = (x.lo != null && x.hi != null) ? fmtUsd(x.lo) + " – " + fmtUsd(x.hi) : "—";
 return '<div class="hzb"><div class="hzt">' + hzLabel(x.h) + '</div><div class="hzc ' + cls + '">' + l2 + '</div><div class="hzs">' + acc2 + '</div><div class="hzr">' + rng + "</div></div>";
 }).join("");
