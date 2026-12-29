@@ -34,8 +34,8 @@
 <link rel="preconnect" href="https://open.er-api.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="script" href="app-1.js?v=20261229b">
-<link rel="preload" as="script" href="app-2.js?v=20261229j">
+<link rel="preload" as="script" href="app-1.js?v=20261230a">
+<link rel="preload" as="script" href="app-2.js?v=20261230a">
 <!-- الخط بيتحمّل من غير ما يوقف أول رسم: الوسم ده بيبدأ التحميل كأنه للطباعة، وبعد ما يوصل بيتحول لستايل عادي. لو الجافاسكريبت مقفول، النسخة اللي في noscript بتشتغل. -->
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet"></noscript>
@@ -1429,9 +1429,9 @@ details.panel[open]{padding-bottom:6px}
 </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app-1.js?v=20261229b"></script>
+<script src="app-1.js?v=20261230a"></script>
 
-<script src="app-2.js?v=20261229j"></script>
+<script src="app-2.js?v=20261230a"></script>
 <button id="toTop" type="button" aria-label="رجوع لأعلى الصفحة" title="رجوع لأعلى">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
 </button>
@@ -1443,14 +1443,14 @@ function loadFc() {
 if (started) return;
 started = true;
 var s = document.createElement("script");
-s.src = "app-3.js?v=20261229m";
+s.src = "app-3.js?v=20261230a";
 s.async = true;
 s.onload = function () { try { (window.__fcStartReal || window.__fcStart)(); } catch (e) {} try { window.__healthCheck && window.__healthCheck(); } catch (e) {} };
 s.onerror = function () { window.__fcLoadFailed = true; try { window.__healthCheck && window.__healthCheck(); } catch (e) {} };
 document.head.appendChild(s);
 /* مساعد التنبؤ (app-4) بيتحمّل مع التوقعات بس — مالوش لازمة في أول فتحة */
 var a = document.createElement("script");
-a.src = "app-4.js?v=20261229a";
+a.src = "app-4.js?v=20261230a";
 a.async = true;
 a.onerror = function () { window.__askFailed = true; try { window.__healthCheck && window.__healthCheck(); } catch (e) {} };
 document.head.appendChild(a);
