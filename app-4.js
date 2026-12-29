@@ -3,6 +3,17 @@
 (function () {
 "use strict";
 var $ = function (id) { return document.getElementById(id); };
+/* الحدود (أقل عدد حالات = 15، وأقل نسبة = 45%) مكتوبة في صفحة المنهجية جوه الصفحة نفسها.
+   بنقراها من هناك بدل ما نكرر الرقم في الكود، فلو الحد اتغير في مكان واحد بيتغير هنا معاه. */
+function fcRuleNum(id, dflt) {
+try {
+var el = document.getElementById(id);
+var v = el ? parseFloat(String(el.textContent).replace(/[^0-9.]/g, "")) : NaN;
+return (isFinite(v) && v > 0 && v <= 100) ? v : dflt;
+} catch (e) { return dflt; }
+}
+var FC_MIN_N = fcRuleNum("fcMinCases", 15);
+var FC_WEAK = fcRuleNum("fcWeakPct", 45) / 100;
 var COINS = {
 bitcoin: ["Bitcoin", "BTC", ["بيتكوين", "بتكوين", "بيتكوين", "بتكيون", "btc", "bitcoin", "بيت كوين"]],
 ethereum: ["Ethereum", "ETH", ["ايثيريوم", "ايثريوم", "اثيريوم", "ايثريوم", "eth", "ethereum", "ايثر"]],
@@ -282,7 +293,7 @@ return {
 h: h, call: call, n: mine.n, w: mine.w,
 fromDate: mine.first != null ? fcBarDate(a.length, mine.first) : null,
 toDate: mine.last != null ? fcBarDate(a.length, mine.last) : null,
-rate: mine.n >= 15 ? mine.w / mine.n : null,
+rate: mine.n >= FC_MIN_N ? mine.w / mine.n : null,
 lo: w != null ? price * Math.exp(-w) : null,
 hi: w != null ? price * Math.exp(w) : null
 };
@@ -346,7 +357,7 @@ return "الاتجاه " + trend + "؛ السعر " + (a.price > a.ma20 ? "فو�
 function hzWord(h) { return h === 1 ? "24 ساعة" : (h === 7 ? "7 أيام" : "30 يوم"); }
 function hzLine(x, fmt) {
 var lb = x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي");
-var acc = x.rate != null ? ("نجاح تاريخي " + Math.round(x.rate * 100) + "% (" + x.n + " حالة" + (fcWin(x) ? " · " + fcWin(x) : "") + ")" + (x.rate < 0.45 ? " — إشارة ضعيفة على السوق ده" : "")) : "حالات قليلة (" + x.n + ") — مفيش نسبة موثوقة";
+var acc = x.rate != null ? ("نجاح تاريخي " + Math.round(x.rate * 100) + "% (" + x.n + " حالة" + (fcWin(x) ? " · " + fcWin(x) : "") + ")" + (x.rate < FC_WEAK ? " — إشارة ضعيفة على السوق ده" : "")) : "حالات قليلة (" + x.n + ") — مفيش نسبة موثوقة";
 var rng = (x.lo != null && x.hi != null) ? (fmt(x.lo) + " – " + fmt(x.hi)) : "غير متاح";
 return "• " + hzWord(x.h) + ": <b>" + lb + "</b> — " + acc + " — مدى التقلّب " + rng;
 }
