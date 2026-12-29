@@ -1,3 +1,4 @@
+
 /* مرصد المصادر: بيسجل كل طلب شبكة ناجح/فاشل عشان مركز حالة البيانات */
 (function () {
 var S = {};
@@ -799,14 +800,17 @@ b.setAttribute("aria-label", "نزّل أسعار العملات المعروض�
 chips.appendChild(b);
 b.addEventListener("click", function(){
 try {
+if (state.demo) { toast("الأسعار المعروضة دلوقتي تجريبية (المصدر مش رادّ)، فمش هينزل ملف بأرقام مش حقيقية. جرّب تاني بعد شوية."); return; }
 var list = visible();
 var withEgp = !!(state.egpMode && egpRate);
-var head = ["#", "العملة", "الرمز", "السعر (USD)"].concat(withEgp ? ["السعر (ج.م — تحويل حسابي بسعر مرجعي)"] : []).concat(["تغيّر 24س %", "تغيّر 7 أيام %", "تغيّر 30 يوم %", "القيمة السوقية (USD)", "حجم التداول (USD)"]);
+var egpHead = "السعر (ج.م — تحويل حسابي بسعر مرجعي 1 USD = " + Number(egpRate).toFixed(2) + " ج.م" + (egpRateSrc ? "، مصدره " + egpRateSrc : "") + ")";
+var head = ["#", "العملة", "الرمز", "السعر (USD)"].concat(withEgp ? [egpHead] : []).concat(["تغيّر 24س %", "تغيّر 7 أيام %", "تغيّر 30 يوم %", "القيمة السوقية (USD)", "حجم التداول (USD)", "المصدر", "وقت آخر تحديث (توقيت الجهاز)"]);
 function esc2(v){ v = (v == null) ? "" : String(v); return /[",\n]/.test(v) ? ('"' + v.replace(/"/g, '""') + '"') : v; }
 function num(v){ return (v == null || isNaN(v)) ? "" : Number(Number(v).toPrecision(8)); }
+var whenTxt = state.lastAt ? new Date(state.lastAt).toLocaleString("en-GB", { hour12: false }) : "";
 var lines = [head.map(esc2).join(",")];
 list.forEach(function(c){
-lines.push([c.rank != null ? c.rank : "", c.name || "", c.symbol || "", num(c.price)].concat(withEgp ? [num(c.price != null ? c.price * egpRate : null)] : []).concat([num(c.chg24), num(c.chg7), num(c.chg30), num(c.mcap), num(c.vol)]).map(esc2).join(","));
+lines.push([c.rank != null ? c.rank : "", c.name || "", c.symbol || "", num(c.price)].concat(withEgp ? [num(c.price != null ? c.price * egpRate : null)] : []).concat([num(c.chg24), num(c.chg7), num(c.chg30), num(c.mcap), num(c.vol), state.source || "", whenTxt]).map(esc2).join(","));
 });
 var d = new Date();
 var stamp = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
