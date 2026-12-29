@@ -1471,6 +1471,20 @@ var SRC_NAMES = [
 ];
 function renderHealth() {
 var box = $("healthBox"); if (!box) return;
+/* سطر مواعيد البورصات: أرقامه محسوبة من الجدول نفسه، مش مكتوبة في الكود */
+try {
+var exNote = $("exHoursNote");
+if (exNote && typeof EXCH !== "undefined" && EXCH) {
+var have = 0, seen = {};
+EXCH.forEach(function (e) { if (!seen[e.m]) { seen[e.m] = 1; have++; } });
+var total = (typeof MK !== "undefined" && MK) ? MK.length : 0;
+var miss = 0;
+if (total) MK.forEach(function (m) { if (!seen[m.c]) miss++; });
+exNote.innerHTML = "حالة «مفتوح/مقفول» وعدّاد الافتتاح بيتحسبوا من مواعيد كل بورصة على موقعها الرسمي: <b>" + have + "</b> بورصة عندنا مواعيدها، و" +
+(miss ? "<b>" + miss + "</b> سوق لسه من غير مواعيد مؤكدة عندنا وبيظهر عليه «مواعيد السوق مش متأكدة عندنا» بدل ما نالفّ رقم." : "كل الأسواق المعروضة عندها مواعيد مؤكدة.") +
+" المواعيد بتوقيت كل سوق، والحساب بيتم في المتصفح.";
+}
+} catch (e0) {}
 var stats = (window.__srcStats ? window.__srcStats() : {}) || {};
 function txt(id) { var el = $(id); return el ? el.textContent.trim() : ""; }
 function t(ms) { return new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }); }
