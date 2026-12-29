@@ -1813,6 +1813,20 @@ if (!h7 || h7.rate == null || h7.n < FC_MIN_CASES) return null;
 if (h7.call !== "up" && h7.call !== "down") return null;
 return h7;
 }
+/* نفس حساب fcBreadth بالظبط، بس على نفس أساس fcVal (الكاش الحالي، ولو مفيش يرجع لآخر حساب محفوظ)
+   عشان أرقام «نبض النهاردة» كلها تطلع من أساس واحد بدل ما البيتكوين ييجي من حساب محفوظ والتعداد من كاش ناقص */
+function fcBreadthAny() {
+var above = 0, rated = 0;
+try {
+COINS.forEach(function (c) {
+var h7 = fcRated7(fcVal(c[0]));
+if (!h7) return;
+rated++;
+if (h7.rate >= FC_MIN_RATE) above++;
+});
+} catch (e) {}
+return { above: above, rated: rated };
+}
 function fcBreadth() {
 var above = 0, rated = 0;
 try {
@@ -2680,7 +2694,7 @@ return null;
 }
 var btc = val("bitcoin");
 if (!btc && !cache) { wrap.hidden = true; return; }
-var brd = fcBreadth(), rated = brd.rated, above = brd.above;
+var brd = fcBreadthAny(), rated = brd.rated, above = brd.above;
 var topSig = null;
 try {
 COINS.forEach(function (z) {
