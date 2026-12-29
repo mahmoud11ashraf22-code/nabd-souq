@@ -118,7 +118,9 @@ function arOf(id) { var v = (COIN_AR[id] || "").split(" ")[0]; return v || ""; }
 var CACHE_KEY = "nabd.fc.v3", TTL = 30 * 60 * 1000, busy = false, loaded = false;
 /* حدود الفلتر والأحكام — مصدر واحد للأرقام اللي بتظهر في النصوص */
 var FC_MIN_CASES = 15, FC_MIN_RATE = 0.6, FC_WEAK_RATE = 0.45, VOL_LOW = 2, VOL_HIGH = 4;
-/* حد «عرضي»: الحركة في حدود ±2% تعتبر عرضي. الرقم ده بيتكتب للمستخدم في الشرح تحت تاريخ الإشارات، فمصدره هنا بس */
+/* حد «عرضي» الأساسي لليوم الواحد: ±2%. الحد الفعلي لكل مدة = الأساس × جذر المدة (يوم=2%، 7 أيام=5.3%، 30 يوم=11%)
+   لأن حركة 2% في يوم مش زي 2% في شهر. الرقم ده بيتكتب للمستخدم في الشرح، فمصدره هنا بس */
+function fcFlatBand(h) { return FC_FLAT_PCT * Math.sqrt(h || 7); }
 var FC_FLAT_PCT = 0.02;
 var FC_MIN_CASES_TXT = String(FC_MIN_CASES), FC_MIN_RATE_TXT = Math.round(FC_MIN_RATE * 100) + "%";
 function fcSyncFilterText() {
@@ -240,7 +242,7 @@ if (!sig) continue;
 var now = a[t], later = a[t + horizon];
 if (!(now > 0)) continue;
 var ch = later / now - 1;
-var ok = sig === "up" ? ch > 0 : (sig === "down" ? ch < 0 : Math.abs(ch) <= FC_FLAT_PCT);
+var ok = sig === "up" ? ch > 0 : (sig === "down" ? ch < 0 : Math.abs(ch) <= fcFlatBand(horizon));
 res[sig].n++;
 if (res[sig].first == null) res[sig].first = t;
 res[sig].last = t;
@@ -305,7 +307,7 @@ if (now > 0) ch = later / now - 1;
 }
 return {
 t: r.t, date: fcBarDate(a.length, r.t), call: r.call, open: open, ch: ch,
-ok: (ch == null) ? null : (r.call === "up" ? ch > 0 : (r.call === "down" ? ch < 0 : Math.abs(ch) <= FC_FLAT_PCT))
+ok: (ch == null) ? null : (r.call === "up" ? ch > 0 : (r.call === "down" ? ch < 0 : Math.abs(ch) <= fcFlatBand(horizon)))
 };
 });
 }
@@ -321,7 +323,7 @@ var res = r.ok == null
 var mv = r.ch == null ? "" : ' <bdi dir="ltr" style="font-size:12px;color:#9db2cf">' + (r.ch >= 0 ? "+" : "") + (r.ch * 100).toFixed(1) + "%</bdi>";
 return '<div class="cd-sig"><span class="cd-sigd">' + fcDateShort(r.date) + " · " + lbl[r.call] + (i === 0 ? ' <span style="font-size:11px;color:#7fdcff">· الإشارة الحالية</span>' : "") + '</span><span class="cd-sigr">' + res + mv + "</span></div>";
 }).join("");
-return html + '<p class="note" style="margin:6px 0 0">نفس القاعدة اللي فوق بالتواريخ: أول يوم اتغيّرت فيه الإشارة، ونتيجة الـ7 أيام اللي بعده على أسعار فعلية. «عرضي» معناها الحركة فضلت جوه ±' + (FC_FLAT_PCT * 100) + '%. الحالات المتداخلة بتتعدّ في النسبة اللي فوق، ودي عيّنة صغيرة عشان تشوف الشغل نفسه مش وعد.</p>';
+return html + '<p class="note" style="margin:6px 0 0">نفس القاعدة اللي فوق بالتواريخ: أول يوم اتغيّرت فيه الإشارة، ونتيجة الـ7 أيام اللي بعده على أسعار فعلية. «عرضي» معناها الحركة فضلت جوه ±' + (fcFlatBand(7) * 100).toFixed(1) + '% على 7 أيام. الحالات المتداخلة بتتعدّ في النسبة اللي فوق، ودي عيّنة صغيرة عشان تشوف الشغل نفسه مش وعد.</p>';
 }
 function analyze(closes) {
 if (!closes || closes.length < 55) return null;
