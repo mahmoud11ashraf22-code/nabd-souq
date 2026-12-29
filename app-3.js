@@ -382,7 +382,7 @@ return a.hs.map(function (x) {
 var lb = x.call === "up" ? "صاعد" : (x.call === "down" ? "هابط" : "عرضي");
 var cls = x.call === "up" ? "up" : (x.call === "down" ? "down" : "flat");
 var acc = x.rate != null
-? "نجاح تاريخي " + Math.round(x.rate * 100) + "% · " + x.n + " حالة" + (fcWin(x) ? " (" + fcWin(x) + ")" : "") + (x.rate < 0.45 ? " ⚠ إشارة ضعيفة" : "")
+? "نجاح تاريخي " + Math.round(x.rate * 100) + "% · " + x.n + " حالة" + (fcWin(x) ? " (" + fcWin(x) + ")" : "") + (x.rate < FC_WEAK_RATE ? " ⚠ إشارة ضعيفة" : "")
 : "حالات قليلة (" + x.n + ") — مفيش نسبة";
 var rng = (x.lo != null && x.hi != null) ? fmtUsd(x.lo) + " – " + fmtUsd(x.hi) : "غير متاح";
 return '<div class="fc-hrow"><span class="hl">' + hzLabel(x.h) + '</span>' +
@@ -800,7 +800,7 @@ var cls = a.call === "up" ? "up" : (a.call === "down" ? "down" : "flat");
 var pct = (a.lo != null && a.hi != null && a.hi > a.lo)
 ? Math.max(2, Math.min(98, ((a.price - a.lo) / (a.hi - a.lo)) * 100)) : 50;
 var accTop = a.rate != null
-? "نجاح تاريخي " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (a.rate < 0.45 ? " ⚠" : "")
+? "نجاح تاريخي " + Math.round(a.rate * 100) + "% · " + a.hs[1].n + " حالة" + (a.rate < FC_WEAK_RATE ? ' <span class="fct-low">إشارة ضعيفة</span>' : "")
 : "حالات قليلة — مفيش نسبة موثوقة";
 var chips = [
 { t: "RSI " + a.rsi.toFixed(0), h: "RSI(14) من 0 لـ100: فوق 70 تشبّع شراء، وتحت 30 تشبّع بيع — مؤشر، مش توصية." },
