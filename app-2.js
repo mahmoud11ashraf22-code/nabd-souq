@@ -1564,7 +1564,7 @@ return get("day") + " " + AR_MONTHS[Number(get("month")) - 1] + " " + get("year"
 }
 var FX_MAIN = [["USD","دولار أمريكي"],["EUR","يورو"],["GBP","جنيه إسترليني"],["SAR","ريال سعودي"],["AED","درهم إماراتي"],["KWD","دينار كويتي"],["QAR","ريال قطري"],["OMR","ريال عماني"],["JOD","دينار أردني"],["TRY","ليرة تركية"],["CNY","يوان صيني"],["JPY","ين ياباني"]];
 var FX_Q = "";
-var FX_SAVED_AT = null;
+var FX_SAVED_AT = null, FX_FAILED = false;
 var FX_SNAP_KEY = "nabd.fxsnap.v1";
 function fxSnapSave(rates, src, when) {
 try {
@@ -1685,7 +1685,7 @@ box.innerHTML = '<div class="qwrap"><table class="qtab"><thead><tr><th>العم�
 var qcnt = $("fxQCount");
 if (qcnt) qcnt.textContent = FX_Q ? (ordered.length ? (ordered.length + " من " + FX_MAIN.length + " عملة") : "مفيش نتيجة") : "";
 $("fxStamp").textContent = FX_SAVED_AT
-? ("المصدر: " + FX_SRC + " • أسعار محفوظة من " + fxSnapWhen(FX_SAVED_AT) + " — بحدّثها دلوقتي")
+? ("المصدر: " + FX_SRC + " • أسعار محفوظة من " + fxSnapWhen(FX_SAVED_AT) + (FX_FAILED ? " — مش قادر أحدّثها دلوقتي" : " — بحدّثها دلوقتي"))
 : ("المصدر: " + FX_SRC + " • آخر تحديث للسعر عند المصدر: " + fxWhenLabel(FX_WHEN));
 fxSelects(); fxConvert();
 $("fxNote").textContent = "الجدول مبني على مصدر واحد أساسه الدولار، فالأزواج المتقاطعة زي يورو/دولار محسوبة من نفس الجدول مش من سوق تداول. الدولار = " + fxNum(FX.EGP) + " جنيه حسب هذا المصدر، والرقم مرجعي يومي مش سعر بنك.";
@@ -1804,7 +1804,7 @@ fetch("https://open.er-api.com/v6/latest/USD")
 .then(function (j) {
 if (!j || j.result !== "success" || !j.rates || !j.rates.EGP) throw new Error("bad payload");
 FX = j.rates; FX_SRC = "open.er-api.com"; FX_WHEN = j.time_last_update_utc || "غير معلن";
-FX_BUSY = false; FX_SAVED_AT = null; fxRender(); fxSnapSave(FX, FX_SRC, FX_WHEN); fxPill("أسعار العملات محدَّثة", "live");
+FX_BUSY = false; FX_SAVED_AT = null; FX_FAILED = false; fxRender(); fxSnapSave(FX, FX_SRC, FX_WHEN); fxPill("أسعار العملات محدَّثة", "live");
 })
 .catch(function () {
 return fetch("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json")
@@ -1814,19 +1814,20 @@ var raw = j.usd || {}, up = {};
 Object.keys(raw).forEach(function (k) { up[k.toUpperCase()] = raw[k]; });
 if (!up.EGP) throw new Error("no egp");
 FX = up; FX_SRC = "currency-api (jsDelivr)"; FX_WHEN = j.date || "غير معلن";
-FX_BUSY = false; FX_SAVED_AT = null; fxRender(); fxSnapSave(FX, FX_SRC, FX_WHEN); fxPill("أسعار العملات محدَّثة", "live");
+FX_BUSY = false; FX_SAVED_AT = null; FX_FAILED = false; fxRender(); fxSnapSave(FX, FX_SRC, FX_WHEN); fxPill("أسعار العملات محدَّثة", "live");
 });
 })
 .catch(function () {
 FX_BUSY = false;
 /* لو عندنا أسعار محفوظة، بنسيبها معروضة ومكتوب وقتها — بدل ما نقول "غير متاح" بعد ما كنا عرضناها */
-if (FX && FX_SAVED_AT) { fxRender(); fxPill("المصدر مش راجع — دي أسعار محفوظة", "stale"); return; }
+if (FX && FX_SAVED_AT) { FX_FAILED = true; fxRender(); fxPill("المصدر مش راجع — دي أسعار محفوظة", "stale"); return; }
 var sn = fxSnapLoad();
 if (sn) {
-FX = sn.rates; FX_SRC = sn.src || "open.er-api.com"; FX_WHEN = sn.when || "غير معلن"; FX_SAVED_AT = sn.at;
+FX = sn.rates; FX_SRC = sn.src || "open.er-api.com"; FX_WHEN = sn.when || "غير معلن"; FX_SAVED_AT = sn.at; FX_FAILED = true;
 fxRender(); fxPill("المصدر مش راجع — دي أسعار محفوظة", "stale"); return;
 }
 FX = null;
+FX_FAILED = true;
 fxPill("تعذّر تحديث العملات", "stale");
 $("fxStamp").textContent = "غير متاح الآن";
 $("fxNote").textContent = "";
