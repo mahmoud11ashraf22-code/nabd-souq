@@ -466,6 +466,11 @@ return [m.n, m.c, m.ex, m.cur].join(" ").toLowerCase().indexOf(qq) !== -1;
 /* تحديث سطر حالة السوق في الكروت من غير ما نعيد رسم الشبكة كلها:
    العدّاد بيتحسب من مواعيد البورصة، وبيتحدّث كل دقيقة لو الدليل مفتوح */
 function mktStateTick() {
+/* صفحة سوق مفتوحة: نحدّث سطر الحالة فيها الأول، حتى لو دليل الأسواق مقفول */
+try {
+var _b = $("exBadgeLive");
+if (_b && _b.getAttribute("data-ex")) _b.innerHTML = exBadge(_b.getAttribute("data-ex"));
+} catch (e6) {}
 if (!dirOpen) return;
 var g = $("mktGrid"); if (!g) return;
 if (typeof EXCH === "undefined" || !EXCH) return;
@@ -475,6 +480,7 @@ var code = card.getAttribute("data-c"), ex = null, i;
 for (i = 0; i < EXCH.length; i++) { if (EXCH[i].m === code) { ex = EXCH[i]; break; } }
 if (!ex) return;
 var box = card.querySelector(".stx"); if (!box) return;
+
 var span = box.querySelector("span"); if (!span) return;
 var st = exState(ex, now), lab, cls;
 if (st.open) {
@@ -657,21 +663,22 @@ return wd + " " + hm;
 } catch (e) { return ""; }
 }
 function exBadge(code) {
+var _wrap = function (html) { return '<span id="exBadgeLive" data-ex="' + code + '">' + html + '</span>'; };
 try {
 var ex = null, k;
 var noHours = ' <small style="color:#7f93b0;font-size:11.5px">مواعيد التداول الرسمية للبورصة دي مش متأكدة عندنا، فمش بنعرض حالة «مفتوح/مقفول» — المواعيد على موقع البورصة الرسمي.</small>';
-if (typeof EXCH === "undefined" || !EXCH) return noHours;
+if (typeof EXCH === "undefined" || !EXCH) return _wrap(noHours);
 for (k = 0; k < EXCH.length; k++) { if (EXCH[k].m === code) { ex = EXCH[k]; break; } }
-if (!ex) return noHours;
+if (!ex) return _wrap(noHours);
 var now = new Date();
 var st = exState(ex, now);
 var left = (st.open && st.cur) ? st.cur[1] - st.mins : null;
 var nxt = st.open ? null : exMinsToOpen(ex, now);
-return ' <span class="tag" style="background:' + (st.open ? "rgba(75,227,164,.18);color:#4be3a4" : "rgba(255,255,255,.06);color:#9fb3cc") + '">' +
+return _wrap(' <span class="tag" style="background:' + (st.open ? "rgba(75,227,164,.18);color:#4be3a4" : "rgba(255,255,255,.06);color:#9fb3cc") + '">' +
 (st.open ? "مفتوح الآن" : "مقفول") + "</span>" +
 (st.open && left != null ? ' <small style="color:#7f93b0;font-size:11.5px">يقفل بعد ' + exDur(left) + " — " + exWhen(left) + " عندك</small>" :
 (nxt != null ? ' <small style="color:#7f93b0;font-size:11.5px">يفتح بعد ' + exDur(nxt) + " — " + exWhen(nxt) + " عندك</small>" : "")) +
-' <small style="color:#7f93b0;font-size:11.5px">بتوقيت مصر: ' + st.ranges + "</small>";
+' <small style="color:#7f93b0;font-size:11.5px">بتوقيت مصر: ' + st.ranges + "</small>");
 } catch (e) { return ""; }
 }
 function detail(code) {
