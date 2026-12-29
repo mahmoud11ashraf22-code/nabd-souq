@@ -1597,9 +1597,11 @@ if (_hw) _l2.push("العينة: " + _hw);
 if (a.sigSince) _l2.push("الإشارة من " + fcDateShort(a.sigSince) + (a.sigDays ? " (" + a.sigDays + " يوم)" : ""));
 meta.innerHTML = '<div>التوقع الأساسي خلال 7 أيام — ' + acc + "</div>" + (_l2.length ? '<div style="font-size:12px;color:#8ba0bd;margin-top:3px">' + _l2.join(" · ") + "</div>" : "");
 try { window.__homePulse && window.__homePulse(); } catch (e) {}
+/* نفس أساس «نبض النهاردة» بالظبط (fcVal: الكاش الحالي، ولو مفيش يرجع لآخر حساب محفوظ)
+   عشان الصفحتين ما يعرضوش «أعلى عملة» مختلفة ولا «X من Y» مختلفة في نفس اللحظة */
 var best = null, above = 0, rated = 0;
 COINS.forEach(function (z) {
-var h7 = fcRated7(coinCacheGet(z[0]));
+var h7 = fcRated7(fcVal(z[0]));
 if (!h7) return;
 rated++;
 if (h7.rate >= FC_MIN_RATE) above++;
