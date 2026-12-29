@@ -2750,6 +2750,27 @@ setTimeout(tryOpen, 600);
 window.addEventListener("hashchange", function () { setTimeout(tryOpen, 500); });
 })();
 window.__fcCoinCache = function (id) { return coinCacheGet(id); };
+/* للمكالمة من الصف المفتوح في جدول العملات (app-1): نفس الحساب بالظبط، عشان الرقمين ما يختلفوش */
+window.__fcInlineInfo = function (id) {
+try {
+var a = coinCacheGet(id);
+if (!a || !a.hs || !a.hs[1]) return null;
+var h7 = a.hs[1];
+return {
+call: h7.call, rate: h7.rate, n: h7.n, win: fcWin(h7),
+few: (h7.rate == null || h7.n < FC_MIN_CASES),
+weak: (h7.rate != null && h7.rate < FC_WEAK_RATE),
+price: a.price, sigSince: a.sigSince, sigDays: a.sigDays
+};
+} catch (e) { return null; }
+};
+window.__fcInlineLoad = function (id) {
+return fcFetchChart(id).then(function (cl) {
+var a = analyze(cl);
+if (a) coinCacheSet(id, a);
+return !!a;
+}, function () { return false; });
+};
 window.__fcAll = function () {
 var out = {};
 COINS.forEach(function (c) { var v = coinCacheGet(c[0]); if (v) out[c[0]] = v; });
