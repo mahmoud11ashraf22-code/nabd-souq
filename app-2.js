@@ -678,7 +678,7 @@ return _wrap(' <span class="tag" style="background:' + (st.open ? "rgba(75,227,1
 (st.open ? "مفتوح الآن" : "مقفول") + "</span>" +
 (st.open && left != null ? ' <small style="color:#7f93b0;font-size:11.5px">يقفل بعد ' + exDur(left) + " — " + exWhen(left) + " عندك</small>" :
 (nxt != null ? ' <small style="color:#7f93b0;font-size:11.5px">يفتح بعد ' + exDur(nxt) + " — " + exWhen(nxt) + " عندك</small>" : "")) +
-' <small style="color:#7f93b0;font-size:11.5px">بتوقيت مصر: ' + st.ranges + "</small>");
+' <small style="display:block;color:#7f93b0;font-size:11.5px;margin-top:2px">بتوقيت مصر: ' + st.ranges + "</small>");
 } catch (e) { return ""; }
 }
 function detail(code) {
