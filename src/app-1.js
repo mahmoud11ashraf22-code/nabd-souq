@@ -246,7 +246,31 @@ try { render(); } catch (e) {}
 }
 function egpRateFail() { egpRateFailed = true; try { applyEgpUi(); } catch (e) {} }
 var EGP_FRESH_MS = 6 * 3600000;
+/* سعر الصرف اللي صفحة الدولار جابته هو نفس الرقم اللي بنستخدمه هنا،
+   عشان التبويبين ما يعرضوش «1 دولار = X» مختلفين في نفس اللحظة. */
+function egpFromFxSnap() {
+try {
+var fs = JSON.parse(localStorage.getItem("nabd.fxsnap.v1") || "null");
+if (!fs || !fs.rates || !(fs.rates.EGP > 0) || !fs.at) return false;
+if ((Date.now() - fs.at) >= EGP_FRESH_MS) return false;
+egpRate = fs.rates.EGP; window.__egpRate = fs.rates.EGP;
+egpRateSrc = fs.src || "open.er-api.com"; egpRateAt = fs.at;
+try { localStorage.setItem(EGP_KEY, JSON.stringify({ rate: egpRate, at: egpRateAt, src: egpRateSrc })); } catch (e) {}
+return true;
+} catch (e) { return false; }
+}
+/* صفحة الدولار بتنادي الدالة دي بعد ما تجيب الأسعار، فالسعر بيتوحّد على طول من غير ما نعيد تحميل الصفحة */
+window.__egpSync = function (rate, src, at) {
+if (!(rate > 0)) return;
+egpRate = rate; window.__egpRate = rate;
+if (src) egpRateSrc = src;
+egpRateAt = at || Date.now();
+try { localStorage.setItem(EGP_KEY, JSON.stringify({ rate: egpRate, at: egpRateAt, src: egpRateSrc })); } catch (e) {}
+try { render(); } catch (e) {}
+try { applyEgpUi(); } catch (e) {}
+};
 function loadEgpRate() {
+if (egpFromFxSnap()) return;
 try {
 var o = JSON.parse(localStorage.getItem(EGP_KEY) || "null");
 if (o && o.rate > 0 && (Date.now() - (o.at || 0)) < 86400000) {
