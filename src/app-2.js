@@ -1,3 +1,4 @@
+
 /* ================= نبض السوق — أسعار الأسواق (مصدر مجمِّع مع تأخير معلن) ================= */
 (function () {
 var $ = function (id) { return document.getElementById(id); };
@@ -826,13 +827,13 @@ box.innerHTML = rows + (rows ? '<p class="note" style="margin-top:10px">المؤ
 var FEEDS = [
 { g: "عربي", name: "BBC عربي (عام)", n: 5, url: "https://feeds.bbci.co.uk/arabic/rss.xml" },
 { g: "عربي", name: "الجزيرة (عام)", n: 5, url: "https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9" },
-{ g: "إنجليزي", name: "CNBC Economy", n: 4, url: "https://www.cnbc.com/id/20910258/device/rss/rss.html" },
-{ g: "إنجليزي", name: "Sky News Business", n: 4, url: "https://feeds.skynews.com/feeds/rss/business.xml" },
-{ g: "إنجليزي", name: "WSJ Markets", n: 4, url: "https://feeds.a.dj.com/rss/RSSMarketsMain.xml" },
-{ g: "إنجليزي", name: "Investing.com", n: 4, url: "https://www.investing.com/rss/news_25.rss" },
+{ g: "إنجليزي", m: 1, name: "CNBC Economy", n: 4, url: "https://www.cnbc.com/id/20910258/device/rss/rss.html" },
+{ g: "إنجليزي", m: 1, name: "Sky News Business", n: 4, url: "https://feeds.skynews.com/feeds/rss/business.xml" },
+{ g: "إنجليزي", m: 1, name: "WSJ Markets", n: 4, url: "https://feeds.a.dj.com/rss/RSSMarketsMain.xml" },
+{ g: "إنجليزي", m: 1, name: "Investing.com", n: 4, url: "https://www.investing.com/rss/news_25.rss" },
 { g: "إنجليزي", name: "Arab News", n: 4, url: "https://www.arabnews.com/rss.xml" },
-{ g: "إنجليزي", name: "CoinDesk (عملات رقمية)", n: 4, url: "https://www.coindesk.com/arc/outboundfeeds/rss/" },
-{ g: "إنجليزي", name: "Cointelegraph (عملات رقمية)", n: 4, url: "https://cointelegraph.com/rss" }
+{ g: "إنجليزي", m: 1, name: "CoinDesk (عملات رقمية)", n: 4, url: "https://www.coindesk.com/arc/outboundfeeds/rss/" },
+{ g: "إنجليزي", m: 1, name: "Cointelegraph (عملات رقمية)", n: 4, url: "https://cointelegraph.com/rss" }
 ];
 function arAgoCount(n, one, two, few, many) {
 if (n === 1) return one;
@@ -1076,7 +1077,7 @@ if (nq && normAr(title).indexOf(nq) < 0 && normAr(g.f.name).indexOf(nq) < 0) ret
 if (newsCoinOnly && !coinHit(title)) return null;
 var pts = it.pubDate ? new Date(it.pubDate).getTime() : 0;
 if (newsAge > 0 && pts && (Date.now() - pts) > newsAge) return null;
-return { url: safe, title: title, pts: pts, pub: it.pubDate || "", when: relTime(it.pubDate), sent: newsSentiment(title), fresh: !!(newsSeen && pts && pts > newsSeen) };
+return { url: safe, title: title, pts: pts, pub: it.pubDate || "", when: relTime(it.pubDate), sent: (g.f && g.f.m) ? newsSentiment(title) : { label: "", cls: "", why: "", none: true }, fresh: !!(newsSeen && pts && pts > newsSeen) };
 }).filter(Boolean);
 if (items.length) cols[g.f.g].push({ name: g.f.name, items: items });
 });
@@ -1089,7 +1090,7 @@ var list = grp.items.slice(0, room);
 used += list.length;
 out += '<div class="newscol"><h4>' + esc(grp.name) + "</h4>" + list.map(function (it) {
 return '<div class="newsitem"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + (it.fresh ? '<span class="nw-new">جديد</span> ' : "") + esc(it.title) + "</a>" +
-'<div class="newsmeta">' + (it.sent.none ? "" : '<span class="sent ' + it.sent.cls + '">' + it.sent.label + '</span> <span class="sentwhy">' + esc(it.sent.why) + "</span> ") + esc(grp.name) + " • " + '<span class="nw-when" data-when="' + it.pts + '"' + (it.pub ? ' title="نُشر: ' + esc(fxWhenLabel(it.pub)) + '"' : "") + '>' + esc(it.when) + "</span>" + (newsAbsTime(it.pts) ? ' <span class="nw-abs">' + esc(newsAbsTime(it.pts)) + "</span>" : "") +
+'<div class="newsmeta">' + (it.sent.none ? "" : '<span class="sent ' + it.sent.cls + '" title="تصنيف بكلمات العنوان — مش إشارة سوق ولا توصية بشراء أو بيع">' + it.sent.label + '</span> <span class="sentwhy">' + esc(it.sent.why) + "</span> ") + esc(grp.name) + " • " + '<span class="nw-when" data-when="' + it.pts + '"' + (it.pub ? ' title="نُشر: ' + esc(fxWhenLabel(it.pub)) + '"' : "") + '>' + esc(it.when) + "</span>" + (newsAbsTime(it.pts) ? ' <span class="nw-abs">' + esc(newsAbsTime(it.pts)) + "</span>" : "") +
 ' <button class="newsshare" type="button" data-u="' + esc(it.url) + '" data-t="' + esc(it.title) + '">شارك</button></div></div>';
 }).join("") + "</div>";
 });
