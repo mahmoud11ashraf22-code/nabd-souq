@@ -1809,7 +1809,7 @@ fetch("https://open.er-api.com/v6/latest/USD")
 .then(function (j) {
 if (!j || j.result !== "success" || !j.rates || !j.rates.EGP) throw new Error("bad payload");
 FX = j.rates; FX_SRC = "open.er-api.com"; FX_WHEN = j.time_last_update_utc || "غير معلن";
-FX_BUSY = false; FX_SAVED_AT = null; FX_FAILED = false; fxRender(); fxSnapSave(FX, FX_SRC, FX_WHEN);
+FX_BUSY = false; FX_SAVED_AT = null; FX_FAILED = false; fxRender(); fxSnapSave(FX, FX_SRC, FX_WHEN); try { window.__egpSync && window.__egpSync(FX.EGP, FX_SRC, Date.now()); } catch (e) {}
 })
 .catch(function () {
 return fetch("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json")
@@ -1819,7 +1819,7 @@ var raw = j.usd || {}, up = {};
 Object.keys(raw).forEach(function (k) { up[k.toUpperCase()] = raw[k]; });
 if (!up.EGP) throw new Error("no egp");
 FX = up; FX_SRC = "currency-api (jsDelivr)"; FX_WHEN = j.date || "غير معلن";
-FX_BUSY = false; FX_SAVED_AT = null; FX_FAILED = false; fxRender(); fxSnapSave(FX, FX_SRC, FX_WHEN);
+FX_BUSY = false; FX_SAVED_AT = null; FX_FAILED = false; fxRender(); fxSnapSave(FX, FX_SRC, FX_WHEN); try { window.__egpSync && window.__egpSync(FX.EGP, FX_SRC, Date.now()); } catch (e) {}
 });
 })
 .catch(function () {
