@@ -295,6 +295,16 @@ lo: w != null ? price * Math.exp(-w) : null,
 hi: w != null ? price * Math.exp(w) : null
 };
 }
+/* محرك التوقع المنشور: app-4 بيستخدم النسخة دي بدل ما يشيل نسخة تانية من نفس الكود.
+   أي تعديل في الحساب بيتعمل هنا بس. */
+try {
+window.__fcEngine = {
+ema: fcEmaSeries, sma: fcSma, rsi: fcRsi, sd: fcSd, macd: fcMacd, boll: fcBoll, atr: fcAtr,
+signal: fcSignal, backtest: fcBacktest, horizon: fcHorizon,
+barDate: fcBarDate, dateShort: fcDateShort, win: fcWin,
+flatPct: FC_FLAT_PCT, minCases: FC_MIN_CASES, weakRate: FC_WEAK_RATE
+};
+} catch (e) {}
 /* آخر الإشارات اللي القاعدة نفسها طلّعتها، بالتواريخ — نفس القاعدة، مش إشارة جديدة */
 function fcRecentSignals(a, horizon, count) {
 var runs = [], cur = null, t = a.length - 1, guard = 0, want = count || 5;
