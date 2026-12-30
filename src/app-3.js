@@ -1625,7 +1625,7 @@ try { window.__homePulse && window.__homePulse(); } catch (e) {}
    عشان الصفحتين ما يعرضوش «أعلى عملة» مختلفة ولا «X من Y» مختلفة في نفس اللحظة */
 var best = null, above = 0, rated = 0;
 COINS.forEach(function (z) {
-var h7 = fcRated7(fcSavedVal(z[0]));
+var h7 = fcRated7(fcVal(z[0]));
 if (!h7) return;
 rated++;
 if (h7.rate >= FC_MIN_RATE) above++;
@@ -1848,9 +1848,9 @@ return h7;
 }
 /* نفس حساب fcBreadth بالظبط، بس على نفس أساس fcVal (الكاش الحالي، ولو مفيش يرجع لآخر حساب محفوظ)
    عشان أرقام «نبض النهاردة» كلها تطلع من أساس واحد بدل ما البيتكوين ييجي من حساب محفوظ والتعداد من كاش ناقص */
-/* نفس ترتيب fcVal بس بالعكس: آخر حساب محفوظ الأول، وبعده الكاش الحالي.
-   الأساس ده هو اللي بيستخدمه «نبض النهاردة» وسطر «أعلى نسبة نجاح» في صفحة التوقعات،
-   عشان السطرين يعرضوا نفس الأرقام بالظبط في نفس اللحظة */
+/* ترتيب تاني: آخر حساب محفوظ الأول وبعده الكاش الحالي. لسه موجود لأن بعض الحاجات بتحتاجه،
+   لكن «نبض النهاردة» وسطر «أعلى نسبة نجاح» بقوا الاتنين على fcVal (الكاش الحالي الأول)
+   عشان يعرضوا نفس الأرقام بالظبط في نفس اللحظة. */
 function fcSavedVal(id) {
 try {
 var cache = readCacheAny();
@@ -1866,7 +1866,7 @@ function fcBreadthAny() {
 var above = 0, rated = 0;
 try {
 COINS.forEach(function (c) {
-var h7 = fcRated7(fcSavedVal(c[0]));
+var h7 = fcRated7(fcVal(c[0]));
 if (!h7) return;
 rated++;
 if (h7.rate >= FC_MIN_RATE) above++;
@@ -2745,9 +2745,9 @@ var brd = fcBreadthAny(), rated = brd.rated, above = brd.above;
 var topSig = null;
 try {
 COINS.forEach(function (z) {
-var v = fcVal(z[0]); if (!v || !v.hs) return;
-var h7 = v.hs.filter(function (q) { return q.h === 7; })[0];
-if (!h7 || h7.rate == null || h7.n < FC_MIN_CASES || h7.rate < FC_MIN_RATE) return;
+/* نفس قاعدة التعداد بالظبط: صاعد/هابط بس (fcRated7) — العرضي مش إشارة اتجاه فمش داخل المقارنة */
+var h7 = fcRated7(fcVal(z[0]));
+if (!h7 || h7.rate < FC_MIN_RATE) return;
 if (!topSig || h7.rate > topSig.r) topSig = { r: h7.rate, n: z[1], call: h7.call, cases: h7.n, win: (window.__shWin && window.__shWin(h7)) || "" };
 });
 } catch (e) {}
@@ -2755,7 +2755,7 @@ var lb = btc ? (btc.call === "up" ? "صاعد" : (btc.call === "down" ? "هاب�
 var acc = (btc && btc.rate != null) ? "نجاح تاريخي " + Math.round(btc.rate * 100) + "% · " + btc.hs[1].n + " حالة" + (window.__shWin && window.__shWin(btc.hs[1]) ? " (" + window.__shWin(btc.hs[1]) + ")" : "") : "";
 var head = btc ? ("Bitcoin " + lb + (acc ? " · " + acc : "")) : "";
 box.innerHTML = '<div class="hp-text"><div class="hp-row">' + (head || "افتح التوقعات عشان تشوف نبض النهاردة") + "</div>" +
-(topSig ? '<div class="hp-sub">أعلى نسبة نجاح تاريخية النهاردة: <b>' + topSig.n + " " + (topSig.call === "up" ? "صاعد" : (topSig.call === "down" ? "هابط" : "عرضي")) + " " + Math.round(topSig.r * 100) + "%</b> نجاح تاريخي · " + topSig.cases + " حالة" + (topSig.win ? " (" + topSig.win + ")" : "") + "</div>" : "") +
+(topSig ? '<div class="hp-sub">أعلى نسبة نجاح تاريخية بين العملات: <b>' + topSig.n + " " + (topSig.call === "up" ? "صاعد" : (topSig.call === "down" ? "هابط" : "عرضي")) + " " + Math.round(topSig.r * 100) + "%</b> نجاح تاريخي · " + topSig.cases + " حالة" + (topSig.win ? " (" + topSig.win + ")" : "") + "</div>" : "") +
 (rated ? '<div class="hp-sub"><b>' + above + "</b> من " + rated + " عملات نسبة نجاحها التاريخية فوق " + FC_MIN_RATE_TXT + " (صاعد/هابط، بحالات " + FC_MIN_CASES + "+)</div>" : "") +
 (btc && window.__shWin && window.__shWin(btc.hs[1]) ? '<div class="hp-sub" style="color:#7f93b0">الفترة اللي بين قوسين هي نافذة العينة: آخر تاريخ فيها هو آخر حالة اتقيّمت بعد ما مدة التوقع كملت — مش تاريخ تحديث السعر، فممكن تكون أقدم من النهاردة.</div>' : "") +
 '</div><div class="hp-go"><button type="button" class="fc-help primary" id="hpGo">افتح تبويب التوقعات ›</button>' +
