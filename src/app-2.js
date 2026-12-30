@@ -1191,6 +1191,7 @@ else say("مقدرناش ننسخ اللينك");
 }, true);
 })();
 var NEWS_SNAP_KEY = "nabd.newssnap.v1";
+var newsForce = false;
 var NEWS_SAVED_AT = null;
 function newsSnapSave(groups) {
 try {
@@ -1221,10 +1222,19 @@ NEWS_SAVED_AT = nsnap.at;
 NEWS = nsnap.groups.map(function (g) { return { f: { name: g.name, g: g.g || "عربي" }, items: g.items || [] }; });
 try { renderNewsList(); } catch (e) {}
 var st0 = $("newsStamp");
+/* العناوين المحفوظة لو لسه طازة (أقل من 10 دقايق) بنستخدمها من غير ما نطلب من الوسيط تاني،
+   عشان الطلبات المتكررة بترجّع 429 والعناوين تفضل قديمة. زرار «تحديث العناوين» بيتخطى الشرط ده. */
+var _newsAge = Date.now() - nsnap.at;
+if (!newsForce && _newsAge < 10 * 60 * 1000) {
+if (st0) st0.textContent = "عناوين محفوظة من " + fxSnapWhen(nsnap.at) + " — حديثة · بتتحدّث لوحدها كل 10 دقايق، أو دوس «تحديث العناوين»";
+newsBusy = false;
+return;
+}
 if (st0) st0.textContent = "عناوين محفوظة من " + fxSnapWhen(nsnap.at) + " — بحدّثها دلوقتي";
 }
 }
 if (!NEWS) box.innerHTML = '<p class="note">جارٍ تحميل العناوين…</p>';
+newsForce = false;
 Promise.all(FEEDS.map(function (f) {
 var u = "https://api.rss2json.com/v1/api.json?count=" + (f.n || 5) + "&rss_url=" + encodeURIComponent(f.url);
 return fetch(u).then(function (r) { return r.json(); }).then(function (j) {
@@ -1278,6 +1288,7 @@ newsStampTick();
 window.__newsLoad = loadNews;
 function newsRefreshClick() {
 if (newsBusy) return;
+newsForce = true;
 NEWS = null; NEWS_FAIL = [];
 var st = $("newsStamp"); if (st) st.textContent = "جارٍ التحديث…";
 loadNews();
