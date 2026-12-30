@@ -1060,7 +1060,7 @@ try { newsFilterSync(); } catch (e) {}
 if (newsSeenMem == null) newsSeenMem = newsSeenGet();
 var newsSeen = newsSeenMem;
 if (!NEWS) return;
-var cols = { "عربي": [], "إنجليزي": [] };
+var colsM = { "عربي": [], "إنجليزي": [] }, colsG = { "عربي": [], "إنجليزي": [] };
 var groups = NEWS.filter(function (g) { return !newsSrc || g.f.name === newsSrc; });
 if (!groups.length) {
 box.innerHTML = '<p class="note">مفيش عناوين من المصدر ده دلوقتي. جرّب «كل المصادر» أو دوس «تحديث العناوين».</p>';
@@ -1079,7 +1079,7 @@ var pts = it.pubDate ? new Date(it.pubDate).getTime() : 0;
 if (newsAge > 0 && pts && (Date.now() - pts) > newsAge) return null;
 return { url: safe, title: title, pts: pts, pub: it.pubDate || "", when: relTime(it.pubDate), sent: (g.f && g.f.m) ? newsSentiment(title) : { label: "", cls: "", why: "", none: true }, fresh: !!(newsSeen && pts && pts > newsSeen) };
 }).filter(Boolean);
-if (items.length) cols[g.f.g].push({ name: g.f.name, items: items });
+if (items.length) (g.f && g.f.m ? colsM : colsG)[g.f.g].push({ name: g.f.name, items: items });
 });
 function colHTML(groups, cap) {
 var out = "", used = 0;
@@ -1111,8 +1111,6 @@ all++;
 cols["عربي"].concat(cols["إنجليزي"]).forEach(function (g) { shown += g.items.length; });
 el.textContent = shown + " عنوان مطابق من " + all;
 })();
-var ar = newsLang === "إنجليزي" ? "" : colHTML(cols["عربي"], 12);
-var en = newsLang === "عربي" ? "" : colHTML(cols["إنجليزي"], 18);
 var _ageLbl = newsAge === 3600000 ? "آخر ساعة" : (newsAge === 21600000 ? "آخر 6 ساعات" : "آخر 24 ساعة");
 var _act = [];
 if (newsAge > 0) _act.push("الفترة: " + _ageLbl);
@@ -1128,13 +1126,29 @@ var empty = (newsCoinOnly && !watchedIds().length)
 : (_act.length
   ? '<p class="note">مفيش عناوين مطابقة للفلاتر الشغالة (' + esc(_act.join(" · ")) + "). جرّب تشيل واحد منهم، أو دوس «تحديث العناوين» لو العناوين قديمة." + _clr + "</p>"
   : '<p class="note">مفيش عناوين في القسم ده الآن.</p>');
-if (newsSrc) { var one = cols["عربي"].concat(cols["إنجليزي"]); box.innerHTML = (one.length ? colHTML(one, 30) : "") || empty; }
-else if (newsLang === "عربي") box.innerHTML = ar || empty;
-else if (newsLang === "إنجليزي") box.innerHTML = en || empty;
-else {
-var colEmpty = normAr(newsQ) ? '<p class="note">مفيش عنوان مطابق في القسم ده.</p>' : empty;
-if (!ar && !en) box.innerHTML = empty;
-else box.innerHTML = '<div class="newsgrid"><div>' + (ar || colEmpty) + "</div><div>" + (en || colEmpty) + "</div></div>";
+var colEmpty = normAr(newsQ) ? '<p class="note">مفيش عنوان مطابق في القسم ده.</p>' : "";
+/* قسمين منفصلين: أخبار السوق فوق، وأخبار عامة تحت. الأخبار العامة بتتكتب في قسمها وما بتختلطش بالسوق. */
+function newsSection(colsX, title, sub) {
+var a = newsLang === "إنجليزي" ? "" : colHTML(colsX["عربي"], 12);
+var e = newsLang === "عربي" ? "" : colHTML(colsX["إنجليزي"], 18);
+if (!a && !e) return "";
+var head = '<div class="newsec"><h3 style="margin:18px 0 8px;font-size:15px;font-weight:800;color:#eaf2ff">' + title +
+(sub ? ' <span style="font-weight:500;font-size:11.5px;color:#8ba0bd">' + sub + "</span>" : "") + "</h3>";
+var body;
+if (newsLang === "عربي") body = a;
+else if (newsLang === "إنجليزي") body = e;
+else body = '<div class="newsgrid"><div>' + (a || colEmpty) + "</div><div>" + (e || colEmpty) + "</div></div>";
+return head + body + "</div>";
+}
+if (newsSrc) {
+var _srcMarket = NEWS.some(function (g) { return g.f.name === newsSrc && g.f.m; });
+var one = _srcMarket ? colsM["عربي"].concat(colsM["إنجليزي"]) : colsG["عربي"].concat(colsG["إنجليزي"]);
+box.innerHTML = (one.length ? newsSection(_srcMarket ? colsM : colsG, _srcMarket ? "أخبار السوق" : "أخبار عامة", "مصدر واحد: " + esc(newsSrc)) : "") || empty;
+} else {
+var _m = newsSection(colsM, "أخبار السوق", "مصادر اقتصادية ورقمية");
+var _g = newsSection(colsG, "أخبار عامة", "منفصلة عن أخبار السوق — مش مؤشرات سوق");
+if (!_m && !_g) box.innerHTML = empty;
+else box.innerHTML = _m + _g;
 }
 var nao = $("newsAgeOff");
 if (nao) nao.addEventListener("click", function () { newsAge = 0; try { localStorage.setItem(NEWSAGE_KEY, "0"); } catch (e) {} newsChips(); renderNewsList(); });
