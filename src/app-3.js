@@ -117,7 +117,17 @@ var COIN_AR = {
 function arOf(id) { var v = (COIN_AR[id] || "").split(" ")[0]; return v || ""; }
 var CACHE_KEY = "nabd.fc.v3", TTL = 30 * 60 * 1000, busy = false, loaded = false;
 /* حدود الفلتر والأحكام — مصدر واحد للأرقام اللي بتظهر في النصوص */
-var FC_MIN_CASES = 15, FC_MIN_RATE = 0.6, FC_WEAK_RATE = 0.45, VOL_LOW = 2, VOL_HIGH = 4;
+/* الحدود اللي بتظهر للمستخدم (أقل عدد حالات، وحد «إشارة ضعيفة») بتتقرأ من صفحة المنهجية في الصفحة نفسها
+   بنفس الطريقة اللي app-4 بيقراها بيها، عشان ما يحصلش إن الكارت يقول حاجة وتفاصيل العملة تقول حاجة تانية.
+   لو العنصر مش موجود، بنرجع للقيمة المكتوبة هنا. */
+function fcDocNum(id, dflt) {
+try {
+var el = document.getElementById(id);
+var v = el ? parseFloat(String(el.textContent).replace(/[^0-9.]/g, "")) : NaN;
+return (isFinite(v) && v > 0 && v <= 100) ? v : dflt;
+} catch (e) { return dflt; }
+}
+var FC_MIN_CASES = fcDocNum("fcMinCases", 15), FC_MIN_RATE = 0.6, FC_WEAK_RATE = fcDocNum("fcWeakPct", 45) / 100, VOL_LOW = 2, VOL_HIGH = 4;
 /* حد «عرضي» الأساسي لليوم الواحد: ±2%. الحد الفعلي لكل مدة = الأساس × جذر المدة (يوم=2%، 7 أيام=5.3%، 30 يوم=11%)
    لأن حركة 2% في يوم مش زي 2% في شهر. الرقم ده بيتكتب للمستخدم في الشرح، فمصدره هنا بس */
 function fcFlatBand(h) { return FC_FLAT_PCT * Math.sqrt(h || 7); }
