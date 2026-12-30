@@ -193,113 +193,21 @@ var v = 0;
 for (i = 0; i < rets.length; i++) v += Math.pow(rets[i] - m, 2);
 return Math.sqrt(v / (rets.length - 1));
 }
-function fcEmaSeries(a, n) {
-var k = 2 / (n + 1), out = [], e = a[0];
-for (var i = 0; i < a.length; i++) { e = (i === 0) ? a[0] : a[i] * k + e * (1 - k); out.push(e); }
-return out;
-}
-function fcSma(a, n) { if (a.length < n) return null; var s = 0; for (var i = a.length - n; i < a.length; i++) s += a[i]; return s / n; }
-function fcRsi(a, n) {
-n = n || 14;
-if (a.length < n + 1) return null;
-var g = 0, l = 0;
-for (var i = a.length - n; i < a.length; i++) { var d = a[i] - a[i - 1]; if (d >= 0) g += d; else l -= d; }
-if (l === 0) return 100;
-return 100 - 100 / (1 + (g / n) / (l / n));
-}
-function fcSd(a, n) {
-if (a.length < n + 1) return null;
-var r = [], i;
-for (i = a.length - n; i < a.length; i++) if (a[i - 1] > 0) r.push(Math.log(a[i] / a[i - 1]));
-if (r.length < 5) return null;
-var m = 0, j; for (j = 0; j < r.length; j++) m += r[j]; m /= r.length;
-var v = 0; for (j = 0; j < r.length; j++) v += Math.pow(r[j] - m, 2);
-return Math.sqrt(v / (r.length - 1));
-}
-function fcMacd(a) {
-if (a.length < 40) return null;
-var e12 = fcEmaSeries(a, 12), e26 = fcEmaSeries(a, 26), line = [], i;
-for (i = 0; i < a.length; i++) line.push(e12[i] - e26[i]);
-var sig = fcEmaSeries(line.slice(26), 9);
-var last = line[line.length - 1], sg = sig[sig.length - 1];
-return { line: last, signal: sg, hist: last - sg };
-}
-function fcBoll(a, n) {
-n = n || 20;
-if (a.length < n) return null;
-var m = fcSma(a, n), v = 0, i;
-for (i = a.length - n; i < a.length; i++) v += Math.pow(a[i] - m, 2);
-var sd = Math.sqrt(v / n), up = m + 2 * sd, lo = m - 2 * sd;
-var pb = (up - lo) > 0 ? (a[a.length - 1] - lo) / (up - lo) : 0.5;
-return { mid: m, up: up, lo: lo, pctB: pb, width: m > 0 ? (up - lo) / m * 100 : null };
-}
-function fcAtr(a, n) {
-n = n || 14;
-if (a.length < n + 1) return null;
-var s = 0;
-for (var i = a.length - n; i < a.length; i++) s += Math.abs(a[i] - a[i - 1]);
-return s / n;
-}
-function fcSignal(a) {
-var price = a[a.length - 1];
-var ma20 = fcSma(a, 20), ma50 = fcSma(a, 50);
-if (ma20 == null || ma50 == null) return null;
-var r = fcRsi(a, 14); if (r == null) return null;
-var mom = a.length > 30 ? (price / a[a.length - 31] - 1) * 100 : null;
-var score = 0;
-if (price > ma20) score++;
-if (ma20 > ma50) score++;
-if (r > 50) score++;
-if (mom != null && mom > 0) score++;
-return score >= 3 ? "up" : (score <= 1 ? "down" : "flat");
-}
-function fcBacktest(a, horizon) {
-horizon = horizon || 7;
-var res = { up: { w: 0, n: 0, first: null, last: null }, down: { w: 0, n: 0, first: null, last: null }, flat: { w: 0, n: 0, first: null, last: null } };
-var start = Math.max(60, a.length - 365);
-for (var t = start; t <= a.length - 1 - horizon; t++) {
-var sig = fcSignal(a.slice(Math.max(0, t - 130), t + 1));
-if (!sig) continue;
-var now = a[t], later = a[t + horizon];
-if (!(now > 0)) continue;
-var ch = later / now - 1;
-var ok = sig === "up" ? ch > 0 : (sig === "down" ? ch < 0 : Math.abs(ch) <= FC_FLAT_PCT * Math.sqrt(horizon));
-res[sig].n++;
-if (res[sig].first == null) res[sig].first = t;
-res[sig].last = t;
-if (ok) res[sig].w++;
-}
-return res;
-}
-function fcBarDate(len, t) {
-var d = new Date(); d.setHours(12, 0, 0, 0);
-d.setDate(d.getDate() - (len - 1 - t));
-return d;
-}
-function fcDateShort(d) {
-if (!d) return "";
-var dt = (d instanceof Date) ? d : new Date(d);
-if (!dt || isNaN(dt.getTime())) return "";
-try { return dt.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }); }
-catch (e) { return dt.getDate() + "/" + (dt.getMonth() + 1); }
-}
-function fcWin(x) { return (x && x.fromDate && x.toDate) ? (fcDateShort(x.fromDate) + " → " + fcDateShort(x.toDate)) : ""; }
-function fcHorizon(a, h) {
-var call = fcSignal(a) || "flat";
-var bt = fcBacktest(a, h);
-var mine = bt[call] || { w: 0, n: 0 };
-var price = a[a.length - 1], sd = fcSd(a, 30);
-var w = sd != null ? sd * Math.sqrt(h) : null;
-return {
-h: h, call: call, n: mine.n, w: mine.w,
-fromDate: mine.first != null ? fcBarDate(a.length, mine.first) : null,
-toDate: mine.last != null ? fcBarDate(a.length, mine.last) : null,
-rate: mine.n >= FC_MIN_N ? mine.w / mine.n : null,
-lo: w != null ? price * Math.exp(-w) : null,
-hi: w != null ? price * Math.exp(w) : null
-};
-}
+function fcEmaSeries(a, n) { var E = window.__fcEngine; return E ? E.ema(a, n) : null; }
+function fcSma(a, n) { var E = window.__fcEngine; return E ? E.sma(a, n) : null; }
+function fcRsi(a, n) { var E = window.__fcEngine; return E ? E.rsi(a, n) : null; }
+function fcSd(a, n) { var E = window.__fcEngine; return E ? E.sd(a, n) : null; }
+function fcMacd(a) { var E = window.__fcEngine; return E ? E.macd(a) : null; }
+function fcBoll(a, n) { var E = window.__fcEngine; return E ? E.boll(a, n) : null; }
+function fcAtr(a, n) { var E = window.__fcEngine; return E ? E.atr(a, n) : null; }
+function fcSignal(a) { var E = window.__fcEngine; return E ? E.signal(a) : null; }
+function fcBacktest(a, horizon) { var E = window.__fcEngine; return E ? E.backtest(a, horizon) : { up: { w: 0, n: 0, first: null, last: null }, down: { w: 0, n: 0, first: null, last: null }, flat: { w: 0, n: 0, first: null, last: null } }; }
+function fcBarDate(len, t) { var E = window.__fcEngine; return E ? E.barDate(len, t) : null; }
+function fcDateShort(d) { var E = window.__fcEngine; return E ? E.dateShort(d) : ""; }
+function fcWin(x) { var E = window.__fcEngine; return E ? E.win(x) : ""; }
+function fcHorizon(a, h) { var E = window.__fcEngine; if (!E) return { h: h, call: "flat", n: 0, w: 0, fromDate: null, toDate: null, rate: null, lo: null, hi: null }; return E.horizon(a, h); }
 function analyze(closes) {
+if (!window.__fcEngine) return null;
 if (!closes || closes.length < 55) return null;
 var price = closes[closes.length - 1];
 var ma20 = fcSma(closes, 20), ma50 = fcSma(closes, 50);
