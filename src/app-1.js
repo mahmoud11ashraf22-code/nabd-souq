@@ -208,8 +208,18 @@ return fetch(url, {signal: ctrl.signal, headers: {"accept": "application/json"}}
 .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
 .finally(function(){ clearTimeout(timer); });
 }
-var EGP_KEY = "nabd.usdegp.v1", EGP_MODE_KEY = "nabd.egpmode.v1", egpRate = null, egpRateFailed = false, egpRateSrc = "", egpRateAt = 0;
+var EGP_KEY = "nabd.usdegp.v1", EGP_MODE_KEY = "nabd.egpmode.v1", egpRate = null, egpRateFailed = false, egpRateSrc = "", egpRateAt = 0, egpRateWhen = "";
 /* عمر سعر الصرف المستخدم: الرقم ده ممكن يكون محفوظ من زيارة سابقة (لغاية 24 ساعة)، فلازم يتقال للمستخدم */
+/* وقت المصدر نفسه (مش وقت ما إحنا جبنا السعر) — ده اللي بيتقال في تبويب العملات عشان يطابق صفحة الدولار */
+function egpSrcWhenTxt() {
+if (!egpRateWhen) return "";
+var d = new Date(egpRateWhen);
+if (!d || isNaN(d.getTime())) return "";
+try {
+return d.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }) + " " +
+d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) + " بتوقيت جهازك";
+} catch (e) { return ""; }
+}
 function egpWhenTxt() {
 if (!egpRateAt) return "";
 var d = new Date(egpRateAt), now = new Date();
@@ -227,7 +237,7 @@ if (!note) return;
 if (!state.egpMode) { note.hidden = true; return; }
 note.hidden = false;
 note.textContent = egpRate
-? "الأسعار بالجنيه محوّلة حسابيًا من سعر الدولار المرجعي المستخدم في تبويب «العملات» (1 دولار = " + Number(egpRate).toFixed(2) + " ج.م" + (egpRateSrc ? "، مصدره " + egpRateSrc : "") + (egpWhenTxt() ? "، آخر تحديث لسعر الصرف " + egpWhenTxt() : "") + "). ده تحويل حسابي، مش سعر بنك ولا صرافة. سعر الدولار الأصلي ظاهر تحت سعر الجنيه في الكارت وفي عمود السعر، وعمودَي القيمة السوقية وحجم التداول فاضلين بالدولار زي ما هما."
+? "الأسعار بالجنيه محوّلة حسابيًا من سعر الدولار المرجعي المستخدم في تبويب «العملات» (1 دولار = " + Number(egpRate).toFixed(2) + " ج.م" + (egpRateSrc ? "، مصدره " + egpRateSrc : "") + (egpSrcWhenTxt() ? "، آخر تحديث عند المصدر: " + egpSrcWhenTxt() : (egpWhenTxt() ? "، آخر تحديث لسعر الصرف " + egpWhenTxt() : "")) + "). ده تحويل حسابي، مش سعر بنك ولا صرافة. سعر الدولار الأصلي ظاهر تحت سعر الجنيه في الكارت وفي عمود السعر، وعمودَي القيمة السوقية وحجم التداول فاضلين بالدولار زي ما هما."
 : (egpRateFailed ? "مش قادر أجيب سعر الدولار المرجعي دلوقتي (مصدر سعر الصرف مش رادّ)، فالأرقام بالدولار. جرّب تحديث الصفحة بعد شوية." : "سعر الدولار المرجعي لسه ما وصلش، فالأرقام لسه بالدولار لحد ما يجي.");
 }
 function fmtEgp(v) {
@@ -254,18 +264,19 @@ var fs = JSON.parse(localStorage.getItem("nabd.fxsnap.v1") || "null");
 if (!fs || !fs.rates || !(fs.rates.EGP > 0) || !fs.at) return false;
 if ((Date.now() - fs.at) >= EGP_FRESH_MS) return false;
 egpRate = fs.rates.EGP; window.__egpRate = fs.rates.EGP;
-egpRateSrc = fs.src || "open.er-api.com"; egpRateAt = fs.at;
-try { localStorage.setItem(EGP_KEY, JSON.stringify({ rate: egpRate, at: egpRateAt, src: egpRateSrc })); } catch (e) {}
+egpRateSrc = fs.src || "open.er-api.com"; egpRateAt = fs.at; egpRateWhen = fs.when || "";
+try { localStorage.setItem(EGP_KEY, JSON.stringify({ rate: egpRate, at: egpRateAt, src: egpRateSrc, when: egpRateWhen })); } catch (e) {}
 return true;
 } catch (e) { return false; }
 }
 /* صفحة الدولار بتنادي الدالة دي بعد ما تجيب الأسعار، فالسعر بيتوحّد على طول من غير ما نعيد تحميل الصفحة */
-window.__egpSync = function (rate, src, at) {
+window.__egpSync = function (rate, src, at, when) {
 if (!(rate > 0)) return;
 egpRate = rate; window.__egpRate = rate;
 if (src) egpRateSrc = src;
 egpRateAt = at || Date.now();
-try { localStorage.setItem(EGP_KEY, JSON.stringify({ rate: egpRate, at: egpRateAt, src: egpRateSrc })); } catch (e) {}
+if (when) egpRateWhen = when;
+try { localStorage.setItem(EGP_KEY, JSON.stringify({ rate: egpRate, at: egpRateAt, src: egpRateSrc, when: egpRateWhen })); } catch (e) {}
 try { render(); } catch (e) {}
 try { applyEgpUi(); } catch (e) {}
 };
@@ -274,7 +285,7 @@ if (egpFromFxSnap()) return;
 try {
 var o = JSON.parse(localStorage.getItem(EGP_KEY) || "null");
 if (o && o.rate > 0 && (Date.now() - (o.at || 0)) < 86400000) {
-egpRate = o.rate; window.__egpRate = o.rate; egpRateSrc = o.src || ""; egpRateAt = o.at || 0;
+egpRate = o.rate; window.__egpRate = o.rate; egpRateSrc = o.src || ""; egpRateAt = o.at || 0; egpRateWhen = o.when || "";
 /* السعر المحفوظ قديم (أكتر من 6 ساعات): بنستخدمه فورًا عشان الأرقام ما تفضلش فاضية، وبنجيب أحدث منه في الخلفية */
 if ((Date.now() - (o.at || 0)) < EGP_FRESH_MS) { return; }
 } } catch (e) {}
@@ -842,7 +853,7 @@ try {
 if (state.demo) { toast("الأسعار المعروضة دلوقتي تجريبية (المصدر مش رادّ)، فمش هينزل ملف بأرقام مش حقيقية. جرّب تاني بعد شوية."); return; }
 var list = visible();
 var withEgp = !!(state.egpMode && egpRate);
-var egpHead = "السعر (ج.م — تحويل حسابي بسعر مرجعي 1 USD = " + Number(egpRate).toFixed(2) + " ج.م" + (egpRateSrc ? "، مصدره " + egpRateSrc : "") + (egpWhenTxt() ? "، آخر تحديث " + egpWhenTxt() : "") + ")";
+var egpHead = "السعر (ج.م — تحويل حسابي بسعر مرجعي 1 USD = " + Number(egpRate).toFixed(2) + " ج.م" + (egpRateSrc ? "، مصدره " + egpRateSrc : "") + (egpSrcWhenTxt() ? "، آخر تحديث عند المصدر: " + egpSrcWhenTxt() : (egpWhenTxt() ? "، آخر تحديث " + egpWhenTxt() : "")) + ")";
 var head = ["#", "العملة", "الرمز", "السعر (USD)"].concat(withEgp ? [egpHead] : []).concat(["تغيّر 24س %", "تغيّر 7 أيام %", "تغيّر 30 يوم %", "القيمة السوقية (USD)", "حجم التداول (USD)", "المصدر", "وقت آخر تحديث (توقيت الجهاز)"]);
 function esc2(v){ v = (v == null) ? "" : String(v); return /[",\n]/.test(v) ? ('"' + v.replace(/"/g, '""') + '"') : v; }
 function num(v){ return (v == null || isNaN(v)) ? "" : Number(Number(v).toPrecision(8)); }
